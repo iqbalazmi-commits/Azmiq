@@ -9,6 +9,7 @@ import { formatMoney, type Currency } from "@/lib/money";
 import { formatDate } from "@/lib/utils";
 import { OrderStatusBadge } from "@/components/shop/OrderStatusBadge";
 import { FulfilForm } from "@/components/admin/FulfilForm";
+import { ResendOrderEmailsForm } from "@/components/admin/EmailActionForms";
 import { RefundForm } from "@/components/admin/RefundForm";
 import { MarkPaidForm } from "@/components/admin/MarkPaidForm";
 import { transferReference } from "@/lib/bank-transfer";
@@ -129,6 +130,15 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                   trackingUrl={order.trackingUrl ?? ""}
                   fulfilled={order.fulfillmentStatus === "fulfilled"}
                 />
+              </section>
+
+              <section className="rounded-lg border border-border bg-surface-raised p-6">
+                <h2 className="font-serif text-xl text-ink">Emails</h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  The customer&rsquo;s receipt and your new-order alert are sent automatically when the
+                  payment goes through. If either did not arrive, send them again here.
+                </p>
+                <ResendOrderEmailsForm orderId={order.id} />
               </section>
 
               <section className="rounded-lg border border-border bg-surface-raised p-6">
