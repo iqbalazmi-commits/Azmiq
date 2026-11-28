@@ -1,10 +1,9 @@
 import { formatMoney } from "@/lib/money";
-import { dutiesNoticeFor } from "@/lib/currency";
 import type { CartView } from "@/lib/cart";
 
-/* The totals block. It shows every component of the price, including the tax
-   already inside it, because "£X of which VAT is £Y" is what a UK invoice has
-   to say and hiding it until the last step is how carts get abandoned. */
+/* The totals block: subtotal, savings, discount, delivery and the total the
+   customer pays. Nothing is hidden until the last step, which is how carts
+   get abandoned. */
 
 export function OrderSummary({
   cart,
@@ -14,7 +13,6 @@ export function OrderSummary({
   shippingLabel?: string | null;
 }) {
   const { totals, currency } = cart;
-  const duties = dutiesNoticeFor(totals.regime);
 
   return (
     <div className="rounded-lg border border-border bg-surface-raised p-6">
@@ -53,24 +51,7 @@ export function OrderSummary({
             {formatMoney(totals.grandTotal, currency)}
           </dd>
         </div>
-
-        {totals.taxInclusive ? (
-          <p className="text-xs text-ink-muted">
-            Includes {formatMoney(totals.taxTotal, currency)} VAT at{" "}
-            {(totals.vatRate / 100).toFixed(0)}%
-          </p>
-        ) : (
-          <p className="text-xs text-ink-muted">
-            UK VAT has been removed for delivery outside the UK.
-          </p>
-        )}
       </dl>
-
-      {duties ? (
-        <p className="mt-5 rounded-md bg-surface-sunken p-3 text-xs leading-relaxed text-ink-muted">
-          {duties}
-        </p>
-      ) : null}
     </div>
   );
 }

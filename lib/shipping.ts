@@ -2,8 +2,6 @@ import { cache } from "react";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as t from "@/db/schema";
-import { dutiesNoticeFor, taxRegimeFor } from "./currency";
-import type { Currency } from "./money";
 
 export type ShippingOption = {
   id: string;
@@ -57,8 +55,4 @@ export function deliveryEstimate(option: ShippingOption): string | null {
   if (min && max && min !== max) return `${min}-${max} working days`;
   const single = max ?? min;
   return `${single} working ${single === 1 ? "day" : "days"}`;
-}
-
-export function dutiesNoticeForCountry(country: string, subtotal: number, currency: Currency) {
-  return dutiesNoticeFor(taxRegimeFor(country, subtotal, currency));
 }

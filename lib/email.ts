@@ -46,7 +46,16 @@ export function emailTransport(): "resend" | "smtp" | "gmail" | "none" {
   return "none";
 }
 
+export type SendResult = { ok: true } | { ok: false; error: string };
+
 async function send(message: Message): Promise<boolean> {
+  return (await deliver(message)).ok;
+}
+
+/* Sends one message and says why it failed, if it did. Failures are also
+   logged, but the server log is out of the owner's sight, so the admin's
+   "Send test email" button shows the reason on screen. */
+async function deliver(message: Message): Promise<SendResult> {
   const transport = emailTransport();
   // A mail server will not let you forge a From it does not own, so for the
   // SMTP routes the authenticated account wins - claiming otherwise gets the
@@ -59,23 +68,40 @@ async function send(message: Message): Promise<boolean> {
 
   if (transport === "none") {
     console.log(
-      `\n--- EMAIL (not sent: no RESEND_API_KEY or GMAIL_USER/GMAIL_APP_PASSWORD) ---\n` +
+      `\n--- EMAIL (not sent: no email account is set up) ---\n` +
         `To: ${message.to}\nSubject: ${message.subject}\n\n${message.text}\n---\n`,
     );
-    return false;
+    return { ok: false, error: "No email account is set up, so nothing is sent." };
   }
 
   try {
-    if (transport === "gmail") return await sendViaGmail(message, from);
-    if (transport === "smtp") return await sendViaSmtp(message, from);
-    return await sendViaResend(message, from);
+    if (transport === "gmail") await sendViaGmail(message, from);
+    else if (transport === "smtp") await sendViaSmtp(message, from);
+    else await sendViaResend(message, from);
+    return { ok: true };
   } catch (error) {
-    console.error("[email] send threw", error);
-    return false;
+    console.error("[email] send failed", error);
+    return { ok: false, error: describeSendError(error) };
   }
 }
 
-async function sendViaResend(message: Message, from: string): Promise<boolean> {
+/** A short, plain reason for a failed send. Mail-server replies never contain
+    the password, so the message is safe to show to the owner. */
+function describeSendError(error: unknown): string {
+  const raw = (error instanceof Error ? error.message : String(error)).replace(/\s+/g, " ").trim().slice(0, 300);
+  if (/SmtpClientAuthentication is disabled|5\.7\.139/i.test(raw)) {
+    return `${raw} — This mailbox (Microsoft 365, which GoDaddy email uses) has sending from other programs switched off. Switch on "Authenticated SMTP" for shop@azmiq.com.`;
+  }
+  if (/535|auth|credentials|username and password/i.test(raw)) {
+    return `${raw} — The mailbox rejected the login. Check SMTP_USER and SMTP_PASSWORD in Netlify.`;
+  }
+  if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|timeout/i.test(raw)) {
+    return `${raw} — The mail server could not be reached. Check SMTP_HOST and SMTP_PORT in Netlify.`;
+  }
+  return raw || "Unknown error from the mail server.";
+}
+
+async function sendViaResend(message: Message, from: string): Promise<void> {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -93,10 +119,8 @@ async function sendViaResend(message: Message, from: string): Promise<boolean> {
     }),
   });
   if (!response.ok) {
-    console.error("[email] resend failed", response.status, await response.text());
-    return false;
+    throw new Error(`Resend replied ${response.status}: ${(await response.text()).slice(0, 200)}`);
   }
-  return true;
 }
 
 /* Any ordinary mailbox - the one attached to the shop's own domain, most
@@ -104,7 +128,7 @@ async function sendViaResend(message: Message, from: string): Promise<boolean> {
    clear and upgrades with STARTTLS, which nodemailer does automatically when
    `secure` is false. Defaulting the port to 587 rather than 465 is deliberate:
    it is what almost every host documents. */
-async function sendViaSmtp(message: Message, from: string): Promise<boolean> {
+async function sendViaSmtp(message: Message, from: string): Promise<void> {
   const { createTransport } = await import("nodemailer");
   const port = Number(process.env.SMTP_PORT ?? 587);
   const transporter = createTransport({
@@ -126,12 +150,11 @@ async function sendViaSmtp(message: Message, from: string): Promise<boolean> {
     html: message.html,
     text: message.text,
   });
-  return true;
 }
 
 /* Imported lazily so nodemailer is only pulled into the bundle for shops that
    actually use it, and so a missing module can never break a Resend setup. */
-async function sendViaGmail(message: Message, from: string): Promise<boolean> {
+async function sendViaGmail(message: Message, from: string): Promise<void> {
   const { createTransport } = await import("nodemailer");
   const transporter = createTransport({
     service: "gmail",
@@ -150,7 +173,6 @@ async function sendViaGmail(message: Message, from: string): Promise<boolean> {
     html: message.html,
     text: message.text,
   });
-  return true;
 }
 
 /* Inline styles only - email clients strip <style> blocks, and the brand
@@ -219,7 +241,6 @@ export async function sendOrderConfirmation(order: Order, items: OrderItem[]): P
           <td align="right" style="padding:4px 0;">${order.shippingTotal === 0 ? "Free" : formatMoney(order.shippingTotal, currency)}</td></tr>
       <tr><td style="padding:12px 0;font-size:16px;border-top:1px solid #E3DED6;">Total</td>
           <td align="right" style="padding:12px 0;font-size:16px;border-top:1px solid #E3DED6;">${formatMoney(order.grandTotal, currency)}</td></tr>
-      ${order.taxTotal > 0 ? `<tr><td colspan="2" style="padding-top:4px;font-size:12px;color:${MUTED};">Includes ${formatMoney(order.taxTotal, currency)} VAT</td></tr>` : ""}
     </table>
     ${
       address
@@ -326,7 +347,6 @@ export async function sendBankTransferInstructions(
         .join("")}
       <tr><td style="padding:12px 0;font-size:16px;">Total to transfer</td>
           <td align="right" style="padding:12px 0;font-size:16px;">${total}</td></tr>
-      ${order.taxTotal > 0 ? `<tr><td colspan="2" style="font-size:12px;color:${MUTED};">Includes ${formatMoney(order.taxTotal, currency)} VAT</td></tr>` : ""}
     </table>`;
 
   const text = `Your order is reserved.
@@ -434,7 +454,6 @@ export async function sendNewOrderAlert(order: Order, items: OrderItem[]): Promi
           <td align="right" style="padding:2px 0;">${order.shippingTotal === 0 ? "Free" : formatMoney(order.shippingTotal, currency)}</td></tr>
       <tr><td style="padding:10px 0;font-size:16px;border-top:1px solid #E3DED6;">Total</td>
           <td align="right" style="padding:10px 0;font-size:16px;border-top:1px solid #E3DED6;">${formatMoney(order.grandTotal, currency)}</td></tr>
-      ${order.taxTotal > 0 ? `<tr><td colspan="2" style="padding-top:2px;font-size:12px;color:${MUTED};">Includes ${formatMoney(order.taxTotal, currency)} VAT</td></tr>` : ""}
     </table>
 
     <h2 style="margin:28px 0 8px;font-size:15px;font-weight:600;">Ship to</h2>
@@ -463,7 +482,7 @@ ${items.map((i) => `${i.productTitle} (${i.variantTitle}) x${i.quantity}  ${form
 
 Subtotal: ${formatMoney(order.subtotal, currency)}
 Delivery${order.shippingMethod ? ` (${order.shippingMethod})` : ""}: ${order.shippingTotal === 0 ? "Free" : formatMoney(order.shippingTotal, currency)}
-Total: ${formatMoney(order.grandTotal, currency)}${order.taxTotal > 0 ? ` (incl. ${formatMoney(order.taxTotal, currency)} VAT)` : ""}
+Total: ${formatMoney(order.grandTotal, currency)}
 
 Ship to:
 ${a ? [a.name, a.line1, a.line2, a.city, a.region, a.postcode, countryName ?? a.country].filter(Boolean).join("\n") : "No shipping address on the order."}
@@ -716,6 +735,26 @@ function safeHttpUrl(value: string | null | undefined): string | null {
   } catch {
     return null;
   }
+}
+
+/** The admin's "Send test email" button: a short message to the order-alert
+    address, reporting exactly why it failed if it does. */
+export async function sendTestEmail(): Promise<SendResult & { to: string }> {
+  const to = orderAlertEmail();
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:24px;font-weight:400;">Your shop's email is working</h1>
+    <div style="width:48px;height:1px;background:${COPPER};margin:16px 0 20px;"></div>
+    <p style="margin:0;color:${MUTED};line-height:1.7;">
+      This is a test from the AZMIQ admin. New-order alerts are sent to this address, and
+      customers' receipts are sent the same way.
+    </p>`;
+  const result = await deliver({
+    to,
+    subject: "AZMIQ test email",
+    html: shell("Test email", body),
+    text: "Your shop's email is working. New-order alerts are sent to this address.",
+  });
+  return { ...result, to };
 }
 
 export async function sendMagicLink(email: string, url: string): Promise<boolean> {

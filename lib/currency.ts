@@ -36,43 +36,6 @@ export function resolveCurrency(
   return currencyForCountry(country);
 }
 
-/* --------------------------------------------------------------------------
-   TAX AND DUTIES
-
-   Stripe Tax computes the actual figures. These helpers only decide what the
-   customer is *told* before they pay, which is a legal requirement in its own
-   right: a UK seller shipping DDU to the US must not imply the price at
-   checkout is the final cost of delivery.
-   -------------------------------------------------------------------------- */
-
-export type TaxRegime = "uk-vat" | "eu-ioss" | "eu-standard" | "row-ddu";
-
-/** IOSS covers EU consignments at or under EUR 150 (intrinsic value). */
-export const IOSS_THRESHOLD_EUR_MINOR = 15000;
-
-export function taxRegimeFor(country: string, subtotalMinor: number, currency: Currency): TaxRegime {
-  const c = country.toUpperCase();
-  if (c === "GB" || c === "IM") return "uk-vat";
-  if ((EU_COUNTRIES as readonly string[]).includes(c)) {
-    const underThreshold = currency === "EUR" && subtotalMinor <= IOSS_THRESHOLD_EUR_MINOR;
-    return underThreshold ? "eu-ioss" : "eu-standard";
-  }
-  return "row-ddu";
-}
-
-export function dutiesNoticeFor(regime: TaxRegime): string | null {
-  switch (regime) {
-    case "uk-vat":
-      return null;
-    case "eu-ioss":
-      return "Import VAT is collected at checkout under IOSS. Nothing further to pay on delivery.";
-    case "eu-standard":
-      return "Import VAT and any customs charges are collected by the carrier before delivery.";
-    case "row-ddu":
-      return "Shipped duties unpaid. Import duties and local taxes are payable to the carrier on delivery and are not included in this total.";
-  }
-}
-
 export const COUNTRIES: { code: string; name: string }[] = [
   { code: "GB", name: "United Kingdom" },
   { code: "IE", name: "Ireland" },

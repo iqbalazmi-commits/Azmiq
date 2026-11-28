@@ -18,7 +18,7 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const HEADERS = [
   "Order", "Date", "Status", "Payment", "Payment method", "Email", "Name", "Address", "City",
   "Postcode", "Country", "Items", "Currency", "Subtotal", "Discount", "Discount code",
-  "Delivery", "VAT included", "Total", "Refunded", "Net", "Tracking number",
+  "Delivery", "Total", "Refunded", "Net", "Tracking number",
 ];
 
 /** Quote for CSV, and stop a cell that starts with = + - @ from being run as a
@@ -54,7 +54,7 @@ export async function GET(request: Request) {
         )
         from order_items oi where oi.order_id = o.id
       ) as items,
-      o.currency, o.subtotal, o.discount_total, o.discount_code, o.shipping_total, o.tax_total,
+      o.currency, o.subtotal, o.discount_total, o.discount_code, o.shipping_total,
       o.grand_total, o.refunded_total, o.tracking_number
     from orders o
     where o.status in ('paid', 'fulfilled', 'partially_refunded', 'refunded')
@@ -80,7 +80,7 @@ export async function GET(request: Request) {
         r.status, r.payment_status, r.payment_method, r.email, r.name, r.address, r.city,
         r.postcode, r.country, r.items, r.currency,
         money(r.subtotal), money(r.discount_total), r.discount_code, money(r.shipping_total),
-        money(r.tax_total), money(r.grand_total), money(r.refunded_total),
+        money(r.grand_total), money(r.refunded_total),
         money(Number(r.grand_total ?? 0) - Number(r.refunded_total ?? 0)),
         r.tracking_number,
       ]

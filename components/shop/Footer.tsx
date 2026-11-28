@@ -92,8 +92,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col gap-4 border-t border-border pt-8 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            &copy; {new Date().getFullYear()} {SITE.name}. Registered in England &amp; Wales.
-            VAT GB 000 0000 00.
+            &copy; {new Date().getFullYear()} {SITE.name}.
           </p>
           <p className="flex items-center gap-3">
             <span>Secure payment by Stripe</span>

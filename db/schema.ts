@@ -233,7 +233,6 @@ export const orders = pgTable("orders", {
   subtotal: integer("subtotal").notNull(),
   discountTotal: integer("discount_total").notNull().default(0),
   shippingTotal: integer("shipping_total").notNull().default(0),
-  taxTotal: integer("tax_total").notNull().default(0),
   grandTotal: integer("grand_total").notNull(),
   refundedTotal: integer("refunded_total").notNull().default(0),
   discountCode: text("discount_code"),
@@ -370,7 +369,7 @@ export const reviews = pgTable("reviews", {
   uniqueIndex("reviews_source_external_idx").on(t.source, t.externalId),
 ]);
 
-/* --------------------------------------------------------- SHIPPING & TAX */
+/* ---------------------------------------------------------------- SHIPPING */
 
 export const shippingZones = pgTable("shipping_zones", {
   id: id(),

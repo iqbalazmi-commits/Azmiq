@@ -117,7 +117,7 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
     currency,
     country,
     lines: [],
-    totals: computeTotals({ items: [], currency, country }),
+    totals: computeTotals({ items: [], currency }),
     discountCode: null,
     discountInvalidReason: null,
   };
@@ -212,7 +212,6 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
       compareAtAmount: l.compareAtAmount,
     })),
     currency,
-    country,
     shipping,
     discount,
   });

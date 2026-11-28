@@ -9,7 +9,7 @@ import * as t from "@/db/schema";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createAdminSession, getCurrentAdmin, hashPassword, verifyPassword } from "@/lib/auth";
 import { stripe, stripeConfigured } from "@/lib/stripe";
-import { sendOrderConfirmation, sendOrderShipped } from "@/lib/email";
+import { sendNewOrderAlert, sendOrderConfirmation, sendOrderShipped, sendTestEmail } from "@/lib/email";
 import { recordServerPurchase } from "@/lib/analytics-server";
 import { parseMoneyInput } from "@/lib/money";
 import { slugify } from "@/lib/utils";
@@ -680,6 +680,40 @@ export async function markOrderPaid(_prev: AdminResult, formData: FormData): Pro
   revalidatePath(`/admin/orders/${order.id}`);
   revalidatePath("/admin");
   return { ok: true, message: "Marked as paid — stock updated and the receipt is on its way." };
+}
+
+/* ------------------------------------------------------------- EMAIL CHECKS */
+
+/** "Send test email" on the Payments page: proves the shop can send, and if it
+    cannot, says why on screen rather than only in the server log. */
+export async function sendAdminTestEmail(_prev: AdminResult): Promise<AdminResult> {
+  await requireAdmin();
+  const result = await sendTestEmail();
+  return result.ok
+    ? { ok: true, message: `Sent to ${result.to}. Check that inbox, and its spam folder.` }
+    : { ok: false, error: `Not sent: ${result.error}` };
+}
+
+/** Sends a paid order's receipt to the customer and the new-order alert to the
+    shop again - for when the first attempt failed. */
+export async function resendOrderEmails(_prev: AdminResult, formData: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  const id = String(formData.get("orderId") ?? "");
+  const [order] = await db.select().from(t.orders).where(eq(t.orders.id, id)).limit(1);
+  if (!order) return { ok: false, error: "Order not found." };
+  if (!["paid", "fulfilled", "partially_refunded"].includes(order.status)) {
+    return { ok: false, error: "Only paid orders have a receipt to send." };
+  }
+  const items = await db.select().from(t.orderItems).where(eq(t.orderItems.orderId, id));
+  const [receipt, alert] = await Promise.all([
+    sendOrderConfirmation(order, items).catch(() => false),
+    sendNewOrderAlert(order, items).catch(() => false),
+  ]);
+  if (receipt && alert) return { ok: true, message: `Receipt sent to ${order.email}, and the order alert to you.` };
+  if (receipt || alert) {
+    return { ok: false, error: `${receipt ? "The receipt was sent" : "The receipt failed"}; ${alert ? "the alert was sent" : "the alert failed"}. Use "Send test email" on the Payments page to see why.` };
+  }
+  return { ok: false, error: 'Neither email could be sent. Use "Send test email" on the Payments page to see why.' };
 }
 
 export async function fulfilOrder(_prev: AdminResult, formData: FormData): Promise<AdminResult> {

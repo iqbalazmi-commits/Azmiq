@@ -5,6 +5,7 @@ import { stripe } from "@/lib/stripe";
 import { bankDetails, bankTransferConfigured } from "@/lib/bank-transfer";
 import { emailTransport, orderAlertEmail } from "@/lib/email";
 import { SITE } from "@/lib/site";
+import { TestEmailForm } from "@/components/admin/EmailActionForms";
 
 export const metadata = { title: "Payments" };
 
@@ -237,6 +238,16 @@ export default async function AdminPaymentsPage() {
           }
         />
       </ul>
+
+      {transport !== "none" ? (
+        <div className="mt-4">
+          <p className="text-sm leading-relaxed text-ink-muted">
+            Set up is not the same as working. Send a test to {alertEmail} to be sure, and if it
+            fails you will see the reason here.
+          </p>
+          <TestEmailForm />
+        </div>
+      ) : null}
 
       {/* --------------------------------------------------------------- steps */}
       <h2 className="mt-12 font-serif text-2xl text-ink">How to switch cards on</h2>

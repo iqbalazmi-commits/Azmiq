@@ -169,11 +169,6 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   {formatMoney(order.grandTotal, currency)}
                 </dd>
               </div>
-              {order.taxTotal > 0 ? (
-                <p className="text-xs text-ink-muted">
-                  Includes {formatMoney(order.taxTotal, currency)} VAT
-                </p>
-              ) : null}
               {order.refundedTotal > 0 ? (
                 <p className="text-xs text-ink-wellness">
                   {formatMoney(order.refundedTotal, currency)} refunded

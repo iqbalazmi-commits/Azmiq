@@ -109,7 +109,7 @@ export default async function AdminOrdersPage({
           or every order ever
         </a>
         <p className="w-full text-xs text-ink-muted">
-          Paid, shipped and refunded orders, with VAT and refunds, as a CSV file that opens in Excel,
+          Paid, shipped and refunded orders, with discounts and refunds, as a CSV file that opens in Excel,
           Numbers or Google Sheets. Handy for your accountant.
         </p>
       </form>

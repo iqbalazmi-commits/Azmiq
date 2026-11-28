@@ -7,7 +7,7 @@
 
    IMPORTANT: this is complete, accurate scaffolding, not legal advice. The
    bracketed placeholders are the details only AZMIQ can supply - company
-   number, registered address, VAT number, ICO registration - and a solicitor
+   number, registered address, ICO registration - and a solicitor
    should read the terms and privacy pages before launch.
    =========================================================================== */
 
@@ -21,7 +21,7 @@ export type ContentPage = {
   sections: ContentSection[];
 };
 
-export const LAST_UPDATED = "8 September 2026";
+export const LAST_UPDATED = "28 November 2026";
 
 export const POLICY_SLUGS = ["privacy", "terms", "refunds", "shipping", "cookies"] as const;
 export type PolicySlug = (typeof POLICY_SLUGS)[number];
@@ -108,7 +108,7 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "Who we are",
         body: [
-          "AZMIQ is a trading name of [company name], registered in England and Wales, company number [number], registered office [address], VAT number [GB number].",
+          "AZMIQ is a trading name of [company name], registered in England and Wales, company number [number], registered office [address].",
         ],
       },
       {
@@ -120,7 +120,7 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "Prices",
         body: [
-          "All prices include UK VAT at 20% where applicable. For deliveries outside the UK and EU, UK VAT is removed at checkout and import duties may be payable to the carrier on delivery. Prices in currencies other than pounds sterling are set by us, not converted at a live rate, and may differ slightly from the exchange rate on any given day.",
+          "The price you see is the price you pay, plus delivery. For deliveries outside the UK, import duties and local taxes may be payable to the carrier on delivery. Prices in currencies other than pounds sterling are set by us, not converted at a live rate, and may differ slightly from the exchange rate on any given day.",
           "We reserve the right to correct pricing errors. If an obvious error is spotted after you order, we will contact you before dispatch and you may cancel for a full refund.",
         ],
       },
@@ -198,7 +198,7 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "Outside the UK",
         body: [
-          "International returns are accepted on the same 14-day terms, but return postage is at your cost unless the item is faulty. We refund any import VAT we collected; duties paid to your local customs authority must be reclaimed from them.",
+          "International returns are accepted on the same 14-day terms, but return postage is at your cost unless the item is faulty. Any import duties or taxes paid to your local customs authority must be reclaimed from them.",
         ],
       },
     ],
@@ -225,8 +225,7 @@ export const CONTENT: Record<string, ContentPage> = {
         heading: "Europe",
         list: [
           "Tracked with DHL - 20 in the currency you are shopping in (£20, €20 or $20), 7 to 11 working days. Free on orders over £120.",
-          "For orders under €150 we collect import VAT at checkout under IOSS, so there is nothing to pay on delivery.",
-          "For orders over €150 the carrier collects import VAT and any customs charge before delivery.",
+          "Import duties and local taxes may be payable to the carrier on delivery.",
         ],
         body: [],
       },
@@ -234,7 +233,7 @@ export const CONTENT: Record<string, ContentPage> = {
         heading: "Australia and New Zealand",
         list: [
           "DHL Express, fully tracked - 30 in the currency you are shopping in (A$30, £30 or $30), 7 to 11 working days.",
-          "Shipped duties unpaid. UK VAT is removed at checkout, and import duties and local taxes are payable to the carrier on delivery.",
+          "Shipped duties unpaid. Import duties and local taxes may be payable to the carrier on delivery.",
         ],
         body: [],
       },
@@ -242,7 +241,7 @@ export const CONTENT: Record<string, ContentPage> = {
         heading: "Rest of world",
         list: [
           "DHL Express, fully tracked - 20 in the currency you are shopping in (£20, €20 or $20), 7 to 11 working days.",
-          "Shipped duties unpaid. UK VAT is removed at checkout, and import duties and local taxes are payable to the carrier on delivery.",
+          "Shipped duties unpaid. Import duties and local taxes may be payable to the carrier on delivery.",
         ],
         body: [],
       },
@@ -403,8 +402,7 @@ export const CONTENT: Record<string, ContentPage> = {
           "Shipping it to the UK, duty and handling - around £3.",
           "Packaging, plastic-free - around £2.",
           "Payment processing, hosting and the boring parts of running a shop - around £3.",
-          "VAT to HMRC - around £5.67.",
-          "What is left, before we have paid ourselves anything - around £5.",
+          "What is left, before we have paid ourselves anything - around £11.",
         ],
         body: [],
       },
