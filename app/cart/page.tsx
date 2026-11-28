@@ -179,7 +179,7 @@ export default async function CartPage({
           </p>
 
           <p className="mt-6 text-center text-xs leading-relaxed text-ink-muted">
-            Taxes and delivery are calculated at checkout.
+            Delivery is calculated at checkout.
             <br />
             Secure payment by Stripe. Apple Pay and Google Pay accepted.
           </p>

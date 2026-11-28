@@ -81,7 +81,6 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                 />
               ) : null}
               <Row label="Delivery" value={formatMoney(order.shippingTotal, currency)} />
-              <Row label="VAT included" value={formatMoney(order.taxTotal, currency)} />
               <div className="mt-1 flex items-baseline justify-between border-t border-border pt-3">
                 <dt className="font-serif text-lg text-ink">Total</dt>
                 <dd className="font-serif text-lg tabular-nums text-ink">

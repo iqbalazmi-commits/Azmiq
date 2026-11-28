@@ -52,15 +52,10 @@ so it cannot forge one. `lib/pricing.ts` recomputes the entire order from the
 database when the cart renders, and again immediately before the PaymentIntent
 is created.
 
-### VAT is removed for exports, not merely not added
+### No VAT
 
-Displayed prices are VAT-inclusive, as UK and EU consumer law requires. A sale
-to a customer outside the UK and EU is zero-rated, so the 20% element is
-*stripped* at checkout. Skipping that would quietly overcharge every
-international customer and leave AZMIQ holding money that is not its own.
-
-Stripe Tax is authoritative at checkout; the rate table in `lib/pricing.ts`
-exists so the cart can show an honest figure before that call.
+AZMIQ is not VAT-registered, so the shop calculates, charges and shows no VAT.
+Every customer pays the listed price plus delivery, less any discount.
 
 ### Multi-currency is hand-set, not converted
 
@@ -180,13 +175,11 @@ green, copper under 2%. The interface recedes so the photography carries.
       light, a macro shot showing the hammered facets — so the layout can be
       judged on real proportions. Replace them and rewrite the alt text.
 - [ ] **Legal review.** `lib/content.ts` has complete, UK-specific policy copy
-      with bracketed placeholders for company number, registered address, VAT
-      number and ICO registration. A solicitor should read the terms and privacy
+      with bracketed placeholders for company number, registered address and
+      ICO registration. A solicitor should read the terms and privacy
       pages.
 - [ ] **Stripe.** Live keys, webhook endpoint at `/api/webhooks/stripe`, and
       domain verification for Apple Pay.
-- [ ] **Stripe Tax.** The code is ready; the VAT, OSS/IOSS and US nexus
-      registrations are a business task with lead times.
 - [ ] **Klaviyo.** Set `KLAVIYO_PRIVATE_API_KEY` and `KLAVIYO_LIST_ID`. The
       server emits `Started Checkout` and `Placed Order`; point your flows at
       those two metrics.

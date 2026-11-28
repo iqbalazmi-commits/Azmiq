@@ -52,7 +52,6 @@ async function sendGa4Purchase(order: Order, items: OrderItem[]): Promise<void> 
           transaction_id: String(order.number),
           currency: order.currency,
           value: major(order.grandTotal, order.currency),
-          tax: major(order.taxTotal, order.currency),
           shipping: major(order.shippingTotal, order.currency),
           coupon: order.discountCode ?? undefined,
           items: items.map((item) => ({

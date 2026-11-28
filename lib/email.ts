@@ -219,7 +219,6 @@ export async function sendOrderConfirmation(order: Order, items: OrderItem[]): P
           <td align="right" style="padding:4px 0;">${order.shippingTotal === 0 ? "Free" : formatMoney(order.shippingTotal, currency)}</td></tr>
       <tr><td style="padding:12px 0;font-size:16px;border-top:1px solid #E3DED6;">Total</td>
           <td align="right" style="padding:12px 0;font-size:16px;border-top:1px solid #E3DED6;">${formatMoney(order.grandTotal, currency)}</td></tr>
-      ${order.taxTotal > 0 ? `<tr><td colspan="2" style="padding-top:4px;font-size:12px;color:${MUTED};">Includes ${formatMoney(order.taxTotal, currency)} VAT</td></tr>` : ""}
     </table>
     ${
       address
@@ -326,7 +325,6 @@ export async function sendBankTransferInstructions(
         .join("")}
       <tr><td style="padding:12px 0;font-size:16px;">Total to transfer</td>
           <td align="right" style="padding:12px 0;font-size:16px;">${total}</td></tr>
-      ${order.taxTotal > 0 ? `<tr><td colspan="2" style="font-size:12px;color:${MUTED};">Includes ${formatMoney(order.taxTotal, currency)} VAT</td></tr>` : ""}
     </table>`;
 
   const text = `Your order is reserved.
@@ -434,7 +432,6 @@ export async function sendNewOrderAlert(order: Order, items: OrderItem[]): Promi
           <td align="right" style="padding:2px 0;">${order.shippingTotal === 0 ? "Free" : formatMoney(order.shippingTotal, currency)}</td></tr>
       <tr><td style="padding:10px 0;font-size:16px;border-top:1px solid #E3DED6;">Total</td>
           <td align="right" style="padding:10px 0;font-size:16px;border-top:1px solid #E3DED6;">${formatMoney(order.grandTotal, currency)}</td></tr>
-      ${order.taxTotal > 0 ? `<tr><td colspan="2" style="padding-top:2px;font-size:12px;color:${MUTED};">Includes ${formatMoney(order.taxTotal, currency)} VAT</td></tr>` : ""}
     </table>
 
     <h2 style="margin:28px 0 8px;font-size:15px;font-weight:600;">Ship to</h2>
@@ -463,7 +460,7 @@ ${items.map((i) => `${i.productTitle} (${i.variantTitle}) x${i.quantity}  ${form
 
 Subtotal: ${formatMoney(order.subtotal, currency)}
 Delivery${order.shippingMethod ? ` (${order.shippingMethod})` : ""}: ${order.shippingTotal === 0 ? "Free" : formatMoney(order.shippingTotal, currency)}
-Total: ${formatMoney(order.grandTotal, currency)}${order.taxTotal > 0 ? ` (incl. ${formatMoney(order.taxTotal, currency)} VAT)` : ""}
+Total: ${formatMoney(order.grandTotal, currency)}
 
 Ship to:
 ${a ? [a.name, a.line1, a.line2, a.city, a.region, a.postcode, countryName ?? a.country].filter(Boolean).join("\n") : "No shipping address on the order."}

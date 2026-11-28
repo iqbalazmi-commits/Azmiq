@@ -94,7 +94,7 @@ for (const p of CATALOGUE) {
         "Variant Price": pounds(v.priceGbp),
         "Variant Compare At Price": v.compareAtGbp && v.compareAtGbp > v.priceGbp ? pounds(v.compareAtGbp) : "",
         "Variant Requires Shipping": "TRUE",
-        "Variant Taxable": "TRUE",
+        "Variant Taxable": "FALSE",
         "Variant Weight Unit": "g",
       });
     }

@@ -180,7 +180,7 @@ async function main() {
     name: "Europe",
     countries: ["IE", "FR", "DE", "ES", "IT", "NL", "BE", "AT", "PT", "SE", "DK", "FI", "PL", "CH", "NO"],
     position: 1,
-    dutiesNotice: "Import VAT is collected at checkout for orders under EUR 150.",
+    dutiesNotice: "Import duties and local taxes may be payable to the carrier on delivery.",
   }).returning();
   const [anz] = await db.insert(t.shippingZones).values({
     name: "Australia and New Zealand",

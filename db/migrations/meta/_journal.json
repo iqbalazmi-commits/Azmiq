@@ -57,6 +57,13 @@
       "when": 1795120256263,
       "tag": "0007_toys_squishy_cow",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795888429468,
+      "tag": "0008_remove_vat",
+      "breakpoints": true
     }
   ]
 }

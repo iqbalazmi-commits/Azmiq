@@ -82,8 +82,8 @@ export async function POST(request: Request) {
   const rate = await shippingRateById(shippingRateId);
   if (!rate) return NextResponse.json({ error: "Choose a delivery method." }, { status: 400 });
 
-  // Totals recomputed against the destination country, so export VAT removal
-  // and the correct shipping rate are both applied before Stripe sees a figure.
+  // Totals recomputed on the server with the chosen delivery rate, so the
+  // amount Stripe charges is exactly what the customer was shown.
   const cart = await getCart({ shippingRateId });
   if (cart.lines.length === 0) {
     return NextResponse.json({ error: "Your basket is empty." }, { status: 400 });
@@ -118,7 +118,6 @@ export async function POST(request: Request) {
     subtotal: totals.subtotal,
     discountTotal: totals.discountTotal,
     shippingTotal: totals.shippingTotal,
-    taxTotal: totals.taxTotal,
     grandTotal: totals.grandTotal,
     discountCode: cart.discountCode,
     shippingAddress,

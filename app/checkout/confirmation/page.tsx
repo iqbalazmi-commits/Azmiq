@@ -192,11 +192,6 @@ export default async function ConfirmationPage({
               {formatMoney(order.grandTotal, currency)}
             </dd>
           </div>
-          {order.taxTotal > 0 ? (
-            <p className="text-xs text-ink-muted">
-              Includes {formatMoney(order.taxTotal, currency)} VAT
-            </p>
-          ) : null}
         </dl>
 
         {address ? (
