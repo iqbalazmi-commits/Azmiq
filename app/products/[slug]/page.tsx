@@ -68,6 +68,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
   const isShoes = product.categorySlugs.includes("shoes");
   const isToy = product.categorySlugs.includes("toys");
+  // Wooden kitchen tools: not copper, so no capacity, leak-proof or copper care.
+  const isKitchen = product.categorySlugs.includes("kitchen-utensils");
   const model3d = product3dFor(product.slug);
   const patina = patinaFor(product.slug);
   const isApparel = isShoes || product.categorySlugs.includes("leather-jackets");
@@ -131,6 +133,13 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   { Icon: PackageCheck, text: "In stock, posted from the UK" },
                   { Icon: Leaf, text: "Small enough for a pocket" },
                 ]
+              : isKitchen
+              ? [
+                  { Icon: Truck, text: "£5 UK delivery, free over £50" },
+                  { Icon: RotateCcw, text: "14-day returns, free" },
+                  { Icon: PackageCheck, text: "Safe on non-stick pans" },
+                  { Icon: Leaf, text: "Plastic-free packaging" },
+                ]
               : isApparel
               ? [
                   { Icon: Truck, text: "£5 UK delivery, free over £50" },
@@ -178,6 +187,15 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                     ["Size", product.dimensions],
                     ["Weight", product.weightGrams ? `${product.weightGrams}g` : null],
                     ["Age", "Not suitable for children under 3 years"],
+                  ]
+                : isKitchen
+                ? [
+                    ["Material", product.material],
+                    ["Finish", product.finish],
+                    ["Dimensions", product.dimensions],
+                    ["Weight", product.weightGrams ? `${product.weightGrams}g` : null],
+                    ["Food safe", product.foodGrade ? "Yes" : null],
+                    ["Made", product.handcrafted ? "Hand-finished" : null],
                   ]
                 : isShoes
                 ? [
@@ -252,7 +270,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             <div>
               <p className="eyebrow">Looking after it</p>
               <h2 className="mt-3 font-serif text-3xl text-ink">
-                {isToy ? "Toy care" : isApparel ? "Leather care" : "Copper care"}
+                {isToy ? "Toy care" : isKitchen ? "Wood care" : isApparel ? "Leather care" : "Copper care"}
               </h2>
               <hr className="rule-accent mt-6" />
             </div>
@@ -262,7 +280,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   {paragraph}
                 </p>
               ))}
-              {!isApparel && !isToy ? (
+              {!isApparel && !isToy && !isKitchen ? (
                 <Link
                   href="/copper-care"
                   className="mt-6 inline-block text-sm text-ink-brand underline underline-offset-4"
