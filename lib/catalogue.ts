@@ -51,6 +51,10 @@ export type CatalogueProduct = {
   featured: boolean;
   seoTitle: string | null;
   seoDescription: string | null;
+  /** When the product was added, and last changed. Used for search engines:
+      the offer's validFrom and the sitemap's lastModified. */
+  createdAt: Date;
+  updatedAt: Date;
   images: { url: string; alt: string; kind: string; width: number; height: number }[];
   variants: CatalogueVariant[];
   categorySlugs: string[];

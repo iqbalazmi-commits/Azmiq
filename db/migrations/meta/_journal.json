@@ -64,6 +64,13 @@
       "when": 1795888429468,
       "tag": "0008_remove_vat",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796594297640,
+      "tag": "0009_seo_titles",
+      "breakpoints": true
     }
   ]
 }

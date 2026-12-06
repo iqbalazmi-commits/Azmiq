@@ -121,6 +121,8 @@ export const getCatalogue = cache(async (currency: Currency = BASE_CURRENCY): Pr
       featured: p.featured,
       seoTitle: p.seoTitle,
       seoDescription: p.seoDescription,
+      createdAt: p.createdAt,
+      updatedAt: p.updatedAt,
       images: p.images.map((i) => ({
         url: i.url, alt: i.alt, kind: i.kind, width: i.width, height: i.height,
       })),

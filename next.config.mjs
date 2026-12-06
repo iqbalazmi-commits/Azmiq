@@ -27,6 +27,38 @@ const nextConfig = {
     // request limit of Netlify functions.
     serverActions: { bodySizeLimit: "5mb" },
   },
+  // Old Shopify addresses. The shop ran on Shopify before this site, and
+  // Google still has those links indexed (Search Console reports them as
+  // 404s). Each pattern is sent permanently to the page that replaced it, so
+  // the ranking those links earned carries over. Individual renamed products
+  // are handled by the redirects table in the admin instead.
+  async redirects() {
+    return [
+      // Shopify's product-inside-a-collection links.
+      { source: "/collections/:collection/products/:product", destination: "/products/:product", permanent: true },
+      { source: "/collections/frontpage", destination: "/collections/all", permanent: true },
+      { source: "/collections/all-products", destination: "/collections/all", permanent: true },
+      { source: "/products", destination: "/collections/all", permanent: true },
+      { source: "/collections", destination: "/collections/all", permanent: true },
+      // Shopify's built-in policy pages.
+      { source: "/policies/refund-policy", destination: "/policies/refunds", permanent: true },
+      { source: "/policies/privacy-policy", destination: "/policies/privacy", permanent: true },
+      { source: "/policies/terms-of-service", destination: "/policies/terms", permanent: true },
+      { source: "/policies/shipping-policy", destination: "/policies/shipping", permanent: true },
+      // Shopify's standard pages.
+      { source: "/pages/about", destination: "/about", permanent: true },
+      { source: "/pages/about-us", destination: "/about", permanent: true },
+      { source: "/pages/our-story", destination: "/about", permanent: true },
+      { source: "/pages/contact", destination: "/contact", permanent: true },
+      { source: "/pages/contact-us", destination: "/contact", permanent: true },
+      { source: "/pages/faq", destination: "/contact", permanent: true },
+      { source: "/pages/faqs", destination: "/contact", permanent: true },
+      { source: "/pages/returns", destination: "/returns", permanent: true },
+      { source: "/pages/shipping", destination: "/policies/shipping", permanent: true },
+      { source: "/account/login", destination: "/account/sign-in", permanent: true },
+      { source: "/account/register", destination: "/account/sign-in", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

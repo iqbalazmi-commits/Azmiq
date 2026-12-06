@@ -19,7 +19,67 @@ function decimal(minor: number, currency: string): string {
   return (minor / 10 ** exponent).toFixed(exponent);
 }
 
-export function productJsonLd(product: CatalogueProduct, reviews: Review[]) {
+/** The shipping zones as the product page passes them in: the same rows the
+    checkout charges from. */
+export type ShippingZoneForSeo = {
+  countries: string[];
+  rates: {
+    currency: string;
+    amount: number;
+    freeOver: number | null;
+    minDeliveryDays: number | null;
+    maxDeliveryDays: number | null;
+  }[];
+};
+
+/* Google wants delivery time split into handling (packing) and transit. The
+   shop publishes one range, 7-11 working days door to door, so the first one
+   to three of those days are counted as handling and the rest as transit. The
+   two always add up to the published range. */
+const HANDLING_MIN = 1;
+const HANDLING_MAX = 3;
+
+function shippingDetails(zones: ShippingZoneForSeo[], price: number, currency: string) {
+  return zones.flatMap((zone) => {
+    // The rest-of-world zone has no country list Google could use.
+    const countries = zone.countries.filter((c) => /^[A-Z]{2}$/.test(c));
+    const rate = zone.rates.find((r) => r.currency === currency);
+    if (countries.length === 0 || !rate) return [];
+    const free = rate.freeOver !== null && price >= rate.freeOver;
+    const min = rate.minDeliveryDays ?? 7;
+    const max = rate.maxDeliveryDays ?? 11;
+    return [
+      {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: free ? "0" : decimal(rate.amount, currency),
+          currency,
+        },
+        shippingDestination: countries.map((addressCountry) => ({
+          "@type": "DefinedRegion",
+          addressCountry,
+        })),
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: { "@type": "QuantitativeValue", minValue: HANDLING_MIN, maxValue: HANDLING_MAX, unitCode: "DAY" },
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: Math.max(0, min - HANDLING_MIN),
+            maxValue: Math.max(0, max - HANDLING_MAX),
+            unitCode: "DAY",
+          },
+        },
+      },
+    ];
+  });
+}
+
+export function productJsonLd(
+  product: CatalogueProduct,
+  reviews: Review[],
+  shippingZones: ShippingZoneForSeo[] = [],
+) {
   const url = `${SITE.url}/products/${product.slug}`;
   const currency = product.from.currency;
 
@@ -33,13 +93,18 @@ export function productJsonLd(product: CatalogueProduct, reviews: Review[]) {
       ? "https://schema.org/InStock"
       : "https://schema.org/OutOfStock",
     itemCondition: "https://schema.org/NewCondition",
+    validFrom: product.createdAt.toISOString().slice(0, 10),
     priceValidUntil: new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10),
     seller: { "@type": "Organization", name: SITE.name },
+    shippingDetails: shippingDetails(shippingZones, variant.price.amount, variant.price.currency),
+    // Must match the returns policy page: 14 days, free return postage in the
+    // UK. A mismatch between this and the visible policy is what Merchant
+    // Center flags.
     hasMerchantReturnPolicy: {
       "@type": "MerchantReturnPolicy",
       applicableCountry: "GB",
       returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-      merchantReturnDays: 30,
+      merchantReturnDays: 14,
       returnMethod: "https://schema.org/ReturnByMail",
       returnFees: "https://schema.org/FreeReturn",
     },
