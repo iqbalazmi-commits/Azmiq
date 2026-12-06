@@ -127,7 +127,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "azmiq-pure-copper-balls-handmade-with-cotton-pouch",
     title: "Bindu · Pure Copper Water Pearls",
-    seoTitle: "AZMIQ Pure Copper Balls",
+    seoTitle: "Pure Copper Balls for Water Bottles – Handmade",
     subtitle: "Pure copper, wherever you go.",
     summary: "Handmade pure copper pearls for the glass bottle you already own, with a cotton pouch to carry them.",
     description: "Enjoy the ancient practice of storing drinking water in copper with AZMIQ's handcrafted Pure Copper Balls. Simply drop them into your glass water bottle to infuse your water with the natural benefits of copper — the traditional way, reimagined for everyday modern life.\n\n• 100% Pure Copper – Made from solid copper, free from alloys or coatings\n\n• Handmade – Crafted by skilled artisans with precision and care\n\n• Reusable – Designed for daily use, built to last\n\n• Lightweight & Portable – Easy to carry anywhere, perfect for travel\n\n• Cotton Pouch Included – Comes with a premium cotton drawstring pouch for safe storage and travel\n\nA beautiful wellness gift or a daily ritual upgrade — these copper balls are as elegant as they are functional.",
@@ -153,7 +153,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "azmiq-pure-copper-water-bottle-500ml",
     title: "Prana Petite · Signature Copper Bottle, 500ml",
-    seoTitle: "AZMIQ Pure Copper Water Bottle 500ml",
+    seoTitle: "Pure Copper Water Bottle 500ml – Leak-Proof",
     subtitle: "Small in size. Grand in ritual.",
     summary: "The everyday bottle in 100% pure copper: smooth, seamless and leak-proof, sized to go everywhere with you.",
     description: "Its smooth, polished finish and minimalist silhouette make it as elegant on your desk as it is in your gym bag. Fill it the night before, wake up to naturally copper-charged water, and feel the difference.\n\n• 100% Pure Copper Body – No lining, no coating; pure copper in direct contact with your water for maximum Ayurvedic benefit\n\n• Handmade Plain Finish – Clean, smooth, and polished for a premium, understated look\n\n• 500ml Capacity – The ideal size for daily hydration at home, work, or on the go\n\n• Leakproof Cap – Secure, food-grade sealing component for a reliable, leak-resistant closure\n\n• Lightweight & Portable – Easy to carry in any bag or bottle holder\n\nDrink pure. Live well. The AZMIQ way.",
@@ -184,7 +184,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "hammered-copper-jug",
     title: "Maison Ganga · Hand-Hammered Copper Jug",
-    seoTitle: "Hammered Copper Jug",
+    seoTitle: "Hammered Copper Jug – 100% Pure Copper Pitcher",
     subtitle: "The heart of every table.",
     summary: "A lidded, hand-hammered jug in pure copper, poured at breakfast and admired all day.",
     description: "• Pure Copper Construction — Naturally antimicrobial and Ayurvedic-approved for copper-charged water\n\n• Hand-Hammered Finish — Each dimple is individually crafted, making every jug uniquely beautiful\n\n• Elegant Lidded Design — Keeps water clean and free from dust and contaminants\n\n• Ergonomic Handle — Comfortable, balanced grip for effortless pouring\n\n• Polished Copper Lustre — A warm, radiant finish that looks stunning on any table or countertop\n\nA statement piece for the wellness-conscious home. Perfect as a gift or a luxurious addition to your own kitchen.",
@@ -213,7 +213,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "azmiq-acacia-wood-kitchen-utensil-set-10-piece-with-holder",
     title: "Cucina Bosco · Acacia Wood Utensil Collection, 10 Pieces",
-    seoTitle: "Azmiq Acacia Wood Kitchen Utensil Set",
+    seoTitle: "Acacia Wood Kitchen Utensil Set – 10 Pieces",
     subtitle: "From the forest, with care.",
     summary: "Ten kitchen tools in sustainably sourced acacia with a matching holder: warm in the hand and safe on non-stick pans.",
     description: "Elevate your kitchen with the Azmiq Acacia Wood Kitchen Utensil Set — a beautifully crafted 10-piece collection made from premium natural acacia wood. Each utensil is hand-finished to bring warmth, elegance, and functionality to your cooking space.\n\nThe set includes a slotted spoon, solid spoon, slotted spatula, solid spatula, slotted turner, pasta server, skimmer, and more.\n\n• Natural Acacia Wood — sustainably sourced, durable, and beautiful\n\n• Eco-Friendly — free from harmful chemicals and plastics\n\n• Safe for Non-Stick Cookware — won't scratch your pans\n\n• 10-Piece Set — everything you need in one elegant set\n\n• Easy to Clean — hand wash recommended to preserve the natural wood grain\n\nA perfect gift for home cooks and a timeless addition to any kitchen.",
@@ -245,7 +245,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "hammered-copper-jug-with-brass-accents-tumblers-luxury-ayurvedic-set",
     title: "Maharaja Royale · Copper & Brass Jug Set",
-    seoTitle: "Hammered Copper Jug with Brass Accents & Tumblers",
+    seoTitle: "Copper Jug & Tumblers with Brass – Gift Set",
     subtitle: "Our most regal creation.",
     summary: "A hammered copper jug with brass handle, spout and base, and two matching tumblers: a set made to be given.",
     description: "The warm rose-gold of the copper body, paired with gleaming brass handle, spout, and base, makes this far more than a water jug. It is a statement piece.\n\n• 1 x Large Hammered Copper Jug with brass handle, spout & pedestal base\n\n• 2 x Hammered Copper Tumblers\n\n• 100% pure copper body — no lining, no coating\n\n• Brass handle, spout tip & pedestal base — for a regal, antique finish\n\n• Hand-hammered texture — every piece is unique\n\n• Wide-mouth opening for easy filling and cleaning\n\n• Develops a natural patina over time — a hallmark of authentic copper\n\n• Includes 2 matching hammered copper tumblers\n\nPicture your morning: sunlight catching the warm glow of your copper jug, pouring cool, copper-charged water into a matching tumbler. It is not just hydration — it is a ritual worth waking up for.\n\nA perfect luxury gift for wellness enthusiasts, yoga practitioners, and those who appreciate artisan craftsmanship and conscious living.",
@@ -274,7 +274,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "hammered-copper-jug-tumbler-set-ayurvedic-drinkware-collection",
     title: "Maison Ganga · Copper Jug & Tumbler Service",
-    seoTitle: "Hammered Copper Jug & Tumbler Set",
+    seoTitle: "Copper Jug and 3 Tumblers Set – Hammered",
     subtitle: "Pour. Share. Gather.",
     summary: "A lidded hammered jug with three matching tumblers in 100% pure copper, made to bring people to the table.",
     description: "• 1 x Large Hammered Copper Jug with fitted lid & brass knob\n\n• 3 x Hammered Copper Tumblers\n\n• 100% pure copper — no lining, no coating\n\n• Hand-hammered antique finish — each piece is unique\n\n• Secure fitted lid with brass knob to keep water clean\n\n• Ergonomic handles for a comfortable, drip-free pour\n\n• Develops a beautiful natural patina over time\n\n• Ideal for daily Ayurvedic wellness rituals\n\nA perfect gift for wellness lovers, yoga practitioners, and those who appreciate artisan craftsmanship.",
@@ -298,7 +298,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "hammered-copper-jug-with-lid-ayurvedic-water-pitcher",
     title: "Maison Jal · Lidded Overnight Copper Pitcher",
-    seoTitle: "Hammered Copper Jug with Lid",
+    seoTitle: "Copper Water Jug with Lid – Hammered Pure Copper",
     subtitle: "Fill at night. Pour at dawn.",
     summary: "Jal is Hindi for water: a lidded, hand-hammered copper pitcher for overnight water, in three sizes from one to two litres.",
     description: "• 100% pure copper — no lining, no coating\n\n• Hand-hammered antique finish — each jug is unique\n\n• Secure fitted lid with brass knob — keeps water dust-free\n\n• Ergonomic curved handle — comfortable, drip-free pour\n\n• Develops a natural patina — a sign of authentic copper\n\n• Large capacity — ideal for family use\n\nPerfect as a wellness gift, a kitchen centrepiece, or a daily health ritual. Loved by those who value quality, heritage, and conscious living.",
@@ -326,7 +326,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "ayurvedic-copper-water-set",
     title: "Le Rituel · The Complete Copper Water Collection",
-    seoTitle: "Ayurvedic Copper Water Set",
+    seoTitle: "Copper Water Set: Jug, Bottle & 2 Glasses",
     subtitle: "The gift of a better morning.",
     summary: "A 1.1L jug, a bottle and two glasses in pure copper: everything the daily ritual needs, in one set.",
     description: "Each piece is artisan‑made with a warm, lustrous finish. The exterior is lightly lacquered to help preserve shine; the interior remains raw copper for traditional use. Expect subtle variations—your set is genuinely one of a kind.\n\n• Complete copper water set: 1 x Jug (1.1L), 1 x Bottle, 2 x Glasses\n\n• Pure copper interior for Ayurveda‑inspired water storage\n\n• Leak‑resistant, quiet‑close bottle cap\n\n• Handcrafted detail—no two sets are exactly alike\n\n• Lacquered exterior slows tarnishing; easy to polish as needed\n\n• Thoughtful wellness gift for home, office, or entertaining\n\nBring timeless craft and naturally refreshing hydration into your day—make this copper jug set part of your daily ritual now.",
@@ -357,7 +357,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "pure-copper-water-bottle",
     title: "Layla Velours · Velvet-Matte Copper Bottle",
-    seoTitle: "Pure Copper Water Bottle with Matte Finish & Leak-Proof Lid",
+    seoTitle: "Matte Pure Copper Water Bottle – Leak-Proof",
     subtitle: "Soft to the touch. Pure at heart.",
     summary: "Pure copper inside, a velvet-matte finish outside that resists fingerprints, with a leak-proof lid.",
     description: "Meet your new daily ritual: a pure copper water bottle that blends ancient wisdom with modern ease. Handcrafted from 100% copper and finished with a sleek, fingerprint‑resistant matte coat, it keeps hydration simple, stylish, and leak‑proof—whether you’re at your desk, in the studio, or commuting.\n\n• 100% pure copper interior for the classic copper vessel experience\n\n• Matte, lacquered exterior slows tarnish and resists fingerprints\n\n• Leak‑proof screw cap with food‑grade lining—no squeaks, no spills\n\n• Comfortable, carry‑friendly silhouette with ideal daily capacity\n\n• Reusable, plastic‑free alternative to disposable bottles\n\n• Easy care: clean with lemon and salt; natural patina is normal\n\nElevate your hydration ritual with a matte, leak‑proof copper bottle that looks as good as it performs—add this copper drink bottle to your cart and sip with intention every day.",
@@ -390,7 +390,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "pure-copper-water-bottle-set",
     title: "Prana Duo · Hammered & Etched Copper Bottle Pair",
-    seoTitle: "Pure Copper Water Bottle Set",
+    seoTitle: "Copper Water Bottle Set of 2 – 750ml",
     subtitle: "One to keep, one to give.",
     summary: "Two 750ml pure copper bottles, one hand-hammered and one etched, made for sharing the ritual.",
     description: "Fill and rest overnight to enjoy crisp‑tasting water, naturally. Each 750ml bottle features a 100% pure, unlined copper interior and a protective exterior lacquer to help preserve the finish as a rich patina develops. The leak‑resistant, easy‑twist cap with a quiet inner liner delivers a smooth, anti‑squeak close. Because they're artisan‑made, subtle variations, light marks, and hammering patterns make every copper water bottle uniquely yours.\n\n• Pure copper interior; no lining or coatings inside\n\n• Handcrafted finishes; natural variations add character\n\n• Leak‑resistant, easy‑twist cap; quiet close\n\n• Protective outer lacquer slows tarnish; patina with use\n\n• Plastic‑free, eco‑friendly hydration; easy to clean\n\n• Ideal for home, office, gym, travel, and gifting\n\n• 2‑bottle flexibility — rotate, keep one at work, or share\n\n• Thoughtful, wellness‑led design inspired by Ayurveda\n\nMake hydration a habit you love. Add this copper water bottle set to your cart and sip with purpose—style, substance, and tradition in one smart bundle.",
@@ -417,7 +417,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "premium-handcrafted-hammered-copper-water-bottle-leak-proof-rust-resistant",
     title: "Tamra Atelier · Hand-Hammered Copper Bottle",
-    seoTitle: "Hammered Copper Water Bottle",
+    seoTitle: "Hammered Copper Water Bottle – 100% Pure Copper",
     subtitle: "Shaped by hand, strike by strike.",
     summary: "Tamra is Sanskrit for copper: seamless 100% pure copper, hammered by hand so no two bottles are alike. Leak-proof.",
     description: "Meet your everyday upgrade: our Hammered Copper Water Bottle. Handcrafted from 100% pure copper with a striking hammered finish, it blends timeless craftsmanship with a modern, leak‑proof design you can trust at the gym, office, or bedside.\n\n• 100% pure copper interior (no inner lining)\n\n• Hand‑hammered finish for durability and character\n\n• Leak‑proof cap with smooth inner lining for a secure, quiet seal\n\n• Naturally antimicrobial metal; odor‑resistant and easy to maintain\n\n• Eco‑friendly, reusable alternative to plastic bottles\n\n• Protective lacquer on the exterior to help preserve shine\n\nHow to use: Fill with cool or room‑temp water and let it rest 6–8 hours for a traditional copper infusion; sip throughout the day. Care: Hand wash with warm water and mild soap; polish weekly with lemon and salt. Avoid dishwasher and abrasives. A natural patina and subtle marks are normal—each bottle is uniquely yours.\n\nIf you value thoughtful design, clean materials, and everyday rituals that feel good, this handcrafted copper water bottle is the one you’ll reach for again and again. Add it to your routine today.",
@@ -450,7 +450,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "premium-dual-hammered-copper-water-bottle-100-pure-copper-ayurvedic-health-benefits-leak-proof-eco-friendly-design-950ml",
     title: "Tamra Grande · Hand-Hammered Copper Bottle, 950ml",
-    seoTitle: "Dual Hammered Copper Water Bottle (950ml)",
+    seoTitle: "Large Copper Water Bottle 950ml – Hammered",
     subtitle: "For long days and longer journeys.",
     summary: "A generous 950ml in pure copper with two hammered textures, handcrafted and leak-proof.",
     description: "From morning commutes to evening wind-downs, this pure copper water bottle helps you drink more water and waste less. The durable threaded cap prevents leaks in your bag, the eco-friendly build replaces disposable plastic, and the artisan texture offers a comfortable, slip-resistant grip—beauty, function, and sustainability in one refined copper bottle.\n\n• 100% pure copper interior (no lining) for traditional water storage\n\n• Dual-hammered artisan finish; each piece is uniquely handcrafted\n\n• 950ml (32 oz) capacity for all-day hydration\n\n• Leak-proof, rust-resistant threaded cap\n\n• Sustainable, reusable alternative to plastic bottles\n\n• Natural variations and minor marks celebrate handcraft\n\n• Protective outer lacquer preserves exterior shine; interior stays pure copper\n\n• Cap’s inner lining ensures a smooth, quiet, secure seal\n\nCare is simple: hand-wash daily, polish weekly with lemon and salt, and let a graceful patina develop over time. Pro tip: fill at night, enjoy in the morning, then refill throughout the day.\n\nBring home the beauty of real copper—choose the bottle that looks stunning, performs daily, and helps you hydrate mindfully.",
@@ -476,7 +476,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "ayurvedic-copper-water-bottle",
     title: "Noor Heirloom · Hand-Etched Copper Bottle",
-    seoTitle: "Ayurvedic Copper Water Bottle",
+    seoTitle: "Ayurvedic Copper Water Bottle – Hand-Etched",
     subtitle: "Art you carry every day.",
     summary: "Noor means light in Arabic: patterns etched by hand into pure copper, with an antique finish and a leak-proof cap.",
     description: "• 100% pure copper interior (no inner coating) for traditional copper drinking\n\n• Hand‑etched antique pattern—each bottle’s markings are uniquely artisan‑made\n\n• Leak‑proof, quiet‑twist cap with inner lining to prevent squeaks and spills\n\n• Protective lacquer on the outside preserves shine; interior remains pure copper\n\n• Durable, rust‑resistant build; a sustainable, plastic‑free alternative\n\n• Natural antimicrobial copper surface for fresher, cleaner‑tasting water\n\n• Thoughtful gift for wellness seekers and design lovers alike\n\nCare is simple: hand wash with mild soap, polish with lemon‑salt as needed, and avoid acidic drinks. Subtle surface variations and patina are normal hallmarks of real copper and hand craftsmanship.",
@@ -504,7 +504,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "mens-leather-jacket",
     title: "Milano · Men's Café Racer Leather Jacket",
-    seoTitle: "Men's Leather Jacket",
+    seoTitle: "Men's Black Leather Jacket – Café Racer",
     subtitle: "Tailored with Italian attitude.",
     summary: "A clean-lined café racer in genuine leather, with a low stand collar, twin zip pockets and a tailored fit.",
     description: "Cut as a café-racer: a low stand collar, a clean centre zip and twin zip hand pockets, with almost no extra hardware. It is made to sit close without pulling, and to layer over a tee or a light knit.\n\n• Genuine leather outer with a soft full lining\n• Low stand collar with a single stud tab\n• Metal zips at the front and pockets\n• Tailored modern fit — size up for a relaxed fit\n• Interior pocket\n\nEvery jacket is cut and finished by hand, so the grain and the break of the leather vary slightly from one to the next.",
@@ -538,7 +538,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "womens-leather-jacket",
     title: "Roma · Women's Belted Leather Trench",
-    seoTitle: "Women's Leather Trench",
+    seoTitle: "Women's Black Leather Trench Coat",
     subtitle: "Effortless, the Roman way.",
     summary: "A double-breasted black leather trench with notch lapels and a soft self-tie belt, worn open or knotted.",
     description: "A leather trench that keeps the codes and loses the bulk: double-breasted front, notch lapels with a back storm flap, and a soft self-tie belt rather than a buckle. Softly structured through the shoulder, close through the waist, and cut to sit between the hip and the knee.\n\n• Full-grain black leather outer, fully lined\n• Double-breasted, with tonal buttons\n• Soft self-tie belt; buttoned cuff tabs\n• Notch lapels and a back storm flap\n• Flap hip pockets\n• Size up to layer a knit underneath\n\nCut and finished by hand, so the grain and the fall of the leather vary a little from one to the next.",
@@ -567,7 +567,7 @@ export const CATALOGUE: SeedProduct[] = [
   {
     slug: "womens-burgundy-leather-jacket",
     title: "Firenze Rosso · Women's Burgundy Leather Trench",
-    seoTitle: "Women's Burgundy Leather Trench",
+    seoTitle: "Women's Burgundy Leather Trench Coat",
     subtitle: "Deep wine. Pure confidence.",
     summary: "A double-breasted trench in deep wine-burgundy leather, with notch lapels, a buckled belt and a knee-skimming line.",
     description: "A leather trench in the classic register: double-breasted front, notch lapels with a storm flap, and a self-belt drawn through an antique-brass buckle. Knee-length, softly structured through the shoulder, and cut close through the waist.\n\n• Full-grain leather outer in a deep wine burgundy, fully lined\n• Double-breasted, with horn-look buttons\n• Self-belt with an antique-brass buckle; buttoned cuff tabs\n• Notch lapels and a back storm flap\n• Flap hip pockets\n• Knee-length — size up to layer a knit underneath\n\nCut and finished by hand, so the grain and the depth of colour vary a little from one to the next.",

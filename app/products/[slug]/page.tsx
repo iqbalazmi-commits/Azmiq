@@ -16,6 +16,7 @@ import { Rating } from "@/components/ui/Rating";
 import { JsonLd, breadcrumbJsonLd, productJsonLd } from "@/lib/seo";
 import { getCatalogue, getProductBySlug, getPublishedReviews, relatedProducts } from "@/lib/data";
 import { resolveRedirect } from "@/lib/redirects";
+import { getShippingZones } from "@/lib/shipping";
 import { SITE } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -60,9 +61,10 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     notFound();
   }
 
-  const [reviews, all] = await Promise.all([
+  const [reviews, all, shippingZones] = await Promise.all([
     getPublishedReviews(product.id),
     getCatalogue(),
+    getShippingZones(),
   ]);
   const related = relatedProducts(all, product);
 
@@ -89,7 +91,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
   return (
     <>
-      <JsonLd data={productJsonLd(product, reviews)} />
+      <JsonLd data={productJsonLd(product, reviews, shippingZones)} />
       <JsonLd data={breadcrumbJsonLd(trail)} />
 
       <div className="container-page pt-14 md:pt-20">

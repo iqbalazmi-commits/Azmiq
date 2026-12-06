@@ -10,7 +10,8 @@ import { SITE } from "@/lib/site";
 import type { CatalogueProduct } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "AZMIQ — Leather, Copperware & Home",
+  // "absolute" skips the "| AZMIQ" template, which would repeat the brand.
+  title: { absolute: "Pure Copper Water Bottles & Leather Jackets UK | AZMIQ" },
   description: SITE.description,
   alternates: { canonical: "/" },
 };

@@ -43,9 +43,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...products.map((product) => ({
       url: `${SITE.url}/products/${product.slug}`,
-      lastModified: now,
+      // The real date the product last changed, so Google re-crawls the
+      // pages that changed rather than treating every page as new each hour.
+      lastModified: product.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.9,
+      // Product photos in the sitemap help them appear in Google Images.
+      images: product.images.slice(0, 8).map((i) => `${SITE.url}${i.url}`),
     })),
   ];
 }

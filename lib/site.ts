@@ -2,7 +2,7 @@ export const SITE = {
   name: "AZMIQ",
   tagline: "drink well, live well",
   description:
-    "Handcrafted 100% pure copper drinkware and genuine leather jackets. Ayurvedic water bottles, jugs and sets, and a clean café-racer cut - luxury-grade quality without the luxury mark-up.",
+    "Handcrafted 100% pure copper water bottles, jugs and Ayurvedic sets, and genuine leather jackets. Free UK delivery over £50 and 14-day returns.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "en_GB",
   email: "shop@azmiq.com",
