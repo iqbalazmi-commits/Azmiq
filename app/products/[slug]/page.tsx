@@ -23,9 +23,14 @@ export const revalidate = 3600;
 
 type Params = { slug: string };
 
+/* No product pages are pre-rendered at build time. Each is rendered on its
+   first visit and then cached for `revalidate` seconds (ISR), exactly as it is
+   refreshed in production anyway. Pre-rendering all of them at once opened
+   enough parallel database connections that the production pooler queued
+   them, pages passed Next's 60-second limit, and every production build from
+   30 Nov to 11 Dec 2026 failed - leaving the live site on the 28 Nov version. */
 export async function generateStaticParams() {
-  const products = await getCatalogue();
-  return products.map((p) => ({ slug: p.slug }));
+  return [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
