@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useEffect, useState } from "react";
 import { CONSENT_EVENT, readConsentFromDocument, type ConsentState } from "@/lib/consent";
+import { SITE } from "@/lib/site";
 
 /* The blocking mechanism. Until consent exists, this renders nothing at all -
    no script tag, no preconnect, no pixel. React only mounts <Script> once the
@@ -30,7 +31,7 @@ export function AnalyticsScripts() {
   const ga = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
   const ads = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
   const klaviyo = process.env.NEXT_PUBLIC_KLAVIYO_COMPANY_ID;
-  const metaPixel = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  const metaPixel = SITE.metaPixelId;
 
   // Ads measurement is marketing, so Google Ads needs marketing consent even
   // though it rides on the same loader as analytics.

@@ -55,6 +55,12 @@ export const metadata: Metadata = {
   verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
     : undefined,
+  // Meta Business Settings > Brand safety > Domains gives a meta-tag code to
+  // prove azmiq.com is yours. Set NEXT_PUBLIC_FACEBOOK_DOMAIN_VERIFICATION to
+  // its content= value; blank renders nothing.
+  other: process.env.NEXT_PUBLIC_FACEBOOK_DOMAIN_VERIFICATION
+    ? { "facebook-domain-verification": process.env.NEXT_PUBLIC_FACEBOOK_DOMAIN_VERIFICATION }
+    : undefined,
   formatDetection: { telephone: false },
 };
 

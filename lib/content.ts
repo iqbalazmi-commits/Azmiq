@@ -50,6 +50,7 @@ export const CONTENT: Record<string, ContentPage> = {
           "When you pay: nothing. Card details go directly to Stripe and never reach our servers. We store only Stripe's reference for the payment, so we can issue a refund.",
           "When you subscribe to emails: your email address, and which emails you opened. Lawful basis: consent, which you can withdraw in one click from any email.",
           "When you browse with analytics accepted: pages viewed and products looked at, through Google Analytics. Lawful basis: consent. Decline the cookie banner and none of it is collected.",
+          "When you browse with marketing accepted: pages viewed, products added to your basket, checkouts started and purchases made, through the Meta pixel, so we can measure our Facebook and Instagram ads. Lawful basis: consent. Decline marketing cookies and none of it is collected.",
         ],
       },
       {
@@ -59,8 +60,9 @@ export const CONTENT: Record<string, ContentPage> = {
           "Stripe (payments) - your name, email, address and order total. Stripe is the payment controller in its own right.",
           "Our delivery partners - your name, address and phone number, so a parcel can reach you.",
           "Klaviyo (marketing email) - your email address and order history, only if you subscribed.",
+          "Meta (Facebook and Instagram advertising) - the browsing and purchase events above, only if you accepted marketing cookies, to measure our ads.",
           "Google Analytics - anonymised usage data, only if you accepted analytics cookies.",
-          "We do not sell personal data. We do not share it with advertisers or data brokers.",
+          "We do not sell personal data, and we do not share it with data brokers. Meta receives only the advertising measurement described above, and only with your consent.",
         ],
       },
       {
@@ -72,7 +74,7 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "International transfers",
         body: [
-          "Stripe, Klaviyo and Google may process data outside the UK. Each transfer relies on the UK International Data Transfer Addendum or an adequacy decision. You can ask us for a copy of the safeguards in place.",
+          "Stripe, Klaviyo, Google and Meta may process data outside the UK. Each transfer relies on the UK International Data Transfer Addendum or an adequacy decision. You can ask us for a copy of the safeguards in place.",
         ],
       },
       {
@@ -290,7 +292,7 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "Marketing cookies (optional)",
         body: [
-          "Klaviyo, to measure email campaigns and tailor what we send. Nothing is loaded unless you accept.",
+          "The Meta (Facebook and Instagram) pixel, to measure our ads, and Klaviyo, to measure email campaigns and tailor what we send. Nothing is loaded unless you accept.",
         ],
       },
       {

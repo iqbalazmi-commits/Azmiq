@@ -197,8 +197,12 @@ export async function recordCheckoutStarted(
    raw email - and event_id is the order number so that if a browser Purchase
    event is ever added later, Meta deduplicates the two instead of counting
    the sale twice. */
+/* NOT CONSENT-GATED YET. The order does not record the buyer's cookie choice,
+   so with META_CAPI_TOKEN set this would report buyers who declined marketing
+   cookies. Keep the token unset until that choice is stored on the order and
+   checked here; until then the browser Purchase (ConversionTracking) covers it. */
 async function sendMetaPurchase(order: Order, items: OrderItem[]): Promise<void> {
-  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  const pixelId = SITE.metaPixelId;
   const token = process.env.META_CAPI_TOKEN;
   if (!pixelId || !token) return;
 
