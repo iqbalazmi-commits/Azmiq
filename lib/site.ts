@@ -10,6 +10,11 @@ export const SITE = {
   phone: "+447741856782",
   phoneDisplay: "+44 7741 856782",
   country: "GB",
+  /** Meta (Facebook/Instagram) pixel, dataset "AzmiqUK Master Pixel 01".
+      A pixel ID is public - it is printed in every page that loads it - so it
+      lives here rather than only in the host's settings, where it was never
+      set and the pixel silently stayed off. The env var still overrides it. */
+  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || "1940011779975138",
   social: {
     instagram: "https://www.instagram.com/azmiquk",
     facebook: "https://www.facebook.com/azmiquk",

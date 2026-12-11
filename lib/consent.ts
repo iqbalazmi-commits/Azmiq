@@ -11,7 +11,9 @@
    =========================================================================== */
 
 export const CONSENT_COOKIE = "azmiq_consent";
-export const CONSENT_VERSION = 1;
+// 2: Meta pixel added to marketing. Older choices named only Klaviyo, so they
+// no longer cover what marketing consent loads and must be asked again.
+export const CONSENT_VERSION = 2;
 export const CONSENT_EVENT = "azmiq:consent";
 
 export type ConsentState = {

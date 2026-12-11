@@ -95,7 +95,8 @@ export function ConsentBanner() {
                   <span>
                     <span className="font-medium text-ink">Marketing</span>
                     <span className="block text-ink-muted">
-                      Klaviyo on-site tracking, used to measure campaigns and tailor emails.
+                      The Meta (Facebook and Instagram) pixel, to measure our ads, and Klaviyo
+                      on-site tracking, to measure campaigns and tailor emails.
                     </span>
                   </span>
                 </label>

@@ -36,9 +36,11 @@ declare global {
   }
 }
 
-/* Meta names for the same moments. Purchase is absent on purpose: it is sent
-   from the server through the Conversions API, so a blocked pixel cannot lose
-   a sale, and sending it from both places would double-count. */
+/* Meta names for the same moments. Purchase is not sent from here: the browser
+   Purchase fires once from the order confirmation page (ConversionTracking),
+   and the server sends the same sale through the Conversions API when a
+   META_CAPI_TOKEN is set. Both use event id "order-<number>", so Meta merges
+   them into one sale instead of counting it twice. */
 const META_EVENT: Record<string, string | undefined> = {
   view_item: "ViewContent",
   add_to_cart: "AddToCart",
@@ -55,16 +57,35 @@ function canMarket(): boolean {
   return typeof window !== "undefined" && !!readConsentFromDocument()?.marketing;
 }
 
+/* The tags are injected by AnalyticsScripts only after consent is read, and on
+   a first page load that happens AFTER the page's own effects have run. Without
+   waiting, the product view on the very page an ad lands on fires before fbq or
+   gtag exists and is silently lost. Poll briefly (up to ~10s), then give up. */
+export function whenReady<K extends "gtag" | "fbq">(
+  name: K,
+  send: (fn: (...args: unknown[]) => void) => void,
+  tries = 40,
+): void {
+  if (typeof window === "undefined") return;
+  const fn = window[name];
+  if (fn) {
+    send(fn);
+    return;
+  }
+  if (tries <= 0) return;
+  setTimeout(() => whenReady(name, send, tries - 1), 250);
+}
+
 export function toMajorUnits(minor: number, exponent = 2): number {
   return Number((minor / 10 ** exponent).toFixed(exponent));
 }
 
 export function track(event: "view_item" | "add_to_cart" | "begin_checkout" | "view_cart" | "select_item", payload: Payload) {
-  if (canTrack()) window.gtag?.("event", event, payload);
+  if (canTrack()) whenReady("gtag", (gtag) => gtag("event", event, payload));
 
   const metaEvent = META_EVENT[event];
   if (metaEvent && canMarket()) {
-    window.fbq?.("track", metaEvent, {
+    const data = {
       currency: payload.currency,
       value: payload.value,
       content_type: "product",
@@ -74,7 +95,8 @@ export function track(event: "view_item" | "add_to_cart" | "begin_checkout" | "v
         quantity: i.quantity ?? 1,
         item_price: i.price,
       })),
-    });
+    };
+    whenReady("fbq", (fbq) => fbq("track", metaEvent, data));
   }
 }
 
