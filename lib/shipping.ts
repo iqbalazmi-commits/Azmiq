@@ -14,10 +14,32 @@ export type ShippingOption = {
   zoneName: string;
 };
 
+/* `countries` is typed as a string array, but the production database holds
+   it as a JSON *string* ('["GB"]') - the postgres.js driver double-encoded the
+   array when it was written. `.includes("GB")` happened to work on that string,
+   which hid the problem until the product-page SEO called `.filter()` on it and
+   every production build since 6 Dec 2026 failed. Normalise on read so every
+   caller gets a real array whichever way the row was stored. */
+export function toCountryList(value: unknown): string[] {
+  if (Array.isArray(value)) return value.filter((c): c is string => typeof c === "string");
+  if (typeof value === "string") {
+    try {
+      return toCountryList(JSON.parse(value));
+    } catch {
+      return value.split(",").map((c) => c.trim()).filter(Boolean);
+    }
+  }
+  return [];
+}
+
 export const getShippingZones = cache(async () => {
   const zones = await db.select().from(t.shippingZones).orderBy(asc(t.shippingZones.position));
   const rates = await db.select().from(t.shippingRates).orderBy(asc(t.shippingRates.position));
-  return zones.map((z) => ({ ...z, rates: rates.filter((r) => r.zoneId === z.id) }));
+  return zones.map((z) => ({
+    ...z,
+    countries: toCountryList(z.countries),
+    rates: rates.filter((r) => r.zoneId === z.id),
+  }));
 });
 
 /** Most specific zone wins; "*" is the rest-of-world fallback so no country is
