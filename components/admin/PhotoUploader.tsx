@@ -37,7 +37,18 @@ async function shrink(file: File): Promise<Shrunk> {
   return { blob, width, height };
 }
 
-export function PhotoUploader({ productId }: { productId: string }) {
+export function PhotoUploader({
+  productId,
+  colour,
+  label = "Add photos",
+  compact,
+}: {
+  productId: string;
+  /** Tag every uploaded photo with this colour (e.g. "Brown"). */
+  colour?: string;
+  label?: string;
+  compact?: boolean;
+}) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
@@ -57,6 +68,7 @@ export function PhotoUploader({ productId }: { productId: string }) {
           const { blob, width, height } = await shrink(file);
           const form = new FormData();
           form.set("productId", productId);
+          if (colour) form.set("colour", colour);
           form.set("file", new File([blob], "photo.jpg", { type: "image/jpeg" }));
           form.set("width", String(width));
           form.set("height", String(height));
@@ -79,7 +91,7 @@ export function PhotoUploader({ productId }: { productId: string }) {
   }
 
   return (
-    <div className="mt-5">
+    <div className={compact ? "" : "mt-5"}>
       <label
         className={
           "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border-control px-4 text-sm text-ink hover:border-ink" +
@@ -91,7 +103,7 @@ export function PhotoUploader({ productId }: { productId: string }) {
         ) : (
           <ImagePlus size={16} aria-hidden="true" />
         )}
-        Add photos
+        {label}
         <input
           ref={input}
           type="file"

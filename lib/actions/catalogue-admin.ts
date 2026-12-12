@@ -357,7 +357,7 @@ export async function addColour(_prev: AdminResult, formData: FormData): Promise
   refreshShop();
   return {
     ok: true,
-    message: `${colour} added in ${sizes.length === 1 ? "1 size" : `${sizes.length} sizes`}. Change any price or stock below.`,
+    message: `${colour} added in ${sizes.length === 1 ? "1 size" : `${sizes.length} sizes`}. Now press “Add photos of ${colour}” in the new ${colour} box above.`,
   };
 }
 

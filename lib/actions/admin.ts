@@ -520,7 +520,7 @@ const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 /* Stores a photo for a product and appends it to its gallery. The file's own
    first bytes decide whether it is a JPEG, PNG or WebP, never its name. */
-async function saveProductPhoto(productId: string, bytes: Uint8Array): Promise<AdminResult> {
+async function saveProductPhoto(productId: string, bytes: Uint8Array, colour: string | null = null): Promise<AdminResult> {
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_PHOTO_BYTES) {
     return { ok: false, error: "That photo is too large. Please use one under 4 MB." };
   }
@@ -554,6 +554,8 @@ async function saveProductPhoto(productId: string, bytes: Uint8Array): Promise<A
       width: clampDimension(info.width),
       height: clampDimension(info.height),
       position: Number(next),
+      // Uploaded from a colour's own box: the photo shows that colour.
+      colour,
     });
   });
 
@@ -571,7 +573,15 @@ export async function uploadProductImage(formData: FormData): Promise<AdminResul
   if (!productId || !(file instanceof File)) return { ok: false, error: "No photo was received." };
   if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: "That photo is too large. Please use one under 4 MB." };
 
-  return saveProductPhoto(productId, new Uint8Array(await file.arrayBuffer()));
+  // From a colour's own "Add photos of Brown" button: tag the photo, but only
+  // with a colour the product really has.
+  let colour: string | null = String(formData.get("colour") ?? "").trim() || null;
+  if (colour) {
+    const variants = await db.select({ title: t.variants.title }).from(t.variants).where(eq(t.variants.productId, productId));
+    if (!variants.some((v) => v.title.includes(" / ") && v.title.split(" / ")[0] === colour)) colour = null;
+  }
+
+  return saveProductPhoto(productId, new Uint8Array(await file.arrayBuffer()), colour);
 }
 
 function clampDimension(value: number): number {

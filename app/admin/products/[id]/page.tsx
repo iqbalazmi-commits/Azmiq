@@ -174,6 +174,7 @@ export default async function AdminProductPage({
           <div className="mt-5">
             <SizedTypes
               productId={product.id}
+              photos={product.images.map((i) => ({ id: i.id, url: i.url, colour: i.colour }))}
               variants={product.variants.map((v) => ({
                 id: v.id,
                 sku: v.sku,
