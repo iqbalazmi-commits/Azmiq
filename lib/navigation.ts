@@ -13,10 +13,34 @@ import { FOOTER_LINKS, NAV } from "@/lib/site";
    =========================================================================== */
 
 export type MenuItem = { title: string; href: string };
+type ShopMenu = { header: MenuItem[]; footer: MenuItem[] };
 
-export async function getShopMenu(): Promise<{ header: MenuItem[]; footer: MenuItem[] }> {
+const FALLBACK: ShopMenu = { header: [...NAV], footer: [...FOOTER_LINKS.shop] };
+
+/* During `next build` every page is rendered at once, in several workers,
+   and each page shows the menu. Asking the database once per page opened
+   more connections than the production pooler allows, the same way product
+   pages broke the build until 11 Dec. So while building, each worker asks
+   once and every page shares the answer; on the live site it is read per
+   render as normal, so an edit in admin shows up straight away. */
+const BUILDING = process.env.NEXT_PHASE === "phase-production-build";
+let buildMenu: Promise<ShopMenu> | null = null;
+
+/** Never let the menu hold a page up: after this long, use the fixed list. */
+const TIMEOUT_MS = 8000;
+
+export function getShopMenu(): Promise<ShopMenu> {
+  if (BUILDING) return (buildMenu ??= loadMenu());
+  return loadMenu();
+}
+
+async function loadMenu(): Promise<ShopMenu> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const sections = (await getCategories()).filter((c) => c.showInMenu);
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`no answer after ${TIMEOUT_MS / 1000}s`)), TIMEOUT_MS);
+    });
+    const sections = (await Promise.race([getCategories(), timeout])).filter((c) => c.showInMenu);
     return {
       header: [
         { title: "Home", href: "/" },
@@ -28,7 +52,9 @@ export async function getShopMenu(): Promise<{ header: MenuItem[]; footer: MenuI
       ],
     };
   } catch (error) {
-    console.error("[menu] falling back to the built-in menu", error);
-    return { header: [...NAV], footer: [...FOOTER_LINKS.shop] };
+    console.error("[menu] falling back to the built-in menu:", error instanceof Error ? error.message : error);
+    return FALLBACK;
+  } finally {
+    clearTimeout(timer);
   }
 }
