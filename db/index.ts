@@ -31,13 +31,22 @@ const globalForDb = globalThis as unknown as {
   __azmiqClose?: () => Promise<void>;
 };
 
+/* `next build` renders pages in several workers at once, and each worker has
+   its own pool. At 10 connections a worker, a build could ask the production
+   database for more connections than it allows ("too many clients"), which
+   failed the deploys of 30 Nov - 11 Dec and of 12 Dec. While building, each
+   worker therefore gets at most 3; queries wait their turn for a few
+   milliseconds instead. The live site keeps the normal pool. */
+const BUILDING = process.env.NEXT_PHASE === "phase-production-build";
+const BUILD_POOL_MAX = 3;
+
 function createDb(): Database {
   const raw = process.env.DATABASE_URL;
 
   if (raw) {
     const url = normalizeDatabaseUrl(raw);
     const client = postgres(url, {
-      max: Number(process.env.DATABASE_POOL_MAX ?? 10),
+      max: Number(process.env.DATABASE_POOL_MAX ?? (BUILDING ? BUILD_POOL_MAX : 10)),
       idle_timeout: 20,
       connect_timeout: 10,
       // Transaction-mode poolers (PgBouncer, Supabase, Neon) cannot hold
