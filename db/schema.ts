@@ -82,6 +82,9 @@ export const productImages = pgTable("product_images", {
   kind: text("kind").notNull().default("hero"),
   width: integer("width").notNull().default(1200),
   height: integer("height").notNull().default(1500),
+  /** The colour (name) this photo shows, e.g. "Brown", so the shop can show
+      the brown photos when a customer picks brown. Empty: every colour. */
+  colour: text("colour"),
   position: integer("position").notNull().default(0),
 }, (t) => [index("product_images_product_idx").on(t.productId)]);
 

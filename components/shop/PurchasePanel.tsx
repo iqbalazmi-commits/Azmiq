@@ -9,6 +9,7 @@ import { addToCart, type ActionResult } from "@/lib/actions/cart";
 import { toMajorUnits, track, trackKlaviyo } from "@/lib/analytics";
 import type { CatalogueProduct } from "@/lib/catalogue";
 import { notifyCookieChange, useLocalPrice } from "@/lib/browser-state";
+import { COLOUR_EVENT } from "./Gallery";
 
 /* The interactive half of the product page. Variant choice changes the price,
    the stock line and the SKU that gets posted - everything else on the page is
@@ -74,6 +75,12 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
+
+  // Tell the photo gallery which colour is picked, so it shows that colour.
+  const pickedColour = byColour && variant ? byColour.colourOf(variant) : null;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(COLOUR_EVENT, { detail: pickedColour }));
+  }, [pickedColour]);
 
   if (!variant) return null;
 

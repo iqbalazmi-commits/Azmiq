@@ -12,6 +12,7 @@ import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { deleteProductImage, setMainProductImage, setProductStatus } from "@/lib/actions/admin";
 import { deleteProduct } from "@/lib/actions/catalogue-admin";
 import { ConfirmForm } from "@/components/admin/SectionForms";
+import { PhotoColourSelect } from "@/components/admin/PhotoColourSelect";
 
 export const metadata = { title: "Edit product" };
 export const dynamic = "force-dynamic";
@@ -51,6 +52,10 @@ export default async function AdminProductPage({
   const sectionSlugs = new Set(
     product.categories.map((pc) => categories.find((c) => c.id === pc.categoryId)?.slug),
   );
+  // The names (colours) the product comes in, for tagging photos.
+  const colourNames = [
+    ...new Set(product.variants.filter((v) => v.title.includes(" / ")).map((v) => v.title.split(" / ")[0])),
+  ];
   const isSized =
     sectionSlugs.has("leather-jackets") ||
     sectionSlugs.has("shoes") ||
@@ -107,6 +112,9 @@ export default async function AdminProductPage({
         <p className="mt-1 text-sm text-ink-muted">
           The first photo is used on product cards, in search and in Google. Use “Make main” to
           change it. Portrait photos (taller than wide) look best.
+          {colourNames.length > 1
+            ? " Under each photo, pick the colour it shows: when a customer picks that colour, the shop shows its photos. “All colours” photos show for every colour."
+            : ""}
         </p>
         <ul className="mt-4 flex flex-wrap gap-4">
           {product.images.map((image, index) => (
@@ -145,6 +153,9 @@ export default async function AdminProductPage({
                   </button>
                 </form>
               </div>
+              {colourNames.length > 1 ? (
+                <PhotoColourSelect imageId={image.id} colour={image.colour} colours={colourNames} index={index} />
+              ) : null}
             </li>
           ))}
         </ul>

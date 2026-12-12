@@ -124,7 +124,7 @@ export const getCatalogue = cache(async (currency: Currency = BASE_CURRENCY): Pr
       createdAt: p.createdAt,
       updatedAt: p.updatedAt,
       images: p.images.map((i) => ({
-        url: i.url, alt: i.alt, kind: i.kind, width: i.width, height: i.height,
+        url: i.url, alt: i.alt, kind: i.kind, width: i.width, height: i.height, colour: i.colour,
       })),
       variants,
       categorySlugs: p.categories.map((pc) => pc.category.slug),
