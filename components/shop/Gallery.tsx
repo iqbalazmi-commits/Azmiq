@@ -6,7 +6,22 @@ import NextImage from "next/image";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { Media } from "@/components/ui/Media";
 
-type GalleryImage = { url: string; alt: string; kind: string; width: number; height: number };
+type GalleryImage = { url: string; alt: string; kind: string; width: number; height: number; colour?: string | null };
+
+/** Sent by the product's colour buttons (PurchasePanel) when a colour is
+    picked, so the photos follow the choice. */
+export const COLOUR_EVENT = "azmiq:colour";
+
+/** The photos for one colour: that colour's own photos first, then the ones
+    for every colour. Photos of other colours are left out. With no colour,
+    or a colour that has no photos of its own, the photos for every colour
+    are shown (or all of them, if every photo belongs to a colour). */
+function photosFor(images: GalleryImage[], colour: string | null) {
+  const shared = images.filter((i) => !i.colour);
+  const own = colour ? images.filter((i) => i.colour?.toLowerCase() === colour.toLowerCase()) : [];
+  if (own.length > 0) return [...own, ...shared];
+  return shared.length > 0 ? shared : images;
+}
 
 const KIND_LABEL: Record<string, string> = {
   hero: "Full view",
@@ -23,9 +38,31 @@ const KIND_LABEL: Record<string, string> = {
    image makes people think it is broken; wrapping costs nothing and the
    position counter keeps them oriented. */
 
-export function Gallery({ images, title }: { images: GalleryImage[]; title: string }) {
+export function Gallery({
+  images: allImages,
+  title,
+  initialColour = null,
+}: {
+  images: GalleryImage[];
+  title: string;
+  /** The colour picked when the page opens, so the first photo is right. */
+  initialColour?: string | null;
+}) {
   const [active, setActive] = useState(0);
   const [fullScreen, setFullScreen] = useState(false);
+  const [colour, setColour] = useState<string | null>(initialColour);
+
+  // Follow the colour buttons; start again from the first photo of the colour.
+  useEffect(() => {
+    const onColour = (event: Event) => {
+      setColour((event as CustomEvent<string | null>).detail);
+      setActive(0);
+    };
+    window.addEventListener(COLOUR_EVENT, onColour);
+    return () => window.removeEventListener(COLOUR_EVENT, onColour);
+  }, []);
+
+  const images = photosFor(allImages, colour);
 
   const count = images.length;
   const step = useCallback(

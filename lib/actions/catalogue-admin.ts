@@ -438,6 +438,13 @@ export async function renameColour(_prev: AdminResult, formData: FormData): Prom
       const size = splitTitle(v.title)[1];
       await tx.update(t.variants).set({ title: to ? `${to}${SPLIT}${size}` : size }).where(eq(t.variants.id, v.id));
     }
+    // Photos of this colour follow the new name.
+    if (from) {
+      await tx
+        .update(t.productImages)
+        .set({ colour: to || null })
+        .where(and(eq(t.productImages.productId, productId), eq(t.productImages.colour, from)));
+    }
   });
   await touchProduct(productId);
   refreshShop();
@@ -454,7 +461,33 @@ export async function deleteColour(formData: FormData): Promise<void> {
   const ids = variants.filter((v) => splitTitle(v.title)[0] === name).map((v) => v.id);
   if (ids.length === 0 || ids.length === variants.length) return;
   await db.delete(t.variants).where(inArray(t.variants.id, ids));
+  // Its photos stay on the product, shown for every colour, so nothing is
+  // lost; delete them under Photos if they are no longer wanted.
+  if (name) {
+    await db
+      .update(t.productImages)
+      .set({ colour: null })
+      .where(and(eq(t.productImages.productId, productId), eq(t.productImages.colour, name)));
+  }
   await touchProduct(productId);
+  refreshShop();
+}
+
+/** Which colour a photo shows ("" for every colour). The shop shows a
+    colour's own photos first when a customer picks that colour. */
+export async function setPhotoColour(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const imageId = String(formData.get("imageId") ?? "");
+  const colour = String(formData.get("colour") ?? "").trim();
+  const [image] = await db.select().from(t.productImages).where(eq(t.productImages.id, imageId)).limit(1);
+  if (!image) return;
+  if (colour) {
+    // Only a colour the product actually has.
+    const variants = await db.select({ title: t.variants.title }).from(t.variants).where(eq(t.variants.productId, image.productId));
+    if (!variants.some((v) => splitTitle(v.title)[0] === colour)) return;
+  }
+  await db.update(t.productImages).set({ colour: colour || null }).where(eq(t.productImages.id, imageId));
+  await touchProduct(image.productId);
   refreshShop();
 }
 

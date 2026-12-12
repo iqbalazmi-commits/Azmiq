@@ -55,7 +55,8 @@ export type CatalogueProduct = {
       the offer's validFrom and the sitemap's lastModified. */
   createdAt: Date;
   updatedAt: Date;
-  images: { url: string; alt: string; kind: string; width: number; height: number }[];
+  /** `colour` is the name (e.g. "Brown") the photo shows; null for all. */
+  images: { url: string; alt: string; kind: string; width: number; height: number; colour: string | null }[];
   variants: CatalogueVariant[];
   categorySlugs: string[];
   /** Cheapest available variant - what a product card shows. */

@@ -106,7 +106,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       {/* ------------------------------------------------- BUY BOX */}
       <div className="container-page grid grid-cols-1 gap-12 pb-24 pt-10 lg:grid-cols-2 lg:gap-20">
         <div>
-          <Gallery images={product.images} title={product.title} />
+          <Gallery images={product.images} title={product.title} initialColour={openingColour(product)} />
           {model3d ? <View3D model={model3d} title={product.title} /> : null}
         </div>
 
@@ -341,4 +341,12 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       ) : null}
     </>
   );
+}
+
+/** The colour of the option the buy box starts on (the first in stock), so
+    the gallery opens on that colour's photos. Null when there are no colours. */
+function openingColour(product: { variants: { title: string; available: boolean }[] }): string | null {
+  const first = product.variants.find((v) => v.available) ?? product.variants[0];
+  if (!first || product.variants.length < 2 || !product.variants.every((v) => v.title.includes(" / "))) return null;
+  return first.title.split(" / ")[0];
 }
