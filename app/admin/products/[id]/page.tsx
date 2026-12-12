@@ -6,7 +6,7 @@ import { db } from "@/db";
 import * as t from "@/db/schema";
 import { requireAdminPage } from "@/lib/admin";
 import { ProductEditor } from "@/components/admin/ProductEditor";
-import { AddColourForm, AddVariantForm, VariantEditor } from "@/components/admin/VariantEditor";
+import { AddColourForm, AddVariantForm, SizedTypes, VariantEditor } from "@/components/admin/VariantEditor";
 import { Media } from "@/components/ui/Media";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { deleteProductImage, setMainProductImage, setProductStatus } from "@/lib/actions/admin";
@@ -46,6 +46,15 @@ export default async function AdminProductPage({
   // For the "add" forms: the usual price, and the sizes a new colour comes in.
   const suggestPrice = ((product.variants[0]?.priceGbp ?? 0) / 100).toFixed(2);
   const hasColours = product.variants.length > 0 && product.variants.every((v) => v.title.includes(" / "));
+  // Clothes and shoes come in sizes: they get a name (colour) with its sizes
+  // beneath, instead of one box holding "Black / M".
+  const sectionSlugs = new Set(
+    product.categories.map((pc) => categories.find((c) => c.id === pc.categoryId)?.slug),
+  );
+  const isSized =
+    sectionSlugs.has("leather-jackets") ||
+    sectionSlugs.has("shoes") ||
+    product.variants.some((v) => v.title.includes(" / "));
   const sizes = [
     ...new Set(product.variants.map((v) => (hasColours ? v.title.split(" / ").slice(1).join(" / ") : v.title))),
   ];
@@ -145,11 +154,27 @@ export default async function AdminProductPage({
       <section className="mt-12">
         <h2 className="font-serif text-xl text-ink">Types, price and stock</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Each type is something a customer can choose: a size, a colour or a capacity. Rename one
-          by changing its name and pressing Save. A “was” price must be higher than the price; the
-          shop works out the saving from the two.
+          {isSized
+            ? "Each name (like Black or Yellow) has its own sizes beneath it. Type the name once and press Save name; each size has its own price and stock."
+            : "Each type is something a customer can choose, like a capacity or an option. Rename one by changing its name and pressing Save."}{" "}
+          A “was” price must be higher than the price; the shop works out the saving from the two.
         </p>
-        <div className="mt-5 flex flex-col gap-3">
+        {isSized ? (
+          <div className="mt-5">
+            <SizedTypes
+              productId={product.id}
+              variants={product.variants.map((v) => ({
+                id: v.id,
+                sku: v.sku,
+                title: v.title,
+                priceGbp: v.priceGbp,
+                compareAtGbp: v.compareAtGbp,
+                inventory: v.inventory,
+              }))}
+            />
+          </div>
+        ) : (
+          <div className="mt-5 flex flex-col gap-3">
           {product.variants.map((variant, index) => (
             <VariantEditor
               key={variant.id}
@@ -166,9 +191,11 @@ export default async function AdminProductPage({
               }}
             />
           ))}
-        </div>
+          </div>
+        )}
 
         <div className="mt-5 grid gap-3 lg:grid-cols-1">
+          {isSized ? null : (
           <details className="group rounded-2xl border border-dashed border-border-control bg-surface p-5 open:border-solid open:bg-surface-raised">
             <summary className="cursor-pointer list-none text-sm font-medium text-ink">
               + Add a type <span className="font-normal text-ink-muted">(a new size, colour or option)</span>
@@ -177,9 +204,10 @@ export default async function AdminProductPage({
               <AddVariantForm productId={product.id} suggestPrice={suggestPrice} />
             </div>
           </details>
+          )}
           <details className="group rounded-2xl border border-dashed border-border-control bg-surface p-5 open:border-solid open:bg-surface-raised">
             <summary className="cursor-pointer list-none text-sm font-medium text-ink">
-              + Add a colour in every size{" "}
+              + Add a new name (colour) in every size{" "}
               <span className="font-normal text-ink-muted">(e.g. a yellow version of this jacket)</span>
             </summary>
             <div className="mt-4">

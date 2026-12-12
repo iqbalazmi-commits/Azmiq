@@ -201,8 +201,19 @@ export async function updateVariant(_prev: AdminResult, formData: FormData): Pro
   const compareAt = compareAtRaw ? parseMoneyInput(compareAtRaw) : null;
   const inventory = Number(formData.get("inventory") ?? 0);
   // The type's name ("XL", "Yellow / M"). Optional, so older forms still work.
-  const titleRaw = formData.get("title");
-  const title = titleRaw === null ? null : String(titleRaw).trim().replace(/\s*\/\s*/g, " / ").slice(0, 60);
+  // Sized products send the size on its own, plus the name (colour) it
+  // belongs to; the two are stored together as "Name / Size". Other
+  // products send one name ("1000 ML", "Standard").
+  const clean = (v: FormDataEntryValue | null) => String(v ?? "").trim().replace(/\//g, "-");
+  let title: string | null = null;
+  if (formData.get("size") !== null) {
+    const size = clean(formData.get("size"));
+    const name = clean(formData.get("name"));
+    if (!size) return { ok: false, error: "Enter a size." };
+    title = (name ? `${name} / ${size}` : size).slice(0, 60);
+  } else if (formData.get("title") !== null) {
+    title = String(formData.get("title")).trim().replace(/\s*\/\s*/g, " / ").slice(0, 60);
+  }
 
   if (!id || price === null || price < 0) return { ok: false, error: "Enter a valid price." };
   if (title === "") return { ok: false, error: "Give the type a name." };
