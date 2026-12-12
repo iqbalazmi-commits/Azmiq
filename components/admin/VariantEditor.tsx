@@ -5,6 +5,8 @@ import { ArrowDown, ArrowUp, Check, Loader2, Palette, Plus, Trash2 } from "lucid
 import { updateVariant, type AdminResult } from "@/lib/actions/admin";
 import { addColour, addVariant, deleteColour, deleteVariant, moveVariant, renameColour } from "@/lib/actions/catalogue-admin";
 import { percentSaved } from "@/lib/money";
+import { Media } from "@/components/ui/Media";
+import { PhotoUploader } from "./PhotoUploader";
 
 /* A product's types (sizes, colours, capacities): one card per type with its
    own Save, so saving the price of "M" never overwrites an edit to "L". The
@@ -202,7 +204,16 @@ export function AddColourForm({
 
 /** Sized products (jackets, shoes): one card per name (colour), with its
     sizes listed beneath. The name is typed once for all its sizes. */
-export function SizedTypes({ productId, variants }: { productId: string; variants: Variant[] }) {
+export function SizedTypes({
+  productId,
+  variants,
+  photos,
+}: {
+  productId: string;
+  variants: Variant[];
+  /** The product's photos, so each colour box shows its own. */
+  photos: { id: string; url: string; colour: string | null }[];
+}) {
   const nameOf = (v: Variant) => (v.title.includes(" / ") ? v.title.split(" / ")[0] : "");
   const names = [...new Set(variants.map(nameOf))];
   return (
@@ -235,6 +246,8 @@ export function SizedTypes({ productId, variants }: { productId: string; variant
               </form>
             </div>
 
+            {name ? <ColourPhotos productId={productId} name={name} photos={photos.filter((p) => p.colour === name)} /> : null}
+
             <p className="mt-5 text-xs font-medium uppercase tracking-widest text-ink-muted">
               Sizes{name ? ` in ${name}` : ""}
             </p>
@@ -261,6 +274,37 @@ export function SizedTypes({ productId, variants }: { productId: string; variant
           </section>
         );
       })}
+    </div>
+  );
+}
+
+/** The photos that show this colour, with a button to add more. They are
+    what a customer sees after picking the colour on the shop. */
+function ColourPhotos({
+  productId,
+  name,
+  photos,
+}: {
+  productId: string;
+  name: string;
+  photos: { id: string; url: string }[];
+}) {
+  return (
+    <div className="mt-5 rounded-xl bg-surface-raised p-4">
+      <p className="text-xs font-medium uppercase tracking-widest text-ink-muted">Photos of {name}</p>
+      <p className="mt-1 text-sm text-ink-muted">
+        {photos.length === 0
+          ? `No ${name} photos yet. Add them here, and customers who pick ${name} will see them first.`
+          : `Customers who pick ${name} see these first. Remove or reorder them under Photos at the top.`}
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {photos.map((photo) => (
+          <div key={photo.id} className="w-16 overflow-hidden rounded-md border border-border">
+            <Media src={photo.url} alt="" width={128} height={160} sizes="64px" aspect="portrait" />
+          </div>
+        ))}
+        <PhotoUploader productId={productId} colour={name} label={`Add photos of ${name}`} compact />
+      </div>
     </div>
   );
 }
