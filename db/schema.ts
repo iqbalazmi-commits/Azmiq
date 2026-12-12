@@ -24,6 +24,12 @@ export const categories = pgTable("categories", {
   subtitle: text("subtitle"),
   description: text("description"),
   heroImage: text("hero_image"),
+  /** Short name for the top menu ("Gifts" rather than "Wellness Gift
+      Sets"). Falls back to the title when empty. */
+  menuLabel: text("menu_label"),
+  /** Whether the section appears in the shop's top menu and footer. A hidden
+      section still has its own page. */
+  showInMenu: boolean("show_in_menu").notNull().default(true),
   position: integer("position").notNull().default(0),
   createdAt: created(),
 }, (t) => [uniqueIndex("categories_slug_idx").on(t.slug)]);

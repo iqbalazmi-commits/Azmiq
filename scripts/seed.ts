@@ -10,6 +10,17 @@ import { CATALOGUE, CATEGORIES, PRESENTMENT_MULTIPLIERS, presentmentPrice } from
    database only - never on a real one). Re-runnable - it clears the tables it
    owns first. */
 
+/** The order sections appear in the shop menu. Sections not listed go last,
+    in catalogue order. Changed afterwards from Admin -> Sections. */
+const MENU_ORDER = [
+  "leather-jackets", "copper-water-bottles", "copper-jugs-pitchers", "kitchen-utensils",
+  "shoes", "toys", "wellness-gift-sets",
+];
+function menuPosition(slug: string, index: number) {
+  const at = MENU_ORDER.indexOf(slug);
+  return at === -1 ? MENU_ORDER.length + index : at;
+}
+
 const REVIEWERS = [
   ["Priya N.", "London"], ["James H.", "Bristol"], ["Aisha K.", "Manchester"],
   ["Tom W.", "Edinburgh"], ["Meera S.", "Leeds"], ["Daniel O.", "Dublin"],
@@ -48,7 +59,7 @@ async function main() {
   /* ---------------------------------------------------------- CATEGORIES */
   const categoryRows = await db
     .insert(t.categories)
-    .values(CATEGORIES.map((c, i) => ({ ...c, position: i, heroImage: null })))
+    .values(CATEGORIES.map((c, i) => ({ ...c, position: menuPosition(c.slug, i), heroImage: null })))
     .returning();
   const categoryBySlug = new Map(categoryRows.map((c) => [c.slug, c]));
   console.log(`  ${categoryRows.length} categories`);

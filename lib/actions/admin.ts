@@ -200,8 +200,12 @@ export async function updateVariant(_prev: AdminResult, formData: FormData): Pro
   const compareAtRaw = String(formData.get("compareAt") ?? "").trim();
   const compareAt = compareAtRaw ? parseMoneyInput(compareAtRaw) : null;
   const inventory = Number(formData.get("inventory") ?? 0);
+  // The type's name ("XL", "Yellow / M"). Optional, so older forms still work.
+  const titleRaw = formData.get("title");
+  const title = titleRaw === null ? null : String(titleRaw).trim().replace(/\s*\/\s*/g, " / ").slice(0, 60);
 
   if (!id || price === null || price < 0) return { ok: false, error: "Enter a valid price." };
+  if (title === "") return { ok: false, error: "Give the type a name." };
   if (!Number.isInteger(inventory) || inventory < 0) {
     return { ok: false, error: "Stock must be a whole number, zero or more." };
   }
@@ -214,7 +218,7 @@ export async function updateVariant(_prev: AdminResult, formData: FormData): Pro
   await db.transaction(async (tx) => {
     await tx
       .update(t.variants)
-      .set({ priceGbp: price, compareAtGbp: compareAt, inventory })
+      .set({ priceGbp: price, compareAtGbp: compareAt, inventory, ...(title ? { title } : {}) })
       .where(eq(t.variants.id, id));
     // Keep the EUR/USD/CAD/AUD prices in step with the new GBP price.
     // Without this, a repriced item kept charging overseas buyers the old one.
@@ -223,7 +227,7 @@ export async function updateVariant(_prev: AdminResult, formData: FormData): Pro
   });
 
   revalidatePath("/", "layout");
-  return { ok: true, message: "Variant updated." };
+  return { ok: true, message: "Saved." };
 }
 
 export async function setProductStatus(formData: FormData): Promise<void> {

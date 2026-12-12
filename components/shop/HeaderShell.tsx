@@ -4,7 +4,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, ShoppingBag, User } from "lucide-react";
-import { NAV, SITE } from "@/lib/site";
+import { SITE } from "@/lib/site";
+import type { MenuItem } from "@/lib/navigation";
 import { useCartCount, useSignedIn } from "@/lib/browser-state";
 import { MobileNav } from "./MobileNav";
 import { Logo } from "./Logo";
@@ -13,7 +14,7 @@ import { Logo } from "./Logo";
    on the right. Solid crisp white, a hairline border that deepens into a soft
    shadow once the page scrolls. */
 
-export function HeaderShell({ currencySwitcher }: { currencySwitcher: ReactNode }) {
+export function HeaderShell({ nav, currencySwitcher }: { nav: MenuItem[]; currencySwitcher: ReactNode }) {
   const pathname = usePathname();
   // Read in the browser so the header - and so every page - can be static.
   const cartCount = useCartCount();
@@ -45,11 +46,11 @@ export function HeaderShell({ currencySwitcher }: { currencySwitcher: ReactNode 
           {/* left — navigation */}
           <div className="flex items-center justify-self-start">
             <div className="lg:hidden">
-              <MobileNav items={NAV} />
+              <MobileNav items={nav} />
             </div>
             <nav aria-label="Primary" className="hidden lg:block">
               <ul className="flex items-center gap-5 xl:gap-7">
-                {NAV.map((item) => {
+                {nav.map((item) => {
                   const active = pathname === item.href;
                   return (
                     <li key={item.href}>

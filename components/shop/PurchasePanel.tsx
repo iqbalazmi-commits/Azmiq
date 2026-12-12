@@ -24,6 +24,7 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
 
   const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
   const multiple = product.variants.length > 1;
+  const byColour = colourAndSize(product.variants);
   // The page is static and rendered in GBP; show the visitor's own currency.
   const price = useLocalPrice(variant?.price ?? { amount: 0, compareAt: null, currency: "GBP" });
 
@@ -91,44 +92,60 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
         <input type="hidden" name="variantId" value={variant.id} />
         <input type="hidden" name="quantity" value={1} />
 
-        {multiple ? (
-          <fieldset className="mb-7">
-            <legend className="eyebrow mb-3">
-              {product.variants.some((v) => v.capacityMl)
+        {multiple && byColour ? (
+          <>
+            <ChoiceGroup
+              legend={`Colour: ${byColour.colourOf(variant)}`}
+              name="colourChoice"
+              options={byColour.colours.map((colour) => ({
+                key: colour,
+                label: colour,
+                selected: colour === byColour.colourOf(variant),
+                available: product.variants.some((v) => byColour.colourOf(v) === colour && v.available),
+              }))}
+              onChoose={(colour) => setVariantId(byColour.pick(colour, byColour.sizeOf(variant)).id)}
+            />
+            <ChoiceGroup
+              legend="Size"
+              name="sizeChoice"
+              options={byColour.sizes.map((size) => {
+                const match = product.variants.find(
+                  (v) => byColour.colourOf(v) === byColour.colourOf(variant) && byColour.sizeOf(v) === size,
+                );
+                return {
+                  key: size,
+                  label: size,
+                  selected: size === byColour.sizeOf(variant),
+                  available: Boolean(match?.available),
+                  missing: !match,
+                };
+              })}
+              onChoose={(size) => {
+                const match = product.variants.find(
+                  (v) => byColour.colourOf(v) === byColour.colourOf(variant) && byColour.sizeOf(v) === size,
+                );
+                if (match) setVariantId(match.id);
+              }}
+            />
+          </>
+        ) : multiple ? (
+          <ChoiceGroup
+            legend={
+              product.variants.some((v) => v.capacityMl)
                 ? "Capacity"
                 : product.categorySlugs.some((s) => s === "leather-jackets" || s === "shoes")
                   ? "Size"
-                  : "Option"}
-            </legend>
-            <div className="flex flex-wrap gap-2.5">
-              {product.variants.map((option) => {
-                const selected = option.id === variant.id;
-                return (
-                  <label
-                    key={option.id}
-                    className={
-                      "cursor-pointer rounded-md border px-4 py-3 text-sm transition-colors " +
-                      (selected
-                        ? "border-surface-brand bg-surface-brand-wash text-ink"
-                        : "border-border-control bg-surface-raised text-ink hover:border-ink") +
-                      (option.available ? "" : " opacity-50")
-                    }
-                  >
-                    <input
-                      type="radio"
-                      name="variantChoice"
-                      value={option.id}
-                      checked={selected}
-                      onChange={() => setVariantId(option.id)}
-                      className="sr-only"
-                    />
-                    {option.title}
-                    {!option.available ? <span className="ml-1.5 text-xs">(sold out)</span> : null}
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
+                  : "Option"
+            }
+            name="variantChoice"
+            options={product.variants.map((option) => ({
+              key: option.id,
+              label: option.title,
+              selected: option.id === variant.id,
+              available: option.available,
+            }))}
+            onChoose={setVariantId}
+          />
         ) : null}
 
         {/* Stock language is specific and honest. "Only 3 left" when there are
@@ -187,5 +204,69 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
         </p>
       </form>
     </div>
+  );
+}
+
+/* Types named "Colour / Size" (set up from the admin's "Add a colour")
+   are shown as two choices, colour then size, instead of one long list. */
+type PanelVariant = CatalogueProduct["variants"][number];
+
+function colourAndSize(variants: PanelVariant[]) {
+  if (variants.length < 2 || !variants.every((v) => v.title.includes(" / "))) return null;
+  const colourOf = (v: PanelVariant) => v.title.split(" / ")[0];
+  const sizeOf = (v: PanelVariant) => v.title.split(" / ").slice(1).join(" / ");
+  const colours = [...new Set(variants.map(colourOf))];
+  const sizes = [...new Set(variants.map(sizeOf))];
+  /** The type for a colour: same size if it exists, else the first in stock. */
+  const pick = (colour: string, size: string) =>
+    variants.find((v) => colourOf(v) === colour && sizeOf(v) === size && v.available) ??
+    variants.find((v) => colourOf(v) === colour && v.available) ??
+    variants.find((v) => colourOf(v) === colour && sizeOf(v) === size) ??
+    variants.find((v) => colourOf(v) === colour)!;
+  return { colourOf, sizeOf, colours, sizes, pick };
+}
+
+function ChoiceGroup({
+  legend,
+  name,
+  options,
+  onChoose,
+}: {
+  legend: string;
+  name: string;
+  options: { key: string; label: string; selected: boolean; available: boolean; missing?: boolean }[];
+  onChoose: (key: string) => void;
+}) {
+  return (
+    <fieldset className="mb-7">
+      <legend className="eyebrow mb-3">{legend}</legend>
+      <div className="flex flex-wrap gap-2.5">
+        {options.map((option) => (
+          <label
+            key={option.key}
+            className={
+              "rounded-md border px-4 py-3 text-sm transition-colors " +
+              (option.missing ? "cursor-not-allowed line-through " : "cursor-pointer ") +
+              (option.selected
+                ? "border-surface-brand bg-surface-brand-wash text-ink"
+                : "border-border-control bg-surface-raised text-ink hover:border-ink") +
+              (option.available ? "" : " opacity-50")
+            }
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.key}
+              checked={option.selected}
+              disabled={option.missing}
+              onChange={() => onChoose(option.key)}
+              className="sr-only"
+            />
+            {option.label}
+            {!option.available && !option.missing ? <span className="ml-1.5 text-xs">(sold out)</span> : null}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

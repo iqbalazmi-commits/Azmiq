@@ -104,7 +104,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       </div>
 
       {/* ------------------------------------------------- BUY BOX */}
-      <div className="container-page grid gap-12 pb-24 pt-10 lg:grid-cols-2 lg:gap-20">
+      <div className="container-page grid grid-cols-1 gap-12 pb-24 pt-10 lg:grid-cols-2 lg:gap-20">
         <div>
           <Gallery images={product.images} title={product.title} />
           {model3d ? <View3D model={model3d} title={product.title} /> : null}
