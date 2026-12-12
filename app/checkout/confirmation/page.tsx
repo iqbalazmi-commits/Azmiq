@@ -5,8 +5,9 @@ import { Check, Clock } from "lucide-react";
 import { db } from "@/db";
 import * as t from "@/db/schema";
 import { ButtonLink } from "@/components/ui/Button";
-import { formatMoney, type Currency } from "@/lib/money";
+import { formatMoney, minorUnitExponent, type Currency } from "@/lib/money";
 import { bankDetails, transferReference } from "@/lib/bank-transfer";
+import { stripe, stripeConfigured } from "@/lib/stripe";
 import { ConversionTracking } from "@/components/shop/ConversionTracking";
 import { CartCountSync } from "@/components/shop/CookieSync";
 import { InstagramFollowPrompt } from "@/components/shop/InstagramFollowPrompt";
@@ -74,6 +75,13 @@ export default async function ConfirmationPage({
   const address = order.shippingAddress as Record<string, string> | null;
   const settled = order.status !== "pending";
   const awaitingTransfer = order.paymentMethod === "bank_transfer" && !settled;
+  // A card customer often lands here a second or two before the Stripe webhook
+  // marks the order paid. Reporting only `settled` orders meant those sales
+  // never reached Meta or Google Ads, because this page renders once and the
+  // browser pixel is the only Purchase sent while META_CAPI_TOKEN is unset.
+  // So ask Stripe directly. The page still never writes; the webhook remains
+  // the only thing that marks an order paid.
+  const paidForTracking = settled || (await cardPaymentSucceeded(order, intentId));
   const bank = awaitingTransfer ? bankDetails() : null;
   const reference = transferReference(order.number);
 
@@ -89,10 +97,10 @@ export default async function ConfirmationPage({
       icon={settled && !awaitingTransfer ? "check" : "clock"}
     >
       {/* Only a genuinely paid order counts as a conversion. */}
-      {settled && !awaitingTransfer ? (
+      {paidForTracking && !awaitingTransfer ? (
         <ConversionTracking
           transactionId={String(order.number)}
-          value={order.grandTotal / 100}
+          value={order.grandTotal / 10 ** minorUnitExponent(currency)}
           currency={currency}
         />
       ) : null}
@@ -265,6 +273,25 @@ function Row({ label, value }: { label: string; value: string }) {
       <dd className="tabular-nums text-ink">{value}</dd>
     </div>
   );
+}
+
+/* True only when Stripe itself says this order's card payment went through:
+   the intent must be the one stored on the order, have succeeded, and be for
+   the order's exact amount and currency. Any doubt or error answers false, so
+   a sale can be missed but never invented. */
+async function cardPaymentSucceeded(order: t.Order, intentId: string | null): Promise<boolean> {
+  if (!intentId || order.paymentMethod === "bank_transfer") return false;
+  if (order.stripePaymentIntentId !== intentId || !stripeConfigured()) return false;
+  try {
+    const intent = await stripe().paymentIntents.retrieve(intentId);
+    return (
+      intent.status === "succeeded" &&
+      intent.amount === order.grandTotal &&
+      intent.currency === order.currency.toLowerCase()
+    );
+  } catch {
+    return false;
+  }
 }
 
 function Shell({
