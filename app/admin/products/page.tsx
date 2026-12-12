@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileUp, Plus } from "lucide-react";
+import { FileUp, LayoutList, Plus } from "lucide-react";
 import { asc } from "drizzle-orm";
 import { db } from "@/db";
 import * as t from "@/db/schema";
@@ -10,8 +10,13 @@ import { Media } from "@/components/ui/Media";
 
 export const metadata = { title: "Products" };
 
-export default async function AdminProductsPage() {
+export default async function AdminProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
   await requireAdminPage();
+  const { deleted } = await searchParams;
 
   const products = await db.query.products.findMany({
     orderBy: [asc(t.products.position), asc(t.products.title)],
@@ -26,6 +31,13 @@ export default async function AdminProductsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-serif text-3xl text-ink">Products</h1>
         <div className="flex flex-wrap gap-3">
+          <Link
+            href="/admin/sections"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-4 text-sm text-ink hover:border-ink"
+          >
+            <LayoutList size={16} aria-hidden="true" />
+            Sections
+          </Link>
           <Link
             href="/admin/products/import"
             className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-control px-4 text-sm text-ink hover:border-ink"
@@ -45,6 +57,11 @@ export default async function AdminProductsPage() {
       <p className="mt-1.5 text-ink-muted">
         {products.length} products. Click one to edit its copy, photos, price and stock.
       </p>
+      {deleted ? (
+        <p role="status" className="mt-4 rounded-lg bg-surface-raised px-4 py-3 text-sm text-ink-wellness">
+          Product deleted. Old links to it now go to its section.
+        </p>
+      ) : null}
       <hr className="rule-accent mt-6" />
 
       <div className="mt-8 overflow-x-auto">

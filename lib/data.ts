@@ -136,7 +136,7 @@ export const getCatalogue = cache(async (currency: Currency = BASE_CURRENCY): Pr
 });
 
 export const getCategories = cache(async () => {
-  return db.select().from(t.categories).orderBy(asc(t.categories.position));
+  return db.select().from(t.categories).orderBy(asc(t.categories.position), asc(t.categories.title));
 });
 
 export const getCategoryBySlug = cache(async (slug: string) => {

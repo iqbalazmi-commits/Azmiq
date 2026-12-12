@@ -1,3 +1,4 @@
+import { HideInAdmin } from "@/components/shop/HideInAdmin";
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
@@ -79,12 +80,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <Header />
+        <HideInAdmin>
+          <Header />
+        </HideInAdmin>
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer />
-        <ConsentBanner />
+        <HideInAdmin>
+          <Footer />
+          <ConsentBanner />
+        </HideInAdmin>
         <AnalyticsScripts />
         <JsonLd data={organisationJsonLd()} />
         <JsonLd data={websiteJsonLd()} />

@@ -3,15 +3,17 @@ import { Instagram, Facebook, Mail, Phone } from "lucide-react";
 import { FOOTER_LINKS, SITE } from "@/lib/site";
 import { NewsletterForm } from "./NewsletterForm";
 import { Logo } from "./Logo";
+import { getShopMenu } from "@/lib/navigation";
 
-const COLUMNS: [string, readonly { title: string; href: string }[]][] = [
-  ["Shop", FOOTER_LINKS.shop],
-  ["Help", FOOTER_LINKS.help],
-  ["About", FOOTER_LINKS.about],
-  ["Legal", FOOTER_LINKS.legal],
-];
-
-export function Footer() {
+export async function Footer() {
+  // The "Shop" column follows the sections in Admin -> Sections.
+  const menu = await getShopMenu();
+  const COLUMNS: [string, readonly { title: string; href: string }[]][] = [
+    ["Shop", menu.footer],
+    ["Help", FOOTER_LINKS.help],
+    ["About", FOOTER_LINKS.about],
+    ["Legal", FOOTER_LINKS.legal],
+  ];
   return (
     <footer className="mt-24 border-t border-border bg-surface-footer text-ink">
       <div className="container-page py-16">

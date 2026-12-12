@@ -1,9 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  ArrowLeftRight, BadgePercent, Boxes, ChartColumn, CreditCard, LayoutDashboard, LogOut,
-  MessageSquareQuote, Package, RotateCcw, Users,
-} from "lucide-react";
+import { LogOut } from "lucide-react";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { getCurrentAdmin } from "@/lib/auth";
 import { signOutAdmin } from "@/lib/actions/auth";
 import { usingEmbeddedDatabase } from "@/db";
@@ -15,20 +13,6 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const NAV = [
-  { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
-  { href: "/admin/orders", label: "Orders", Icon: Package },
-  { href: "/admin/sales", label: "Sales", Icon: ChartColumn },
-  { href: "/admin/customers", label: "Customers", Icon: Users },
-  { href: "/admin/products", label: "Products", Icon: Boxes },
-  { href: "/admin/inventory", label: "Stock", Icon: Boxes },
-  { href: "/admin/discounts", label: "Discounts", Icon: BadgePercent },
-  { href: "/admin/reviews", label: "Reviews", Icon: MessageSquareQuote },
-  { href: "/admin/returns", label: "Returns", Icon: RotateCcw },
-  { href: "/admin/redirects", label: "Redirects", Icon: ArrowLeftRight },
-  { href: "/admin/payments", label: "Payments", Icon: CreditCard },
-];
-
 /* The sign-in page lives under /admin too, so the guard has to let it
    through. Every action re-checks the session independently regardless. */
 
@@ -38,10 +22,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-surface">
-      <div className="grid lg:grid-cols-[15rem_1fr]">
+      <div className="grid lg:grid-cols-[16rem_1fr]">
         <nav
           aria-label="Admin"
-          className="border-b border-border bg-surface-inverse text-ink-inverse lg:min-h-screen lg:border-b-0 lg:border-r"
+          className="border-b border-border bg-surface-inverse text-ink-inverse lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto lg:border-b-0 lg:border-r"
         >
           <div className="p-6">
             <Link href="/admin" className="block">
@@ -52,19 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </Link>
           </div>
 
-          <ul className="flex flex-wrap gap-1 px-3 pb-4 lg:flex-col">
-            {NAV.map(({ href, label, Icon }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-ink-inverse/85 transition-colors hover:bg-white/10 hover:text-ink-inverse"
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <AdminNav />
 
           <div className="mt-auto border-t border-white/15 p-4">
             <p className="text-xs text-ink-on-inverse-muted">{admin.email}</p>
