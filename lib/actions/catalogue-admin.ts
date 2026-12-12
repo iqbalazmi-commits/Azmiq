@@ -196,6 +196,19 @@ export async function deleteSection(formData: FormData): Promise<void> {
 
 const SPLIT = " / ";
 
+/** One half of a "Name / Size" type. A slash would split it in two. */
+function cleanPart(value: FormDataEntryValue | null) {
+  return String(value ?? "").trim().replace(/\//g, "-").slice(0, 30);
+}
+
+/** The name (colour) and size of a type: "Black / M" -> ["Black", "M"],
+    "M" -> ["", "M"]. */
+function splitTitle(title: string): [string, string] {
+  return title.includes(SPLIT)
+    ? [title.split(SPLIT)[0], title.split(SPLIT).slice(1).join(SPLIT)]
+    : ["", title];
+}
+
 /** A readable, unique stock code for a new type: the product's existing code
     plus the type name, e.g. AZMIQ-MLJ-YELLOW-M. */
 async function newSku(productId: string, title: string) {
@@ -259,7 +272,14 @@ async function touchProduct(productId: string) {
 export async function addVariant(_prev: AdminResult, formData: FormData): Promise<AdminResult> {
   await requireAdmin();
   const productId = String(formData.get("productId") ?? "");
-  const title = String(formData.get("title") ?? "").trim().replace(/\s*\/\s*/g, SPLIT);
+  // Sized products send a name (colour) and a size; others send one name.
+  const sized = formData.get("size") !== null;
+  const name = cleanPart(formData.get("name"));
+  const size = cleanPart(formData.get("size"));
+  if (sized && !size) return { ok: false, error: "Enter a size, for example “M” or “UK 9”." };
+  const title = sized
+    ? name ? `${name}${SPLIT}${size}` : size
+    : String(formData.get("title") ?? "").trim().replace(/\s*\/\s*/g, SPLIT);
   if (!title) return { ok: false, error: "Give the type a name, for example “Yellow” or “XL”." };
   if (title.length > 60) return { ok: false, error: "Keep the name under 60 characters." };
 
@@ -305,25 +325,25 @@ export async function addColour(_prev: AdminResult, formData: FormData): Promise
     .orderBy(asc(t.variants.position));
   if (existing.length === 0) return { ok: false, error: "Add a type first." };
 
-  const hasColours = existing.every((v) => v.title.includes(SPLIT));
-  if (!hasColours && !currentColour) {
+  // Types without a name yet ("S" rather than "Black / S") are given the
+  // current colour first, so every size has a name.
+  const unnamed = existing.filter((v) => !splitTitle(v.title)[0]);
+  if (unnamed.length > 0 && !currentColour) {
     return { ok: false, error: "Tell us the colour of the ones you sell now, for example “Black”." };
   }
 
   // The sizes, in the order they already appear (S, M, L... not A to Z).
-  const sizes = [
-    ...new Set(existing.map((v) => (hasColours ? v.title.split(SPLIT).slice(1).join(SPLIT) : v.title))),
+  const sizes = [...new Set(existing.map((v) => splitTitle(v.title)[1]))];
+  const colours = [
+    ...new Set(existing.map((v) => (splitTitle(v.title)[0] || currentColour).toLowerCase())),
   ];
-  const colours = hasColours
-    ? [...new Set(existing.map((v) => v.title.split(SPLIT)[0].toLowerCase()))]
-    : [currentColour.toLowerCase()];
   if (colours.includes(colour.toLowerCase())) {
     return { ok: false, error: `“${colour}” is already one of the colours.` };
   }
 
-  if (!hasColours) {
+  if (unnamed.length > 0) {
     await db.transaction(async (tx) => {
-      for (const v of existing) {
+      for (const v of unnamed) {
         await tx.update(t.variants).set({ title: `${currentColour}${SPLIT}${v.title}` }).where(eq(t.variants.id, v.id));
       }
     });
@@ -349,13 +369,21 @@ export async function moveVariant(formData: FormData): Promise<void> {
   if (!variant) return;
 
   const rows = await db
-    .select({ id: t.variants.id })
+    .select({ id: t.variants.id, title: t.variants.title })
     .from(t.variants)
     .where(eq(t.variants.productId, variant.productId))
     .orderBy(asc(t.variants.position), asc(t.variants.createdAt));
+  // On a sized product, a size moves among the sizes of its own name, so
+  // "M" swaps with "L" of the same colour rather than with another colour.
+  const sameName = formData.get("withinName") === "1";
+  const peers = sameName
+    ? rows.filter((r) => splitTitle(r.title)[0] === splitTitle(variant.title)[0])
+    : rows;
+  const at = peers.findIndex((r) => r.id === id);
+  const other = peers[at + direction];
+  if (at === -1 || !other) return;
   const from = rows.findIndex((r) => r.id === id);
-  const to = from + direction;
-  if (to < 0 || to >= rows.length) return;
+  const to = rows.findIndex((r) => r.id === other.id);
   [rows[from], rows[to]] = [rows[to], rows[from]];
   await db.transaction(async (tx) => {
     for (const [position, row] of rows.entries()) {
@@ -382,21 +410,51 @@ export async function deleteVariant(formData: FormData): Promise<void> {
   // a type never changes an order. It is also taken out of any basket.
   await db.delete(t.variants).where(eq(t.variants.id, id));
 
-  // If the last other colour was removed, "Black / S" can go back to "S".
-  const left = await db.select().from(t.variants).where(eq(t.variants.productId, variant.productId));
-  const colours = new Set(left.map((v) => (v.title.includes(SPLIT) ? v.title.split(SPLIT)[0] : null)));
-  if (left.every((v) => v.title.includes(SPLIT)) && colours.size === 1) {
-    const plain = left.map((v) => v.title.split(SPLIT).slice(1).join(SPLIT));
-    if (new Set(plain).size === plain.length) {
-      await db.transaction(async (tx) => {
-        for (const [i, v] of left.entries()) {
-          await tx.update(t.variants).set({ title: plain[i] }).where(eq(t.variants.id, v.id));
-        }
-      });
-    }
+  await touchProduct(variant.productId);
+  refreshShop();
+}
+
+/** Renames a name (colour) on every size at once: "Black" -> "Jet black"
+    changes Black / S ... Black / XXL. Sizes without a name get one. */
+export async function renameColour(_prev: AdminResult, formData: FormData): Promise<AdminResult> {
+  await requireAdmin();
+  const productId = String(formData.get("productId") ?? "");
+  const from = String(formData.get("from") ?? "");
+  const to = cleanPart(formData.get("to"));
+
+  const variants = await db.select().from(t.variants).where(eq(t.variants.productId, productId));
+  const group = variants.filter((v) => splitTitle(v.title)[0] === from);
+  if (group.length === 0) return { ok: false, error: "Those sizes no longer exist. Reload the page." };
+  if (to === from) return { ok: true, message: "Saved." };
+  if (to && variants.some((v) => splitTitle(v.title)[0].toLowerCase() === to.toLowerCase() && !group.includes(v))) {
+    return { ok: false, error: `There is already a “${to}”. Use a different name.` };
+  }
+  if (!to && variants.length !== group.length) {
+    return { ok: false, error: "Give it a name, so customers can tell the options apart." };
   }
 
-  await touchProduct(variant.productId);
+  await db.transaction(async (tx) => {
+    for (const v of group) {
+      const size = splitTitle(v.title)[1];
+      await tx.update(t.variants).set({ title: to ? `${to}${SPLIT}${size}` : size }).where(eq(t.variants.id, v.id));
+    }
+  });
+  await touchProduct(productId);
+  refreshShop();
+  return { ok: true, message: "Name saved on every size." };
+}
+
+/** Removes a name (colour) with all its sizes. The product keeps at least
+    one; to stop selling it altogether, hide the product. */
+export async function deleteColour(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const productId = String(formData.get("productId") ?? "");
+  const name = String(formData.get("name") ?? "");
+  const variants = await db.select().from(t.variants).where(eq(t.variants.productId, productId));
+  const ids = variants.filter((v) => splitTitle(v.title)[0] === name).map((v) => v.id);
+  if (ids.length === 0 || ids.length === variants.length) return;
+  await db.delete(t.variants).where(inArray(t.variants.id, ids));
+  await touchProduct(productId);
   refreshShop();
 }
 
