@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Loader2, ShoppingBag } from "lucide-react";
 import { Price } from "@/components/ui/Price";
 import { Button } from "@/components/ui/Button";
 import { addToCart, type ActionResult } from "@/lib/actions/cart";
 import { toMajorUnits, track, trackKlaviyo } from "@/lib/analytics";
+import { CONSENT_EVENT, readConsentFromDocument } from "@/lib/consent";
 import type { CatalogueProduct } from "@/lib/catalogue";
 import { notifyCookieChange, useLocalPrice } from "@/lib/browser-state";
 import { COLOUR_EVENT } from "./Gallery";
@@ -31,28 +32,45 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
 
   // view_item fires once per product, after consent has been checked inside
   // track(). Firing it per variant change would inflate the funnel.
+  //
+  // A visitor arriving from an ad has made no cookie choice yet, so at mount
+  // track() has nothing it may send and the view was lost - while the pixel's
+  // PageView, which loads when they click Accept, still counted the visit.
+  // So when there was no choice at mount, send the view once the choice is
+  // made. A visitor who already chose is sent at mount and never again.
+  const viewSent = useRef(false);
   useEffect(() => {
     if (!variant) return;
-    track("view_item", {
-      currency: price.currency,
-      value: toMajorUnits(price.amount),
-      items: [{
-        item_id: variant.sku,
-        item_name: product.title,
-        item_variant: variant.title,
-        item_category: product.categorySlugs[0],
-        price: toMajorUnits(price.amount),
-        quantity: 1,
-      }],
-    });
-    trackKlaviyo("Viewed Product", {
-      ProductName: product.title,
-      ProductID: product.id,
-      SKU: variant.sku,
-      Categories: product.categorySlugs,
-      Price: toMajorUnits(price.amount),
-      URL: typeof window !== "undefined" ? window.location.href : undefined,
-    });
+    const sendView = () => {
+      if (viewSent.current) return;
+      viewSent.current = true;
+      track("view_item", {
+        currency: price.currency,
+        value: toMajorUnits(price.amount),
+        items: [{
+          item_id: variant.sku,
+          item_name: product.title,
+          item_variant: variant.title,
+          item_category: product.categorySlugs[0],
+          price: toMajorUnits(price.amount),
+          quantity: 1,
+        }],
+      });
+      trackKlaviyo("Viewed Product", {
+        ProductName: product.title,
+        ProductID: product.id,
+        SKU: variant.sku,
+        Categories: product.categorySlugs,
+        Price: toMajorUnits(price.amount),
+        URL: window.location.href,
+      });
+    };
+    if (readConsentFromDocument()) {
+      sendView();
+      return;
+    }
+    window.addEventListener(CONSENT_EVENT, sendView);
+    return () => window.removeEventListener(CONSENT_EVENT, sendView);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.id]);
 
