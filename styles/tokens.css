@@ -1,8 +1,10 @@
 /* ============================================================================
    AZMIQ DESIGN TOKENS  —  single source of truth
    ----------------------------------------------------------------------------
-   Palette derived from the brand logo: vibrant cyan + leaf green as sparing
-   pops of colour on a crisp white / warm grey / charcoal canvas.
+   Near-black, warm ivory and antique gold, the palette of the black AZMIQ
+   wordmark: near-black buttons, ivory cards and sections, gold links and
+   details. Leaf green stays for in-stock text. (Cyan was the action colour
+   until Dec 2026; its tokens remain defined but are no longer used.)
 
    Components must never contain a hex literal — reference semantic tokens only.
    Every pairing is measured against WCAG 2.1 AA (4.5:1 text, 3:1 UI). Run
@@ -21,6 +23,14 @@
   --az-lime-wash:   #EEF7E1;
 
   --az-white:       #FFFFFF;  /* Background Base — crisp white, used heavily */
+  /* Warm neutrals and black: the premium layer (Dec 2026). Cards, alternate
+     sections and the footer sit on ivory rather than cool grey, the primary
+     button is near-black, and links are a deep antique gold. */
+  --az-ivory:       #F7F4EF;  /* warm card / section / footer ground */
+  --az-ivory-200:   #E9E4DC;  /* warm hairline borders */
+  --az-black:       #0B0B0D;  /* primary button hover */
+  --az-gold-ink:    #7A6334;  /* gold dark enough for text and focus rings */
+  --az-gold-wash:   #F3ECDF;  /* selected option ground */
   --az-grey:        #F4F4F5;  /* Secondary Background — cards, alt sections, footer */
   --az-grey-200:    #E4E4E7;  /* hairline borders */
   --az-grey-300:    #D4D4D8;  /* stronger borders */
@@ -42,13 +52,13 @@
 
   /* --- 2. SEMANTIC SURFACES --------------------------------------------- */
   --color-surface:              var(--az-white);
-  --color-surface-raised:       var(--az-grey);        /* product cards, tiles */
-  --color-surface-sunken:       var(--az-grey);        /* alternating sections */
+  --color-surface-raised:       var(--az-ivory);       /* product cards, tiles */
+  --color-surface-sunken:       var(--az-ivory);       /* alternating sections */
   --color-surface-inverse:      var(--az-charcoal);    /* occasional dark bands */
-  --color-surface-footer:       var(--az-grey);        /* footer — light grey */
-  --color-surface-brand:        var(--az-cyan);        /* primary CTA fill */
-  --color-surface-brand-hover:  var(--az-cyan-deep);
-  --color-surface-brand-wash:   var(--az-cyan-wash);
+  --color-surface-footer:       var(--az-ivory);       /* footer — warm ivory */
+  --color-surface-brand:        var(--az-charcoal);    /* primary CTA fill — near-black */
+  --color-surface-brand-hover:  var(--az-black);
+  --color-surface-brand-wash:   var(--az-gold-wash);   /* selected options */
   --color-surface-wellness:      var(--az-lime);       /* badge fill */
   --color-surface-wellness-hover: var(--az-lime-deep);
   --color-surface-accent:       var(--az-lime);        /* "new" badge ground */
@@ -57,9 +67,9 @@
   --color-ink:            var(--az-charcoal);      /* 16.1:1 on white   AA */
   --color-ink-muted:      var(--az-muted);         /*  7.6:1 on white   AA */
   --color-ink-inverse:    var(--az-white);         /* 16.1:1 on charcoal AA */
-  --color-ink-brand:      var(--az-cyan-text);     /*  5.3:1 on white   AA (links) */
+  --color-ink-brand:      var(--az-gold-ink);      /* links — antique gold, AA on white and ivory */
   --color-ink-wellness:   var(--az-lime-deep);     /*  5.0:1 on white   AA (in-stock) */
-  --color-ink-on-brand:   var(--az-charcoal);      /*  6.3:1 on cyan    AA (button label) */
+  --color-ink-on-brand:   var(--az-white);         /* button label on near-black */
   --color-ink-on-accent:  var(--az-charcoal);      /*  7.8:1 on lime    AA (badge label) */
   --color-ink-on-inverse-muted: var(--az-on-dark-muted); /* 6.4:1 on charcoal AA */
 
@@ -67,8 +77,8 @@
      Cyan is a POP, not a surface. Fills and highlights only; never small
      cyan text on white (2.8:1). On charcoal it reaches 6:1, so it doubles as
      the accent for the occasional dark band. */
-  --color-accent:           var(--az-cyan);        /* the ACTION colour — CTAs only */
-  --color-accent-hover:     var(--az-cyan-deep);
+  --color-accent:           var(--az-charcoal);    /* the ACTION colour — CTAs only */
+  --color-accent-hover:     var(--az-black);
   /* Gold is the DETAIL colour — hairline rules, eyebrow bars, ornament. */
   --color-accent-rule:      var(--az-gold);        /* 3.4:1 on white — >=2px graphic */
   --color-hairline:         var(--az-gold);
@@ -77,11 +87,11 @@
   --color-ink-gold:         var(--az-gold-bright); /* gold detail text on charcoal */
 
   /* --- 5. BORDERS & FOCUS --------------------------------------------------- */
-  --color-border:         var(--az-grey-200);
+  --color-border:         var(--az-ivory-200);
   --color-border-strong:  var(--az-grey-300);
   --color-border-inverse: rgb(255 255 255 / 0.12);
   --color-border-control: var(--az-grey-500);      /* 4.7:1 — inputs, AA UI */
-  --color-focus:          var(--az-cyan-deep);     /* 4:1 on white, 4.2:1 on charcoal */
+  --color-focus:          var(--az-gold-ink);      /* AA for UI on white, ivory and charcoal */
 
   /* --- 6. STATE ---------------------------------------------------------- */
   --color-success:      var(--az-lime-deep);
@@ -116,8 +126,8 @@
 
   /* --- 8. RADIUS, SHADOW, SPACE ------------------------------------------ */
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 14px;
+  --radius-md: 4px;   /* crisper corners read more tailored than soft ones */
+  --radius-lg: 8px;
   --radius-pill: 999px;
 
   --shadow-card:  0 1px 2px rgb(24 24 27 / 0.03), 0 18px 40px -24px rgb(24 24 27 / 0.10);

@@ -82,7 +82,10 @@ export function Gallery({
     // thumbnail row's width (five 80px thumbs plus gaps is 448px) and pushes
     // the whole page sideways on a phone. With this, the row scrolls instead.
     <div className="flex min-w-0 flex-col gap-4 lg:flex-row-reverse lg:gap-6">
-      <figure className="group relative min-w-0 flex-1">
+      <figure className="group min-w-0 flex-1">
+        {/* The photo, its arrows and the "1 / 4" counter share this box, so the
+            counter sits on the photo rather than over the caption below it. */}
+        <div className="relative">
         <button
           type="button"
           onClick={() => setFullScreen(true)}
@@ -119,6 +122,7 @@ export function Gallery({
             </span>
           </>
         ) : null}
+        </div>
 
         {KIND_LABEL[current.kind] ? (
           <figcaption className="mt-3 text-xs uppercase tracking-widest text-ink-muted">

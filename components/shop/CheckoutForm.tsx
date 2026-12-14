@@ -123,7 +123,7 @@ export function CheckoutForm(props: Props) {
     () => ({
       theme: "flat",
       variables: {
-        colorPrimary: token("--color-surface-brand", "#00A8CC"),
+        colorPrimary: token("--color-surface-brand", "#18181B"),
         // Matches the address inputs above it, which are bg-surface-raised.
         colorBackground: token("--color-surface-raised", "#F4F4F5"),
         colorText: token("--color-ink", "#18181B"),
