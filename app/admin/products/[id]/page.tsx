@@ -243,6 +243,7 @@ export default async function AdminProductPage({
             wellnessStory: product.wellnessStory ?? "",
             careInstructions: product.careInstructions ?? "",
             finish: product.finish ?? "",
+            material: product.material,
             dimensions: product.dimensions ?? "",
             status: product.status,
             featured: product.featured,

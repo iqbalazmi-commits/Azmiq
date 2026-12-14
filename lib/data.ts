@@ -21,6 +21,16 @@ export * from "./catalogue";
    this should become a proper indexed query with a materialised facet table.
    =========================================================================== */
 
+/* The material column defaults to "100% pure copper", so a leather piece added
+   in admin without a material showed copper on its page, in the Google feed
+   and in its structured data. A leather piece still on that default reads as
+   leather instead; a material typed in admin always wins. */
+const COPPER_DEFAULT = "100% pure copper";
+function displayMaterial(material: string, categorySlugs: string[]): string {
+  if (material.trim() !== COPPER_DEFAULT) return material;
+  return categorySlugs.some((s) => s.startsWith("leather")) ? "Genuine leather" : material;
+}
+
 function pickPrice(
   variantId: string,
   base: { amount: number; compareAt: number | null },
@@ -110,7 +120,7 @@ export const getCatalogue = cache(async (currency: Currency = BASE_CURRENCY): Pr
       description: p.description,
       wellnessStory: p.wellnessStory,
       careInstructions: p.careInstructions,
-      material: p.material,
+      material: displayMaterial(p.material, p.categories.map((pc) => pc.category.slug)),
       finish: p.finish,
       dimensions: p.dimensions,
       weightGrams: p.weightGrams,

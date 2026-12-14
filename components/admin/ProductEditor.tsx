@@ -19,6 +19,7 @@ type Product = {
   wellnessStory: string;
   careInstructions: string;
   finish: string;
+  material: string;
   dimensions: string;
   status: string;
   featured: boolean;
@@ -62,8 +63,12 @@ export function ProductEditor({ product, categories }: { product: Product; categ
       <Textarea name="careInstructions" label="Care instructions" defaultValue={product.careInstructions} rows={5}
         help="Copper care specific to this piece. Leave empty to hide the care section." />
 
-      <Text name="dimensions" label="Dimensions" defaultValue={product.dimensions}
-        help="e.g. 26cm tall x 7.5cm diameter. Shown in the specification table." />
+      <div className="grid gap-6 sm:grid-cols-2">
+        <Text name="material" label="Material" defaultValue={product.material}
+          help="e.g. Genuine leather. Shown in the specification table and sent to Google Shopping." />
+        <Text name="dimensions" label="Dimensions" defaultValue={product.dimensions}
+          help="e.g. 26cm tall x 7.5cm diameter. Shown in the specification table." />
+      </div>
 
       <fieldset className="rounded-lg border border-border bg-surface-raised p-5">
         <legend className="px-2 text-sm font-medium text-ink">Sections</legend>
