@@ -42,8 +42,12 @@ export function HeaderShell({ nav, currencySwitcher }: { nav: MenuItem[]; curren
 
       <header
         className={
-          "sticky top-0 z-50 bg-surface transition-shadow duration-300 " +
-          (scrolled ? "shadow-[0_1px_0_var(--color-border),0_10px_30px_-20px_rgb(24_24_27/0.25)]" : "border-b border-border")
+          "sticky top-0 z-50 transition-[background-color,box-shadow] duration-300 " +
+          // Once scrolled: frosted glass and a softer shadow. The height never
+          // changes, so the page does not jump; only the logo eases smaller.
+          (scrolled
+            ? "bg-surface/85 shadow-[0_1px_0_var(--color-border),0_10px_30px_-20px_rgb(24_24_27/0.25)] backdrop-blur-md backdrop-saturate-150"
+            : "border-b border-border bg-surface")
         }
       >
         <div className="container-page grid h-[4.75rem] grid-cols-[1fr_auto_1fr] items-center gap-4">
@@ -78,7 +82,14 @@ export function HeaderShell({ nav, currencySwitcher }: { nav: MenuItem[]; curren
           </div>
 
           {/* centre — logo */}
-          <Link href="/" className="justify-self-center" aria-label={`${SITE.name} home`}>
+          <Link
+            href="/"
+            className={
+              "justify-self-center transition-transform duration-300 ease-out-soft " +
+              (scrolled ? "scale-[0.86]" : "")
+            }
+            aria-label={`${SITE.name} home`}
+          >
             <Logo on="light" />
           </Link>
 
