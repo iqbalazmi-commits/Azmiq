@@ -126,6 +126,22 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
     return () => observer.disconnect();
   }, []);
 
+  // An ad for one colour links here with ?colour=burgundy, so the page opens on
+  // that colour rather than the first in stock. Read after mount: the page is
+  // static, so the server always renders the default colour.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("colour");
+    if (!wanted || !byColour || !variant) return;
+    const plain = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
+    const match = byColour.colours.find((c) => plain(c) === plain(wanted));
+    if (!match || match === byColour.colourOf(variant)) return;
+    const id = byColour.pick(match, byColour.sizeOf(variant)).id;
+    // Deferred a tick so it is not a state update during the effect itself.
+    const timer = window.setTimeout(() => setVariantId(id), 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
+
   // Tell the photo gallery which colour is picked, so it shows that colour.
   const pickedColour = byColour && variant ? byColour.colourOf(variant) : null;
   useEffect(() => {
