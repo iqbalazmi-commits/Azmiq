@@ -79,9 +79,24 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const isKitchen = product.categorySlugs.includes("kitchen-utensils");
   const model3d = product3dFor(product.slug);
   const patina = patinaFor(product.slug);
-  const isApparel = isShoes || product.categorySlugs.includes("leather-jackets");
+  const isApparel = isShoes || product.categorySlugs.some((s) => s.startsWith("leather"));
   // Shoe options read "Natural · UK 8"; the spec table lists each size once.
   const sizeList = [...new Set(product.variants.map((v) => v.title.split(" · ").pop()))].join(", ");
+  // A leather piece whose only "size" is Standard (a card holder, a wallet) is
+  // an accessory: no fit, lining or size rows, just its colours.
+  const sizeOf = (title: string) => (title.split(" / ").pop() ?? title).split(" · ").pop()!.trim();
+  const isLeatherAccessory =
+    isApparel && !isShoes && product.variants.every((v) => sizeOf(v.title).toLowerCase() === "standard");
+  const colourList = [
+    ...new Set(
+      product.variants
+        .filter((v) => v.title.includes(" / "))
+        .map((v) => {
+          const c = v.title.split(" / ")[0].trim();
+          return c.charAt(0).toUpperCase() + c.slice(1);
+        }),
+    ),
+  ].join(", ");
 
   const primaryCategory = product.categorySlugs[0];
   const categoryTitle = primaryCategory
@@ -211,6 +226,14 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                     ["Sizes", sizeList],
                     ["Weight", product.weightGrams ? `${product.weightGrams}g` : null],
                     ["Made", "Cut, stitched and braided by hand"],
+                  ]
+                : isLeatherAccessory
+                ? [
+                    ["Material", product.material],
+                    ["Finish", product.finish],
+                    ["Colours", colourList || null],
+                    ["Dimensions", product.dimensions],
+                    ["Weight", product.weightGrams ? `${product.weightGrams}g` : null],
                   ]
                 : isApparel
                 ? [
