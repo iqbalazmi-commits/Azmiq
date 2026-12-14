@@ -36,6 +36,10 @@ const T = {
   muted: readToken("az-muted"),
   onDarkMuted: readToken("az-on-dark-muted"),
   red: readToken("az-red"),
+  ivory: readToken("az-ivory"),
+  black: readToken("az-black"),
+  goldInk: readToken("az-gold-ink"),
+  goldWash: readToken("az-gold-wash"),
 };
 
 function luminance(hex: string): number {
@@ -70,6 +74,23 @@ const CHECKS: Check[] = [
   // Buttons and badges
   { name: "primary button label (dark on cyan)", fg: T.charcoal, bg: T.cyan, min: 4.5 },
   { name: "new badge label (dark on lime)", fg: T.charcoal, bg: T.lime, min: 4.5 },
+
+  // Premium layer (Dec 2026): ivory surfaces, near-black buttons, gold links
+  { name: "body text on ivory", fg: T.charcoal, bg: T.ivory, min: 4.5 },
+  { name: "muted text on ivory", fg: T.muted, bg: T.ivory, min: 4.5 },
+  { name: "in-stock text on ivory", fg: T.limeDeep, bg: T.ivory, min: 4.5 },
+  { name: "gold link text on white", fg: T.goldInk, bg: T.white, min: 4.5 },
+  { name: "gold link text on ivory", fg: T.goldInk, bg: T.ivory, min: 4.5 },
+  { name: "primary button label (white on near-black)", fg: T.white, bg: T.charcoal, min: 4.5 },
+  { name: "primary button label on hover", fg: T.white, bg: T.black, min: 4.5 },
+  { name: "text on selected option", fg: T.charcoal, bg: T.goldWash, min: 4.5 },
+  { name: "error text on ivory", fg: T.red, bg: T.ivory, min: 4.5 },
+  { name: "control border on ivory", fg: T.grey500, bg: T.ivory, min: 3 },
+  { name: "near-black button on white", fg: T.charcoal, bg: T.white, min: 3 },
+  { name: "focus ring (gold) on white", fg: T.goldInk, bg: T.white, min: 3 },
+  { name: "focus ring (gold) on ivory", fg: T.goldInk, bg: T.ivory, min: 3 },
+  { name: "focus ring (gold) on charcoal", fg: T.goldInk, bg: T.charcoal, min: 3 },
+  { name: "gold hairline on ivory", fg: T.gold, bg: T.ivory, min: 3 },
 
   // Errors
   { name: "error text on white", fg: T.red, bg: T.white, min: 4.5 },

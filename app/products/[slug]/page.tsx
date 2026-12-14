@@ -142,7 +142,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
           <hr className="rule-accent my-7" />
 
-          <p className="leading-relaxed text-ink-muted">{product.summary}</p>
+          <p className="mb-6 leading-relaxed text-ink-muted">{product.summary}</p>
 
           <PurchasePanel product={product} />
 
