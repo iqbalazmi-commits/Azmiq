@@ -20,7 +20,15 @@ const nextConfig = {
     deviceSizes: [420, 640, 828, 1080, 1200, 1600, 2048],
     imageSizes: [96, 160, 256, 384],
   },
+  // A page waiting on a busy production database gets 3 minutes rather than
+  // Next's default 60 seconds before the build gives up on it (the 14 Dec
+  // deploy failed on that limit).
+  staticPageGenerationTimeout: 180,
   experimental: {
+    // Each build worker renders at most 3 pages at once, matching its 3
+    // database connections (db/index.ts), so pages never queue behind one
+    // another for a connection. Next's default is 8.
+    staticGenerationMaxConcurrency: 3,
     optimizePackageImports: ["lucide-react"],
     // Admin photo uploads. The browser shrinks photos to well under 1 MB
     // first; 5mb leaves room for the odd large PNG and stays under the 6 MB
