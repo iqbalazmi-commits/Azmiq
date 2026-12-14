@@ -3,11 +3,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, ShoppingBag, User } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
 import { SITE } from "@/lib/site";
 import type { MenuItem } from "@/lib/navigation";
 import { useCartCount, useSignedIn } from "@/lib/browser-state";
 import { MobileNav } from "./MobileNav";
+import { LiveSearch } from "./LiveSearch";
 import { Logo } from "./Logo";
 
 /* Minimalist navbar: navigation on the left, logo dead centre, search and cart
@@ -97,13 +98,7 @@ export function HeaderShell({ nav, currencySwitcher }: { nav: MenuItem[]; curren
           <div className="flex items-center gap-1 justify-self-end sm:gap-1.5">
             <div className="hidden sm:block">{currencySwitcher}</div>
 
-            <Link
-              href="/search"
-              className="flex h-10 w-10 items-center justify-center rounded-sm text-ink transition-colors hover:text-accent-hover"
-            >
-              <Search size={19} aria-hidden="true" />
-              <span className="sr-only">Search</span>
-            </Link>
+            <LiveSearch />
 
             <Link
               href={signedIn ? "/account" : "/account/sign-in"}
