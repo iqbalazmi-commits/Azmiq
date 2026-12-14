@@ -13,12 +13,19 @@ export function Breadcrumbs({ trail }: { trail: { name: string; path: string }[]
         {trail.map((crumb, index) => {
           const isLast = index === trail.length - 1;
           return (
-            <li key={crumb.path} className="flex items-center gap-1.5">
+            // On a phone the last crumb (the page's own name) is left out: the
+            // heading right below says it, and a long product name wrapped
+            // over three lines pushed the photos down.
+            <li
+              // Index too: on the Terms page "Policies" and "Terms" share an address.
+              key={`${index}-${crumb.path}`}
+              className={"items-center gap-1.5 " + (isLast && index > 1 ? "hidden sm:flex" : "flex")}
+            >
               {index > 0 ? (
                 <ChevronRight size={14} aria-hidden="true" className="text-ink-muted/70" />
               ) : null}
               {isLast ? (
-                <span aria-current="page" className="text-ink">
+                <span aria-current="page" className="line-clamp-1 text-ink">
                   {crumb.name}
                 </span>
               ) : (

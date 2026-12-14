@@ -114,6 +114,7 @@ export default async function CheckoutPage() {
             publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? null}
             cardAvailable={cardAvailable}
             bankTransferAvailable={bankTransferAvailable}
+            itemsTotal={cart.totals.subtotal - cart.totals.discountTotal}
             cartLines={cart.lines.map((l) => ({
               sku: l.sku,
               title: l.productTitle,

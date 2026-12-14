@@ -23,14 +23,15 @@ export const revalidate = 3600;
 
 type Params = { slug: string };
 
-/* No product pages are pre-rendered at build time. Each is rendered on its
-   first visit and then cached for `revalidate` seconds (ISR), exactly as it is
-   refreshed in production anyway. Pre-rendering all of them at once opened
-   enough parallel database connections that the production pooler queued
-   them, pages passed Next's 60-second limit, and every production build from
-   30 Nov to 11 Dec 2026 failed - leaving the live site on the 28 Nov version. */
+/* Every live product page is built during the deploy, so the first visitor
+   gets a ready page instead of waiting for it to be made. Pages are still
+   refreshed hourly (ISR), and a product added later is built on its first
+   visit. This was switched off from 11 Dec because the parallel builds ran
+   the production database out of connections; db/index.ts now caps each
+   build worker at 3 connections, which keeps this safe. */
 export async function generateStaticParams() {
-  return [];
+  const products = await getCatalogue();
+  return products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -114,12 +115,12 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       <JsonLd data={productJsonLd(product, reviews, shippingZones)} />
       <JsonLd data={breadcrumbJsonLd(trail)} />
 
-      <div className="container-page pt-14 md:pt-20">
+      <div className="container-page pt-6 md:pt-10">
         <Breadcrumbs trail={trail} />
       </div>
 
       {/* ------------------------------------------------- BUY BOX */}
-      <div className="container-page grid grid-cols-1 gap-12 pb-24 pt-10 lg:grid-cols-2 lg:gap-20">
+      <div className="container-page grid grid-cols-1 gap-10 pb-24 pt-6 md:gap-12 md:pt-8 lg:grid-cols-2 lg:gap-20">
         <div>
           <Gallery images={product.images} title={product.title} initialColour={openingColour(product)} />
           {model3d ? <View3D model={model3d} title={product.title} /> : null}

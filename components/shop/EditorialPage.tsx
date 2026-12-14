@@ -40,9 +40,11 @@ export function EditorialPage({
                 <h2 className="font-serif text-2xl text-ink">{section.heading}</h2>
               ) : null}
 
-              {section.body.map((paragraph) => (
+              {/* Index in the key: two paragraphs could start with the same
+                  words, and the text never reorders. */}
+              {section.body.map((paragraph, i) => (
                 <p
-                  key={paragraph.slice(0, 40)}
+                  key={`${i}-${paragraph.slice(0, 40)}`}
                   className="mt-4 leading-relaxed text-ink-muted first:mt-4"
                 >
                   {paragraph}
@@ -51,8 +53,8 @@ export function EditorialPage({
 
               {section.list ? (
                 <ul className="mt-4 flex list-disc flex-col gap-2.5 pl-5 leading-relaxed text-ink-muted">
-                  {section.list.map((item) => (
-                    <li key={item.slice(0, 40)}>{item}</li>
+                  {section.list.map((item, i) => (
+                    <li key={`${i}-${item.slice(0, 40)}`}>{item}</li>
                   ))}
                 </ul>
               ) : null}

@@ -146,7 +146,10 @@ export default async function HomePage() {
                   (i === 0
                     ? "min-h-[280px] md:col-span-2 md:row-span-2"
                     : i === 3
-                      ? "min-h-[220px] md:col-span-3 lg:col-span-1"
+                      ? // The fourth tile runs the full width under the others,
+                        // so the grid closes neatly instead of leaving one
+                        // tile alone on its own row.
+                        "min-h-[220px] md:col-span-3 md:min-h-[240px]"
                       : "min-h-[220px]")
                 }
               >

@@ -78,10 +78,10 @@ export default async function CollectionPage({ params }: { params: Promise<Param
       <JsonLd data={breadcrumbJsonLd(trail)} />
       <JsonLd data={itemListJsonLd(inCategory, category.title)} />
 
-      <div className="container-page pb-28 pt-14 md:pt-20">
+      <div className="container-page pb-28 pt-6 md:pt-12">
         <Breadcrumbs trail={trail} />
 
-        <header className="mt-10 max-w-2xl">
+        <header className="mt-6 max-w-2xl md:mt-10">
           <h1 className="font-serif text-4xl leading-[1.05] tracking-tightest text-ink md:text-5xl">
             {category.title}
           </h1>
