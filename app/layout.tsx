@@ -1,4 +1,5 @@
 import { HideInAdmin } from "@/components/shop/HideInAdmin";
+import { ScrollEffects } from "@/components/shop/ScrollEffects";
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <HideInAdmin>
           <Footer />
           <ConsentBanner />
+          <ScrollEffects />
         </HideInAdmin>
         <AnalyticsScripts />
         <JsonLd data={organisationJsonLd()} />

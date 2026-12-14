@@ -45,6 +45,9 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   return (
     <div
       className="absolute inset-0 bg-surface-inverse"
+      // Drifts down slower than the page as it scrolls away (ScrollEffects).
+      data-parallax="0.22"
+      data-parallax-from="top"
       aria-roledescription="carousel"
       aria-label="Featured pieces"
       onMouseEnter={() => setHovering(true)}

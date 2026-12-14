@@ -218,6 +218,22 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             </section>
           ) : null}
 
+          {order.isGift ? (
+            <section className="rounded-lg border-2 border-accent-gold-deep bg-surface-brand-wash p-6">
+              <h2 className="font-serif text-lg text-ink">🎁 This is a gift</h2>
+              <p className="mt-1 text-sm text-ink-muted">
+                Pack it as a gift and leave the prices out of the parcel.
+              </p>
+              {order.giftMessage ? (
+                <blockquote className="mt-4 whitespace-pre-line border-l-2 border-accent-gold-deep pl-4 font-serif text-base italic text-ink">
+                  {order.giftMessage}
+                </blockquote>
+              ) : (
+                <p className="mt-3 text-sm text-ink-muted">No gift message.</p>
+              )}
+            </section>
+          ) : null}
+
           {order.customerNote ? (
             <section className="rounded-lg border border-border bg-surface-sunken p-6">
               <h2 className="font-serif text-lg text-ink">Note from the customer</h2>

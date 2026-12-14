@@ -10,6 +10,7 @@ import { toMajorUnits, track, trackKlaviyo } from "@/lib/analytics";
 import { CONSENT_EVENT, readConsentFromDocument } from "@/lib/consent";
 import type { CatalogueProduct } from "@/lib/catalogue";
 import { notifyCookieChange, useLocalPrice } from "@/lib/browser-state";
+import { formatMoney } from "@/lib/money";
 import { COLOUR_EVENT } from "./Gallery";
 
 /* The interactive half of the product page. Variant choice changes the price,
@@ -94,6 +95,37 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
+  /* Phones: once the main "Add to basket" button scrolls off screen, a slim
+     bar with the price and the same button stays at the bottom. It hides
+     again when the main button or the footer is back in view. */
+  const formId = `buy-${product.id}`;
+  const mainButton = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    const target = mainButton.current;
+    const footer = document.getElementById("site-footer");
+    if (!target) return;
+    let buttonVisible = true;
+    let footerVisible = false;
+    let buttonAbove = false;
+    const update = () => setShowBar(!buttonVisible && !footerVisible && buttonAbove);
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === target) {
+          buttonVisible = entry.isIntersecting;
+          // Only once the shopper has scrolled past it, not before reaching it.
+          buttonAbove = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        } else {
+          footerVisible = entry.isIntersecting;
+        }
+      }
+      update();
+    });
+    observer.observe(target);
+    if (footer) observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
   // Tell the photo gallery which colour is picked, so it shows that colour.
   const pickedColour = byColour && variant ? byColour.colourOf(variant) : null;
   useEffect(() => {
@@ -113,7 +145,7 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
         showUnitPrice
       />
 
-      <form action={formAction} className="mt-8">
+      <form id={formId} action={formAction} className="mt-8">
         <input type="hidden" name="variantId" value={variant.id} />
         <input type="hidden" name="quantity" value={1} />
 
@@ -195,6 +227,7 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
           )}
         </p>
 
+        <div ref={mainButton}>
         <Button
           type="submit"
           size="lg"
@@ -213,6 +246,7 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
             </>
           )}
         </Button>
+        </div>
 
         <p role="status" aria-live="polite" className="mt-3 min-h-6 text-sm">
           {state?.ok ? (
@@ -228,6 +262,40 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
           ) : null}
         </p>
       </form>
+
+      {/* The phone bar. Its button submits the form above (form=), so the
+          chosen size, colour and price are always the ones on the page. */}
+      <div
+        aria-hidden={!showBar}
+        className={
+          "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/92 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_30px_-20px_rgb(24_24_27/0.3)] backdrop-blur-md transition-transform duration-300 ease-out-soft lg:hidden " +
+          (showBar ? "translate-y-0" : "pointer-events-none translate-y-full")
+        }
+      >
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-ink">{product.title}</p>
+            <p className="truncate text-xs text-ink-muted">
+              {multiple ? `${variant.title} · ` : ""}
+              {formatMoney(price.amount, price.currency)}
+            </p>
+          </div>
+          <button
+            type="submit"
+            form={formId}
+            tabIndex={showBar ? 0 : -1}
+            disabled={pending || !variant.available}
+            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-md bg-surface-brand px-5 text-xs font-semibold uppercase tracking-widest text-ink-on-brand transition-colors hover:bg-surface-brand-hover disabled:opacity-50"
+          >
+            {pending ? (
+              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <ShoppingBag size={16} aria-hidden="true" />
+            )}
+            {variant.available ? (state?.ok ? "Added" : "Add") : "Sold out"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

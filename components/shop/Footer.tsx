@@ -15,7 +15,7 @@ export async function Footer() {
     ["Legal", FOOTER_LINKS.legal],
   ];
   return (
-    <footer className="mt-24 border-t border-border bg-surface-footer text-ink">
+    <footer id="site-footer" className="mt-24 border-t border-border bg-surface-footer text-ink">
       <div className="container-page py-16">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="max-w-sm">

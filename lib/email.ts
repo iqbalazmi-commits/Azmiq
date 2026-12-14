@@ -445,6 +445,15 @@ export async function sendNewOrderAlert(order: Order, items: OrderItem[]): Promi
         : `<p style="margin:0 0 22px;color:${MUTED};font-size:14px;">Paid by card — the money is on its way to your bank.</p>`
     }
 
+    ${
+      order.isGift
+        ? `<p style="margin:0 0 22px;padding:14px 16px;background:${WARM};border-left:3px solid ${COPPER};border-radius:4px;color:${INK};line-height:1.6;font-size:14px;">
+             <strong>🎁 This is a gift — pack it as a gift, no prices in the parcel.</strong>
+             ${order.giftMessage ? `<br><span style="color:${MUTED};">Gift message:</span><br><em style="white-space:pre-line;">${escapeHtml(order.giftMessage)}</em>` : ""}
+           </p>`
+        : ""
+    }
+
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
       ${rows}
       <tr><td style="padding:10px 0;color:${MUTED};">Subtotal</td>

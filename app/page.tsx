@@ -240,15 +240,18 @@ export default async function HomePage() {
               Shop leather jackets
             </ButtonLink>
           </div>
-          <Media
-            src="/images/products/mens-leather-jacket/00-hero.png"
-            alt="AZMIQ men's leather jacket, a black café-racer with a low stand collar"
-            width={1024}
-            height={1536}
-            sizes="(min-width: 1024px) 46vw, 90vw"
-            aspect="portrait"
-            className="rounded-lg bg-surface-raised"
-          />
+          {/* Drifts gently as the page scrolls (ScrollEffects). */}
+          <div data-parallax="0.06">
+            <Media
+              src="/images/products/mens-leather-jacket/00-hero.png"
+              alt="AZMIQ men's leather jacket, a black café-racer with a low stand collar"
+              width={1024}
+              height={1536}
+              sizes="(min-width: 1024px) 46vw, 90vw"
+              aspect="portrait"
+              className="rounded-lg bg-surface-raised"
+            />
+          </div>
         </div>
       </section>
 

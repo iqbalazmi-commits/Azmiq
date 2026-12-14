@@ -134,3 +134,37 @@
   .scroll-x::-webkit-scrollbar { display: none; }
   .scroll-x > * { scroll-snap-align: start; flex: 0 0 auto; }
 }
+
+/* ---------------------------------------------------------------------------
+   SCROLL EFFECTS (components/shop/ScrollEffects.tsx)
+   These classes are only ever added by that script, so without JavaScript,
+   or with reduced motion asked for, everything is simply visible.
+   ------------------------------------------------------------------------- */
+@layer utilities {
+  [data-fx="reveal"] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 900ms var(--ease-out-soft),
+      transform 900ms var(--ease-out-soft);
+  }
+  [data-fx="reveal"][data-fx-in] { opacity: 1; transform: none; }
+  /* Cards in one row arrive one after another. */
+  [data-fx-delay="1"] { transition-delay: 90ms; }
+  [data-fx-delay="2"] { transition-delay: 180ms; }
+  [data-fx-delay="3"] { transition-delay: 270ms; }
+
+  /* The short gold rules draw in from the left. */
+  [data-fx="rule"] {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1100ms var(--ease-out-soft) 150ms;
+  }
+  [data-fx="rule"][data-fx-in] { transform: scaleX(1); }
+
+  [data-parallax] { will-change: transform; }
+
+  @media print {
+    [data-fx] { opacity: 1 !important; transform: none !important; }
+  }
+}
