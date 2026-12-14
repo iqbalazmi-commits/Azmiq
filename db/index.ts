@@ -34,12 +34,13 @@ const globalForDb = globalThis as unknown as {
 /* `next build` renders pages in several workers at once, and each worker has
    its own pool. At 10 connections a worker, a build could ask the production
    database for more connections than it allows ("too many clients"), which
-   failed the deploys of 30 Nov - 11 Dec, 12 Dec and 14 Dec. The build shares
-   the database with the live site, so while building each worker gets a
-   single connection; its queries take turns, a few milliseconds each. The
-   live site keeps the normal pool. */
+   failed the deploys of 30 Nov - 11 Dec and 12 Dec. While building, each
+   worker gets at most 3, the setting every successful deploy of 12 Dec used.
+   (1 was tried on 14 Dec and failed: pages queued behind one connection and
+   passed the time limit.) next.config.mjs matches the number of pages a
+   worker builds at once to this. The live site keeps the normal pool. */
 const BUILDING = process.env.NEXT_PHASE === "phase-production-build";
-const BUILD_POOL_MAX = 1;
+const BUILD_POOL_MAX = 3;
 
 function createDb(): Database {
   const raw = process.env.DATABASE_URL;
