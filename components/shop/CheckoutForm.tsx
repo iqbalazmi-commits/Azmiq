@@ -51,6 +51,9 @@ type Props = {
   customerName: string | null;
   publishableKey: string | null;
   cartLines: { sku: string; title: string; quantity: number; unitAmount: number }[];
+  /** The basket total after any discount: what the free-delivery threshold
+      is measured against, exactly as the server does it (lib/pricing.ts). */
+  itemsTotal: number;
   /** Which ways of paying this shop currently accepts. At least one is true,
       or the checkout page would not have rendered the form at all. */
   cardAvailable: boolean;
@@ -351,7 +354,18 @@ export function CheckoutForm(props: Props) {
                         <span className="flex flex-wrap items-baseline justify-between gap-2">
                           <span className="font-medium text-ink">{rate.name}</span>
                           <span className="tabular-nums text-ink">
-                            {rate.amount === 0 ? "Free" : formatMoney(rate.amount, props.currency)}
+                            {rate.amount === 0 ? (
+                              "Free"
+                            ) : rate.freeOver !== null && props.itemsTotal >= rate.freeOver ? (
+                              // Over the threshold: say so here, not only in the
+                              // final total, or the shopper thinks they pay it.
+                              <>
+                                <s className="mr-2 text-ink-muted">{formatMoney(rate.amount, props.currency)}</s>
+                                <span className="font-medium text-ink-wellness">Free</span>
+                              </>
+                            ) : (
+                              formatMoney(rate.amount, props.currency)
+                            )}
                           </span>
                         </span>
                         <span className="mt-0.5 block text-sm text-ink-muted">
