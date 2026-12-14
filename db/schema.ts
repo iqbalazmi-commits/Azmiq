@@ -258,6 +258,11 @@ export const orders = pgTable("orders", {
   /** One review request per order, at most. */
   reviewRequestSentAt: timestamp("review_request_sent_at", { withTimezone: true }),
   customerNote: text("customer_note"),
+  /** Ticked "This is a gift" at checkout: pack it as a gift, with no prices
+      in the parcel. */
+  isGift: boolean("is_gift").notNull().default(false),
+  /** The message to put in the parcel, if they wrote one. */
+  giftMessage: text("gift_message"),
   internalNote: text("internal_note"),
   // Abandoned-basket recovery. The token is what the reminder links to; it is
   // random rather than the order id, so the id never appears in an email URL.

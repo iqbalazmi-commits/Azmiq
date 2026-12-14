@@ -96,6 +96,8 @@ export function CheckoutForm(props: Props) {
   const [country, setCountry] = useState(props.initialCountry);
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  const [isGift, setIsGift] = useState(false);
+  const [giftMessage, setGiftMessage] = useState("");
   const [marketingConsent, setMarketingConsent] = useState(false);
 
   const [rateId, setRateId] = useState("");
@@ -163,6 +165,8 @@ export function CheckoutForm(props: Props) {
           shippingAddress: { name, line1, line2, city, region, postcode, country, phone },
           shippingRateId: rateId,
           customerNote: note,
+          isGift,
+          giftMessage: isGift ? giftMessage : "",
           marketingConsent,
           paymentMethod: method,
         }),
@@ -406,6 +410,43 @@ export function CheckoutForm(props: Props) {
             className="mt-8"
             hint="Safe place, access code, anything the courier should know."
           />
+
+          {/* Gift option: packed as a gift, no prices in the parcel, with an
+              optional message. Shown to the shop on the order and in the
+              new-order email. */}
+          <div className="mt-6 rounded-md border border-border bg-surface-raised p-4">
+            <label className="flex cursor-pointer items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={isGift}
+                onChange={(e) => setIsGift(e.target.checked)}
+                className="mt-1 h-4 w-4 accent-[var(--color-surface-brand)]"
+              />
+              <span>
+                <span className="font-medium text-ink">This is a gift</span>
+                <span className="block text-ink-muted">
+                  We will pack it as a gift and leave the prices out of the parcel.
+                </span>
+              </span>
+            </label>
+            {isGift ? (
+              <div className="mt-4">
+                <label htmlFor="giftMessage" className="text-sm font-medium text-ink">
+                  Gift message <span className="font-normal text-ink-muted">(optional)</span>
+                </label>
+                <textarea
+                  id="giftMessage"
+                  value={giftMessage}
+                  onChange={(e) => setGiftMessage(e.target.value.slice(0, 300))}
+                  rows={3}
+                  maxLength={300}
+                  placeholder="Happy birthday! With love, Sam"
+                  className="mt-1.5 w-full rounded-md border border-border-control bg-surface px-3 py-2.5 text-base text-ink"
+                />
+                <p className="mt-1 text-right text-xs text-ink-muted">{giftMessage.length}/300</p>
+              </div>
+            ) : null}
+          </div>
 
           <label className="mt-6 flex items-start gap-3 text-sm">
             <input

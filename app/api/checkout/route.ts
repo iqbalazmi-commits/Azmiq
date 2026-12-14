@@ -41,6 +41,8 @@ const bodySchema = z.object({
   shippingAddress: addressSchema,
   shippingRateId: z.string().uuid(),
   customerNote: z.string().max(500).optional().or(z.literal("")),
+  isGift: z.boolean().optional(),
+  giftMessage: z.string().max(300).optional().or(z.literal("")),
   marketingConsent: z.boolean().optional(),
   paymentMethod: z.enum(["card", "bank_transfer"]).default("card"),
 });
@@ -61,7 +63,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, shippingAddress, shippingRateId, customerNote, marketingConsent, paymentMethod } =
+  const { email, shippingAddress, shippingRateId, customerNote, isGift, giftMessage, marketingConsent, paymentMethod } =
     parsed.data;
 
   // Each method has its own prerequisite, so the guard depends on the choice -
@@ -124,6 +126,9 @@ export async function POST(request: Request) {
     billingAddress: shippingAddress,
     shippingMethod: `${rate.name}${rate.description ? ` - ${rate.description}` : ""}`,
     customerNote: customerNote || null,
+    isGift: Boolean(isGift),
+    // A message only counts on a gift order (the box can be unticked after typing).
+    giftMessage: isGift ? giftMessage?.trim() || null : null,
     paymentMethod,
     updatedAt: new Date(),
   };

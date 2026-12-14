@@ -176,6 +176,11 @@ export default async function AdminOrdersPage({
                     >
                       #{order.number}
                     </Link>
+                    {order.isGift ? (
+                      <span className="ml-2 rounded-pill bg-surface-brand-wash px-2 py-0.5 text-xs text-ink" title="Gift: pack as a gift, no prices">
+                        🎁 Gift
+                      </span>
+                    ) : null}
                   </td>
                   <td className="py-3 pr-4 text-ink-muted">
                     {formatDate(order.placedAt ?? order.createdAt)}
