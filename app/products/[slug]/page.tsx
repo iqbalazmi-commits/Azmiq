@@ -23,15 +23,14 @@ export const revalidate = 3600;
 
 type Params = { slug: string };
 
-/* Every live product page is built during the deploy, so the first visitor
-   gets a ready page instead of waiting for it to be made. Pages are still
-   refreshed hourly (ISR), and a product added later is built on its first
-   visit. This was switched off from 11 Dec because the parallel builds ran
-   the production database out of connections; db/index.ts now caps each
-   build worker at 3 connections, which keeps this safe. */
+/* Product pages are NOT built during the deploy: each is made on its first
+   visit and then served from cache for an hour (ISR). Building them all at
+   deploy time asks the production database for many pages at once while the
+   live site is using it too; that failed the builds of 30 Nov - 11 Dec and
+   the deploy of 14 Dec 2026. Do not turn this back on without testing a
+   deploy against the production database. */
 export async function generateStaticParams() {
-  const products = await getCatalogue();
-  return products.map((p) => ({ slug: p.slug }));
+  return [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
