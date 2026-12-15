@@ -99,6 +99,13 @@
       "when": 1797258723291,
       "tag": "0013_gift_options",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797262852579,
+      "tag": "0014_seo_descriptions",
+      "breakpoints": true
     }
   ]
 }

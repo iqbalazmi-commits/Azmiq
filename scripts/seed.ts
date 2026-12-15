@@ -95,7 +95,7 @@ async function main() {
         featured: item.featured ?? false,
         position: index,
         seoTitle: item.seoTitle,
-        seoDescription: item.summary,
+        seoDescription: item.seoDescription ?? item.summary,
       })
       .returning();
 
