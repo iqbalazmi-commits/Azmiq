@@ -21,7 +21,7 @@ export type ContentPage = {
   sections: ContentSection[];
 };
 
-export const LAST_UPDATED = "28 November 2026";
+export const LAST_UPDATED = "19 December 2026";
 
 export const POLICY_SLUGS = ["privacy", "terms", "refunds", "shipping", "cookies"] as const;
 export type PolicySlug = (typeof POLICY_SLUGS)[number];
@@ -213,13 +213,13 @@ export const CONTENT: Record<string, ContentPage> = {
     sections: [
       {
         body: [
-          "Delivery is a flat charge in whatever currency you are shopping in. Everything is sent tracked, everything is packed plastic-free, and it takes 7 to 11 working days from order to doorstep wherever you are.",
+          "UK delivery is free on every order. Outside the UK, delivery is a flat charge in whatever currency you are shopping in. Everything is sent tracked, everything is packed plastic-free, and it takes 7 to 11 working days from order to doorstep wherever you are.",
         ],
       },
       {
         heading: "United Kingdom",
         list: [
-          "Tracked - £5, 7 to 11 working days. Free on orders over £50.",
+          "Tracked - free on every order, 7 to 11 working days.",
         ],
         body: [],
       },

@@ -10,7 +10,6 @@ import { getCurrentCustomer, getCurrentAdmin } from "@/lib/auth";
 import { SITE } from "@/lib/site";
 import { getShippingZones } from "@/lib/shipping";
 import { stripeConfigured } from "@/lib/stripe";
-import { bankTransferConfigured } from "@/lib/bank-transfer";
 import { formatMoney } from "@/lib/money";
 import { COUNTRIES } from "@/lib/currency";
 
@@ -32,7 +31,10 @@ export default async function CheckoutPage() {
   ]);
 
   const cardAvailable = stripeConfigured();
-  const bankTransferAvailable = bankTransferConfigured();
+  // Card payments through Stripe only (bank transfer was removed on
+  // 19 Dec 2026). Orders already placed by bank transfer are still marked
+  // as paid from the admin.
+  const bankTransferAvailable = false;
 
   const serialisableZones = zones.map((zone) => ({
     id: zone.id,
@@ -63,11 +65,9 @@ export default async function CheckoutPage() {
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_23rem] lg:gap-16">
         <div className="min-w-0">
-          {/* Only a dead end when NEITHER method works. Cards off but bank
-              transfer on is a perfectly good shop, so say nothing.
-              A shopper must never be shown environment variable names: staff
+          {/* A dead end only when card payments are not set up. A shopper must never be shown environment variable names: staff
               get the fix, everyone else gets a plain apology and a way to reach us. */}
-          {!cardAvailable && !bankTransferAvailable ? (
+          {!cardAvailable ? (
             <div className="mb-8 rounded-lg border border-border-control bg-surface-sunken p-5">
               {admin ? (
                 <>
