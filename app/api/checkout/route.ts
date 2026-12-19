@@ -3,12 +3,10 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import * as t from "@/db/schema";
-import { getCart, syncCartCountCookie } from "@/lib/cart";
+import { getCart } from "@/lib/cart";
 import { getCurrentCustomer } from "@/lib/auth";
 import { shippingRateById } from "@/lib/shipping";
 import { stripe, stripeConfigured, stripeCurrency } from "@/lib/stripe";
-import { bankDetails, bankTransferConfigured, transferReference } from "@/lib/bank-transfer";
-import { sendBankTransferInstructions, sendNewOrderAlert } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -74,10 +72,12 @@ export async function POST(request: Request) {
       { status: 503 },
     );
   }
-  if (paymentMethod === "bank_transfer" && !bankTransferConfigured()) {
+  // Card payments through Stripe only: bank transfer is no longer offered
+  // for new orders (19 Dec 2026).
+  if (paymentMethod === "bank_transfer") {
     return NextResponse.json(
-      { error: "Bank transfer is not available at the moment." },
-      { status: 503 },
+      { error: "Please pay by card. Bank transfer is no longer offered." },
+      { status: 400 },
     );
   }
 
@@ -161,52 +161,6 @@ export async function POST(request: Request) {
     }),
   );
 
-  /* ---------------------------------------------------------- bank transfer
-
-     No processor to call: the order is simply parked until the money is seen.
-     Both emails go out now, because the customer needs the account details and
-     the reference in writing, and the owner needs to know a transfer is coming.
-     Stock is deliberately NOT decremented here - it is reserved on payment, and
-     an unpaid transfer must not hold stock hostage. */
-  if (paymentMethod === "bank_transfer") {
-    await db
-      .update(t.orders)
-      .set({ paymentStatus: "awaiting_transfer", updatedAt: new Date() })
-      .where(eq(t.orders.id, orderId!));
-
-    // The basket has become an order, so empty it - otherwise the customer
-    // returns to a full basket and orders the same thing twice.
-    if (cart.token) {
-      const [row] = await db.select().from(t.carts).where(eq(t.carts.token, cart.token)).limit(1);
-      if (row) {
-        await db.delete(t.cartItems).where(eq(t.cartItems.cartId, row.id));
-        await db.update(t.carts).set({ discountCode: null }).where(eq(t.carts.id, row.id));
-        await syncCartCountCookie(row.id);
-      }
-    }
-
-    const [order] = await db.select().from(t.orders).where(eq(t.orders.id, orderId!)).limit(1);
-    const orderItemRows = await db
-      .select()
-      .from(t.orderItems)
-      .where(eq(t.orderItems.orderId, orderId!));
-    const bank = bankDetails()!;
-
-    await Promise.allSettled([
-      sendBankTransferInstructions(order, orderItemRows, bank),
-      sendNewOrderAlert(order, orderItemRows),
-    ]);
-
-    return NextResponse.json({
-      bankTransfer: true,
-      orderId,
-      orderNumber: order.number,
-      reference: transferReference(order.number),
-      amount: totals.grandTotal,
-      currency,
-    });
-  }
-
   const client = stripe();
   const metadata = {
     orderId: orderId!,
@@ -221,6 +175,7 @@ export async function POST(request: Request) {
     // Updating rather than creating keeps a single intent per checkout, so a
     // customer who changes their address does not leave orphaned intents.
     intent = await client.paymentIntents.update(paymentIntentId, {
+      payment_method_types: ["card"],
       amount: totals.grandTotal,
       currency: stripeCurrency(currency),
       metadata,
@@ -231,7 +186,10 @@ export async function POST(request: Request) {
       {
         amount: totals.grandTotal,
         currency: stripeCurrency(currency),
-        automatic_payment_methods: { enabled: true },
+        // Cards only, which includes Apple Pay and Google Pay (cards held in a
+        // phone). Without this Stripe would also offer whatever else is
+        // switched on in the dashboard (Klarna, PayPal, Link...).
+        payment_method_types: ["card"],
         metadata,
         receipt_email: email,
         shipping: {

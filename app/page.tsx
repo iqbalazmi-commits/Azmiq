@@ -105,7 +105,7 @@ export default async function HomePage() {
           {[
             { Icon: PackageCheck, text: "Tracked worldwide shipping" },
             { Icon: RotateCcw, text: "14-day returns" },
-            { Icon: ShieldCheck, text: "Free UK delivery over £50" },
+            { Icon: ShieldCheck, text: "Free UK delivery" },
           ].map(({ Icon, text }) => (
             <p key={text} className="flex items-center justify-center gap-2 sm:justify-start">
               <Icon size={16} className="text-ink-wellness" aria-hidden="true" />
@@ -262,7 +262,7 @@ export default async function HomePage() {
             {
               Icon: Globe,
               title: "Shipped worldwide",
-              body: "£5 across the UK and free over £50, with tracked delivery worldwide. Duties shown before you pay.",
+              body: "Free across the UK, with tracked delivery worldwide. Duties shown before you pay.",
             },
             {
               Icon: Sparkles,

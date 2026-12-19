@@ -150,27 +150,27 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <ul className="mt-8 grid gap-3 border-t border-border pt-7 text-sm sm:grid-cols-2">
             {(isToy
               ? [
-                  { Icon: Truck, text: "£5 UK delivery, free over £50" },
+                  { Icon: Truck, text: "Free UK delivery" },
                   { Icon: RotateCcw, text: "14-day returns, free" },
                   { Icon: PackageCheck, text: "In stock, posted from the UK" },
                   { Icon: Leaf, text: "Small enough for a pocket" },
                 ]
               : isKitchen
               ? [
-                  { Icon: Truck, text: "£5 UK delivery, free over £50" },
+                  { Icon: Truck, text: "Free UK delivery" },
                   { Icon: RotateCcw, text: "14-day returns, free" },
                   { Icon: PackageCheck, text: "Safe on non-stick pans" },
                   { Icon: Leaf, text: "Plastic-free packaging" },
                 ]
               : isApparel
               ? [
-                  { Icon: Truck, text: "£5 UK delivery, free over £50" },
+                  { Icon: Truck, text: "Free UK delivery" },
                   { Icon: RotateCcw, text: "14-day returns, free" },
                   { Icon: PackageCheck, text: "Genuine leather" },
                   { Icon: Leaf, text: isShoes ? "Stitched by hand" : "Ships in a protective bag" },
                 ]
               : [
-                  { Icon: Truck, text: "£5 UK delivery, free over £50" },
+                  { Icon: Truck, text: "Free UK delivery" },
                   { Icon: RotateCcw, text: "14-day returns, free" },
                   { Icon: PackageCheck, text: "Leak-proof, bag-tested" },
                   { Icon: Leaf, text: "Plastic-free packaging" },

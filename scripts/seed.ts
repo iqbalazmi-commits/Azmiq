@@ -213,7 +213,8 @@ async function main() {
     // The amount is used AS-IS in whatever currency the customer is shopping
     // in - it is never converted - so 2000 reads as 20 pounds, 20 euros or
     // 20 dollars depending on the switcher.
-    { zoneId: uk.id, name: "Standard", description: "Tracked", amount: 500, freeOver: 5000, minDeliveryDays: 7, maxDeliveryDays: 11, position: 0 },
+    // UK delivery is free on every order (since 19 Dec 2026).
+    { zoneId: uk.id, name: "Standard", description: "Tracked", amount: 0, freeOver: null, minDeliveryDays: 7, maxDeliveryDays: 11, position: 0 },
     { zoneId: eu.id, name: "Europe tracked", description: "DHL, fully tracked", amount: 2000, freeOver: 12000, minDeliveryDays: 7, maxDeliveryDays: 11, position: 0 },
     { zoneId: anz.id, name: "Tracked", description: "DHL Express, fully tracked", amount: 3000, freeOver: null, minDeliveryDays: 7, maxDeliveryDays: 11, position: 0 },
     { zoneId: row.id, name: "International tracked", description: "DHL Express, fully tracked", amount: 2000, freeOver: null, minDeliveryDays: 7, maxDeliveryDays: 11, position: 0 },
