@@ -7,6 +7,8 @@ import { getCart } from "@/lib/cart";
 import { getCurrentCustomer } from "@/lib/auth";
 import { shippingRateById } from "@/lib/shipping";
 import { stripe, stripeConfigured, stripeCurrency } from "@/lib/stripe";
+import { CONSENT_COOKIE, parseConsent } from "@/lib/consent";
+import { ATTRIBUTION_COOKIE, parseAttributionCookie, sanitizeAttribution } from "@/lib/attribution";
 
 export const runtime = "nodejs";
 
@@ -43,7 +45,36 @@ const bodySchema = z.object({
   giftMessage: z.string().max(300).optional().or(z.literal("")),
   marketingConsent: z.boolean().optional(),
   paymentMethod: z.enum(["card", "bank_transfer"]).default("card"),
+  // Campaign labels from the landing URL; cleaned by sanitizeAttribution.
+  attribution: z.unknown().optional(),
 });
+
+function readCookies(request: Request): Map<string, string> {
+  const jar = new Map<string, string>();
+  for (const part of (request.headers.get("cookie") ?? "").split(";")) {
+    const eq = part.indexOf("=");
+    if (eq > 0) jar.set(part.slice(0, eq).trim(), part.slice(eq + 1).trim());
+  }
+  return jar;
+}
+
+/* Who the buyer is to Meta, for matching the server Purchase to an ad click.
+   Collected only when the buyer has accepted marketing cookies - the same
+   consent the pixel needs - and kept on the order for the Stripe webhook. */
+function metaMatchFrom(request: Request, cookies: Map<string, string>) {
+  const clip = (value: string | null | undefined, max: number) => value?.trim().slice(0, max) || undefined;
+  const ip =
+    request.headers.get("x-nf-client-connection-ip") ??
+    request.headers.get("x-forwarded-for")?.split(",")[0] ??
+    request.headers.get("x-real-ip");
+  const match = {
+    fbc: clip(cookies.get("_fbc"), 600),
+    fbp: clip(cookies.get("_fbp"), 200),
+    ip: clip(ip, 64),
+    userAgent: clip(request.headers.get("user-agent"), 400),
+  };
+  return Object.values(match).some(Boolean) ? match : null;
+}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -63,6 +94,15 @@ export async function POST(request: Request) {
 
   const { email, shippingAddress, shippingRateId, customerNote, isGift, giftMessage, marketingConsent, paymentMethod } =
     parsed.data;
+
+  // The cookie banner's marketing choice, not the email opt-in above: it is
+  // what decides whether Meta may hear about this sale.
+  const cookies = readCookies(request);
+  const trackingConsent = Boolean(parseConsent(cookies.get(CONSENT_COOKIE))?.marketing);
+  // This visit's tags first; the saved cookie (consent only) covers a sale on
+  // a later visit within 30 days.
+  const attribution =
+    sanitizeAttribution(parsed.data.attribution) ?? parseAttributionCookie(cookies.get(ATTRIBUTION_COOKIE));
 
   // Each method has its own prerequisite, so the guard depends on the choice -
   // a shop with only bank details set must still be able to sell.
@@ -130,6 +170,10 @@ export async function POST(request: Request) {
     // A message only counts on a gift order (the box can be unticked after typing).
     giftMessage: isGift ? giftMessage?.trim() || null : null,
     paymentMethod,
+    trackingConsent,
+    metaMatch: trackingConsent ? metaMatchFrom(request, cookies) : null,
+    // Kept if a resubmitted checkout has lost the tags (a reload, say).
+    ...(attribution ? { adAttribution: attribution } : {}),
     updatedAt: new Date(),
   };
 

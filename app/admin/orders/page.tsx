@@ -7,6 +7,7 @@ import { requireAdminPage } from "@/lib/admin";
 import { formatMoney, type Currency } from "@/lib/money";
 import { formatDate } from "@/lib/utils";
 import { OrderStatusBadge } from "@/components/shop/OrderStatusBadge";
+import { describeAttribution, isMetaAd } from "@/lib/attribution";
 
 export const metadata = { title: "Orders" };
 export const dynamic = "force-dynamic";
@@ -179,6 +180,14 @@ export default async function AdminOrdersPage({
                     {order.isGift ? (
                       <span className="ml-2 rounded-pill bg-surface-brand-wash px-2 py-0.5 text-xs text-ink" title="Gift: pack as a gift, no prices">
                         🎁 Gift
+                      </span>
+                    ) : null}
+                    {isMetaAd(order.adAttribution) ? (
+                      <span
+                        className="ml-2 rounded-pill bg-surface-sunken px-2 py-0.5 text-xs text-ink"
+                        title={describeAttribution(order.adAttribution)}
+                      >
+                        📣 Meta ad
                       </span>
                     ) : null}
                   </td>
