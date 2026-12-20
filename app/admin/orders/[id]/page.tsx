@@ -13,6 +13,7 @@ import { ResendOrderEmailsForm } from "@/components/admin/EmailActionForms";
 import { RefundForm } from "@/components/admin/RefundForm";
 import { MarkPaidForm } from "@/components/admin/MarkPaidForm";
 import { transferReference } from "@/lib/bank-transfer";
+import { describeAttribution, isMetaAd } from "@/lib/attribution";
 
 export const metadata = { title: "Order" };
 export const dynamic = "force-dynamic";
@@ -233,6 +234,23 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               )}
             </section>
           ) : null}
+
+          <section className="rounded-lg border border-border bg-surface-raised p-6">
+            <h2 className="font-serif text-lg text-ink">Where it came from</h2>
+            <p className="mt-2 text-sm text-ink">
+              {isMetaAd(order.adAttribution) ? "📣 " : null}
+              {describeAttribution(order.adAttribution)}
+            </p>
+            {order.adAttribution?.utmContent ? (
+              <p className="mt-1 text-sm text-ink-muted">Ad: {order.adAttribution.utmContent}</p>
+            ) : null}
+            <p className="mt-2 text-xs text-ink-muted">
+              {order.trackingConsent
+                ? "Accepted marketing cookies, so Meta can be told about this sale."
+                : "Did not accept marketing cookies, so Meta is not told about this sale."}
+              {order.adAttribution ? null : " Orders before 20 Dec 2026 have no source recorded."}
+            </p>
+          </section>
 
           {order.customerNote ? (
             <section className="rounded-lg border border-border bg-surface-sunken p-6">

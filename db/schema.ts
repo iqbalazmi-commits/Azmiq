@@ -3,6 +3,7 @@ import {
   index, primaryKey, serial, customType,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
+import type { Attribution } from "../lib/attribution";
 
 /* ===========================================================================
    MONEY RULE
@@ -264,6 +265,16 @@ export const orders = pgTable("orders", {
   /** The message to put in the parcel, if they wrote one. */
   giftMessage: text("gift_message"),
   internalNote: text("internal_note"),
+  /** Which ad or tagged link the visit started from: campaign labels and a
+      yes/no for a Meta ad click, never an identifier (lib/attribution.ts).
+      Null when the visit carried no tags, and on orders before 20 Dec 2026. */
+  adAttribution: jsonb("ad_attribution").$type<Attribution>(),
+  /** The buyer had accepted marketing cookies when they checked out. The
+      server Purchase sent to Meta (Conversions API) goes only when true. */
+  trackingConsent: boolean("tracking_consent").notNull().default(false),
+  /** Matching data for that Purchase - Meta's _fbc/_fbp cookies, IP address
+      and browser - stored only with marketing consent. */
+  metaMatch: jsonb("meta_match").$type<{ fbc?: string; fbp?: string; ip?: string; userAgent?: string }>(),
   // Abandoned-basket recovery. The token is what the reminder links to; it is
   // random rather than the order id, so the id never appears in an email URL.
   // recoverySentAt doubles as the "only ever one reminder" guard.

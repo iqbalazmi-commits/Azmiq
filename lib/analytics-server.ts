@@ -193,28 +193,57 @@ export async function recordCheckoutStarted(
 
    Sent from the server for the same reason the GA4 purchase is: a browser
    pixel is blocked often enough that client-only purchase data understates
-   revenue badly. Meta matches the customer on hashed identifiers - never the
-   raw email - and event_id is the order number so that if a browser Purchase
-   event is ever added later, Meta deduplicates the two instead of counting
-   the sale twice. */
-/* NOT CONSENT-GATED YET. The order does not record the buyer's cookie choice,
-   so with META_CAPI_TOKEN set this would report buyers who declined marketing
-   cookies. Keep the token unset until that choice is stored on the order and
-   checked here; until then the browser Purchase (ConversionTracking) covers it. */
+   revenue badly - an ad blocker, a closed tab on the Stripe redirect, or a
+   pixel that had not finished loading. Meta matches the customer on hashed
+   identifiers (never the raw email), plus its own click cookie (_fbc) when the
+   buyer came from an ad, which is what lets Meta credit the sale to that ad.
+   event_id is "order-<number>", the same id the browser Purchase uses
+   (ConversionTracking), so when both arrive Meta keeps one sale.
+
+   CONSENT: sent only for buyers who had accepted marketing cookies when they
+   checked out (orders.tracking_consent, recorded by /api/checkout). Buyers
+   who declined are never reported, as the privacy policy promises.
+
+   Switched on by setting META_CAPI_TOKEN in the host's environment. */
+function normalisePhone(phone: string | undefined, country: string | undefined): string | null {
+  if (!phone) return null;
+  const trimmed = phone.trim();
+  let digits = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("00")) digits = digits.slice(2);
+  if (trimmed.startsWith("+") || trimmed.startsWith("00")) return digits.length >= 8 ? digits : null;
+  // Meta needs the country code. Without a + it can only be added for the UK.
+  if (country === "GB" && digits.startsWith("44") && digits.length >= 11) return digits;
+  if (country === "GB" && digits.startsWith("0") && digits.length >= 10) return "44" + digits.slice(1);
+  return null;
+}
+
 async function sendMetaPurchase(order: Order, items: OrderItem[]): Promise<void> {
   const pixelId = SITE.metaPixelId;
   const token = process.env.META_CAPI_TOKEN;
   if (!pixelId || !token) return;
+  if (!order.trackingConsent) return;
 
   const hash = (value: string) =>
     createHash("sha256").update(value.trim().toLowerCase()).digest("hex");
   const address = order.shippingAddress as Record<string, string> | null;
   const strip = (value?: string) => (value ? value.replace(/\s+/g, "") : "");
 
-  const userData: Record<string, string[]> = { em: [hash(order.email)] };
+  const userData: Record<string, string | string[]> = { em: [hash(order.email)] };
   if (address?.city) userData.ct = [hash(strip(address.city))];
   if (address?.postcode) userData.zp = [hash(strip(address.postcode))];
   if (address?.country) userData.country = [hash(address.country)];
+  const phone = normalisePhone(address?.phone, address?.country);
+  if (phone) userData.ph = [hash(phone)];
+  const names = (address?.name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (names.length > 0) userData.fn = [hash(names[0])];
+  if (names.length > 1) userData.ln = [hash(names[names.length - 1])];
+  // Meta's own cookies and the browser's details are sent as they are, not
+  // hashed - that is what Meta expects for these four.
+  const match = order.metaMatch;
+  if (match?.fbc) userData.fbc = match.fbc;
+  if (match?.fbp) userData.fbp = match.fbp;
+  if (match?.ip) userData.client_ip_address = match.ip;
+  if (match?.userAgent) userData.client_user_agent = match.userAgent;
 
   try {
     const response = await fetch(

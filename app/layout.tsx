@@ -9,6 +9,7 @@ import { Header } from "@/components/shop/Header";
 import { Footer } from "@/components/shop/Footer";
 import { ConsentBanner } from "@/components/shop/ConsentBanner";
 import { AnalyticsScripts } from "@/components/shop/AnalyticsScripts";
+import { AttributionCapture } from "@/components/shop/AttributionCapture";
 
 /* Fonts are self-hosted by next/font at build time. Two consequences worth
    naming: no request ever leaves the browser for Google, so the cookie banner
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ConsentBanner />
           <ScrollEffects />
         </HideInAdmin>
+        <AttributionCapture />
         <AnalyticsScripts />
         <JsonLd data={organisationJsonLd()} />
         <JsonLd data={websiteJsonLd()} />

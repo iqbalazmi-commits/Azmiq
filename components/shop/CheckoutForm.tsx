@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Select } from "@/components/ui/Field";
 import { formatMoney, type Currency } from "@/lib/money";
 import { toMajorUnits, track, trackKlaviyo } from "@/lib/analytics";
+import { getAttribution } from "@/components/shop/AttributionCapture";
 
 /* ===========================================================================
    CHECKOUT
@@ -169,6 +170,8 @@ export function CheckoutForm(props: Props) {
           giftMessage: isGift ? giftMessage : "",
           marketingConsent,
           paymentMethod: method,
+          // Which ad or tagged link brought them here, if any (campaign labels only).
+          attribution: getAttribution(),
         }),
       });
       const body = await response.json();
