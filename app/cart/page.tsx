@@ -29,10 +29,15 @@ export default async function CartPage({
   const [cart, params] = await Promise.all([getCart(), searchParams]);
   // The free-delivery nudge only makes a like-for-like promise for a UK basket
   // in pounds: the threshold lives on the UK rate, in GBP.
+  const ukOptions =
+    cart.currency === "GBP" && cart.lines.length > 0 ? await shippingOptionsFor("GB") : [];
   const ukFreeOver =
-    cart.currency === "GBP" && cart.country === "GB" && cart.lines.length > 0
-      ? ((await shippingOptionsFor("GB")).find((o) => o.freeOver !== null)?.freeOver ?? null)
-      : null;
+    cart.country === "GB" ? (ukOptions.find((o) => o.freeOver !== null)?.freeOver ?? null) : null;
+  // Read from the UK rate itself, so if a charge returns this line stops saying free.
+  const goodsTotal = cart.totals.subtotal - cart.totals.discountTotal;
+  const ukDeliveryFree = ukOptions.some(
+    (o) => o.amount === 0 || (o.freeOver !== null && goodsTotal >= o.freeOver),
+  );
   const notice = restoreNotice(params);
 
   if (cart.lines.length === 0) {
@@ -168,7 +173,7 @@ export default async function CartPage({
         </section>
 
         <aside className="lg:sticky lg:top-28 lg:self-start">
-          <OrderSummary cart={cart} />
+          <OrderSummary cart={cart} ukDeliveryFree={ukDeliveryFree} />
 
           <ButtonLink href="/checkout" size="lg" className="mt-6 w-full">
             Checkout
@@ -179,7 +184,9 @@ export default async function CartPage({
           </p>
 
           <p className="mt-6 text-center text-xs leading-relaxed text-ink-muted">
-            Delivery is calculated at checkout.
+            {ukDeliveryFree
+              ? "Delivery outside the UK is added at checkout."
+              : "Delivery is calculated at checkout."}
             <br />
             Secure payment by Stripe. Apple Pay and Google Pay accepted.
           </p>

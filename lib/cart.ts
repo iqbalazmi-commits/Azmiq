@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as t from "@/db/schema";
 import { BASE_CURRENCY, type Currency } from "./money";
@@ -157,11 +157,22 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
       )
     : [];
 
-  const images = await db
-    .select({ productSlug: t.products.slug, url: t.productImages.url, alt: t.productImages.alt })
-    .from(t.productImages)
-    .innerJoin(t.products, eq(t.productImages.productId, t.products.id))
-    .where(eq(t.productImages.position, 0));
+  // Not "position 0": choosing a main photo or deleting one in the admin leaves
+  // products with no photo at 0, and those lines had an empty picture.
+  const slugs = rows.map((r) => r.productSlug);
+  const images = slugs.length
+    ? await db
+        .select({
+          productSlug: t.products.slug,
+          url: t.productImages.url,
+          alt: t.productImages.alt,
+          colour: t.productImages.colour,
+        })
+        .from(t.productImages)
+        .innerJoin(t.products, eq(t.productImages.productId, t.products.id))
+        .where(inArray(t.products.slug, slugs))
+        .orderBy(asc(t.productImages.position))
+    : [];
 
   const lines: CartLine[] = rows
     // An archived product must not remain purchasable through an old basket.
@@ -171,7 +182,13 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
       const unitAmount = currency === BASE_CURRENCY ? r.priceGbp : (priceRow?.amount ?? r.priceGbp);
       const compareAtAmount =
         currency === BASE_CURRENCY ? r.compareAtGbp : (priceRow?.compareAt ?? r.compareAtGbp);
-      const image = images.find((i) => i.productSlug === r.productSlug);
+      // The chosen colour's own photo, else one for every colour, else the first.
+      const own = images.filter((i) => i.productSlug === r.productSlug);
+      const colour = r.variantTitle.includes(" / ") ? r.variantTitle.split(" / ")[0].toLowerCase() : null;
+      const image =
+        (colour ? own.find((i) => i.colour?.toLowerCase() === colour) : undefined) ??
+        own.find((i) => !i.colour) ??
+        own[0];
       return {
         id: r.itemId,
         variantId: r.variantId,

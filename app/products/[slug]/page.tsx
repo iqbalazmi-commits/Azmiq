@@ -8,6 +8,8 @@ import { View3D } from "@/components/shop/View3D";
 import { product3dFor } from "@/lib/product-3d";
 import { PatinaSlider } from "@/components/shop/PatinaSlider";
 import { patinaFor } from "@/lib/patina";
+import { isLacqueredOutside } from "@/lib/copper-finish";
+import { sizeGuideFor } from "@/lib/size-guides";
 import { PurchasePanel } from "@/components/shop/PurchasePanel";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ReviewList, ReviewSummary } from "@/components/shop/ReviewList";
@@ -79,6 +81,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const isKitchen = product.categorySlugs.includes("kitchen-utensils");
   const model3d = product3dFor(product.slug);
   const patina = patinaFor(product.slug);
+  const lacquered = isLacqueredOutside(product.slug);
   const isApparel = isShoes || product.categorySlugs.some((s) => s.startsWith("leather"));
   // Shoe options read "Natural · UK 8"; the spec table lists each size once.
   const sizeList = [...new Set(product.variants.map((v) => v.title.split(" · ").pop()))].join(", ");
@@ -144,7 +147,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
           <p className="mb-6 leading-relaxed text-ink-muted">{product.summary}</p>
 
-          <PurchasePanel product={product} />
+          <PurchasePanel product={product} sizeGuide={sizeGuideFor(product.slug)} />
 
           {/* Reassurance, stated plainly and only once. */}
           <ul className="mt-8 grid gap-3 border-t border-border pt-7 text-sm sm:grid-cols-2">
@@ -252,7 +255,15 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                     ["Dimensions", product.dimensions],
                     ["Weight", product.weightGrams ? `${product.weightGrams}g` : null],
                     ["Leak-proof", product.leakProof ? "Yes, silicone-sealed cap" : "Open vessel"],
-                    ["Food grade", product.foodGrade ? "Yes, unlined and unlacquered" : null],
+                    ["Outside finish", lacquered ? "Protective clear lacquer" : null],
+                    [
+                      "Food grade",
+                      !product.foodGrade
+                        ? null
+                        : lacquered
+                          ? "Yes, pure copper inside with no lining or coating"
+                          : "Yes, unlined and unlacquered",
+                    ],
                     ["Made", product.handcrafted ? "Handcrafted in small batches" : null],
                   ]
               )
@@ -310,7 +321,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   {paragraph}
                 </p>
               ))}
-              {!isApparel && !isToy && !isKitchen ? (
+              {!isApparel && !isToy && !isKitchen && !lacquered ? (
                 <Link
                   href="/copper-care"
                   className="mt-6 inline-block text-sm text-ink-brand underline underline-offset-4"

@@ -12,6 +12,8 @@ import type { CatalogueProduct } from "@/lib/catalogue";
 import { notifyCookieChange, useLocalPrice } from "@/lib/browser-state";
 import { formatMoney } from "@/lib/money";
 import { COLOUR_EVENT } from "./Gallery";
+import { SizeGuide } from "./SizeGuide";
+import type { SizeGuide as SizeGuideData } from "@/lib/size-guides";
 
 /* The interactive half of the product page. Variant choice changes the price,
    the stock line and the SKU that gets posted - everything else on the page is
@@ -20,7 +22,14 @@ import { COLOUR_EVENT } from "./Gallery";
    The server recomputes the price when the form is submitted. Nothing here is
    trusted: the panel posts a variant id and a quantity, and that is all. */
 
-export function PurchasePanel({ product }: { product: CatalogueProduct }) {
+export function PurchasePanel({
+  product,
+  sizeGuide = null,
+}: {
+  product: CatalogueProduct;
+  /** With a size guide the shopper must pick a size; none is picked for them. */
+  sizeGuide?: SizeGuideData | null;
+}) {
   const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
   const [variantId, setVariantId] = useState(firstAvailable?.id ?? "");
   const [state, formAction, pending] = useActionState<ActionResult | null, FormData>(addToCart, null);
@@ -28,6 +37,29 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
   const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
   const multiple = product.variants.length > 1;
   const byColour = colourAndSize(product.variants);
+  const [sizePicked, setSizePicked] = useState(!sizeGuide);
+  const [sizePrompt, setSizePrompt] = useState(false);
+  const sizeRef = useRef<HTMLDivElement>(null);
+  const chooseSize = (id: string) => {
+    setVariantId(id);
+    setSizePicked(true);
+    setSizePrompt(false);
+  };
+  const askForSize = () => {
+    setSizePrompt(true);
+    sizeRef.current?.scrollIntoView({ block: "center" });
+    sizeRef.current?.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus({ preventScroll: true });
+  };
+
+  // An ad or a link can open on a colour: ?colour=burgundy. Read in the browser
+  // because the page itself is static and shared by every visitor.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("colour")?.trim().toLowerCase();
+    if (!wanted || !byColour || !firstAvailable) return;
+    const colour = byColour.colours.find((c) => c.toLowerCase() === wanted);
+    if (colour) setVariantId(byColour.pick(colour, byColour.sizeOf(firstAvailable)).id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
   // The page is static and rendered in GBP; show the visitor's own currency.
   const price = useLocalPrice(variant?.price ?? { amount: 0, compareAt: null, currency: "GBP" });
 
@@ -160,10 +192,17 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
                 selected: colour === byColour.colourOf(variant),
                 available: product.variants.some((v) => byColour.colourOf(v) === colour && v.available),
               }))}
-              onChoose={(colour) => setVariantId(byColour.pick(colour, byColour.sizeOf(variant)).id)}
+              onChoose={(colour) => {
+                const next = byColour.pick(colour, byColour.sizeOf(variant));
+                setVariantId(next.id);
+                // Never swap the chosen size for another without asking again.
+                if (sizeGuide && byColour.sizeOf(next) !== byColour.sizeOf(variant)) setSizePicked(false);
+              }}
             />
+            <div ref={sizeRef}>
             <ChoiceGroup
               legend="Size"
+              aside={sizeGuide ? <SizeGuide guide={sizeGuide} /> : null}
               name="sizeChoice"
               options={byColour.sizes.map((size) => {
                 const match = product.variants.find(
@@ -172,7 +211,7 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
                 return {
                   key: size,
                   label: size,
-                  selected: size === byColour.sizeOf(variant),
+                  selected: sizePicked && size === byColour.sizeOf(variant),
                   available: Boolean(match?.available),
                   missing: !match,
                 };
@@ -181,12 +220,15 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
                 const match = product.variants.find(
                   (v) => byColour.colourOf(v) === byColour.colourOf(variant) && byColour.sizeOf(v) === size,
                 );
-                if (match) setVariantId(match.id);
+                if (match) chooseSize(match.id);
               }}
             />
+            </div>
           </>
         ) : multiple ? (
+          <div ref={sizeRef}>
           <ChoiceGroup
+            aside={sizeGuide ? <SizeGuide guide={sizeGuide} /> : null}
             legend={
               product.variants.some((v) => v.capacityMl)
                 ? "Capacity"
@@ -198,17 +240,22 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
             options={product.variants.map((option) => ({
               key: option.id,
               label: option.title,
-              selected: option.id === variant.id,
+              selected: sizePicked && option.id === variant.id,
               available: option.available,
             }))}
-            onChoose={setVariantId}
+            onChoose={chooseSize}
           />
+          </div>
         ) : null}
 
         {/* Stock language is specific and honest. "Only 3 left" when there are
             three; nothing at all when there are plenty. No invented scarcity. */}
         <p className="mb-5 flex items-center gap-2 text-sm">
-          {variant.available ? (
+          {!sizePicked ? (
+            <span role="status" className={sizePrompt ? "text-danger" : "text-ink-muted"}>
+              {sizePrompt ? "Please choose a size first." : "Choose your size to see if it is in stock."}
+            </span>
+          ) : variant.available ? (
             <>
               <Check size={16} className="text-ink-wellness" aria-hidden="true" />
               <span className="text-ink-wellness">
@@ -229,16 +276,19 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
 
         <div ref={mainButton}>
         <Button
-          type="submit"
+          type={sizePicked ? "submit" : "button"}
+          onClick={sizePicked ? undefined : askForSize}
           size="lg"
           className="w-full"
-          disabled={pending || !variant.available}
+          disabled={pending || (sizePicked && !variant.available)}
         >
           {pending ? (
             <>
               <Loader2 size={18} className="animate-spin" aria-hidden="true" />
               Adding
             </>
+          ) : !sizePicked ? (
+            "Select a size"
           ) : (
             <>
               <ShoppingBag size={18} aria-hidden="true" />
@@ -268,7 +318,7 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
       <div
         aria-hidden={!showBar}
         className={
-          "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/92 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_30px_-20px_rgb(24_24_27/0.3)] backdrop-blur-md transition-transform duration-300 ease-out-soft lg:hidden " +
+          "buy-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/92 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_30px_-20px_rgb(24_24_27/0.3)] backdrop-blur-md transition-transform duration-300 ease-out-soft lg:hidden " +
           (showBar ? "translate-y-0" : "pointer-events-none translate-y-full")
         }
       >
@@ -276,15 +326,16 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-ink">{product.title}</p>
             <p className="truncate text-xs text-ink-muted">
-              {multiple ? `${variant.title} · ` : ""}
+              {multiple ? (sizePicked ? `${variant.title} · ` : byColour ? `${byColour.colourOf(variant)} · ` : "") : ""}
               {formatMoney(price.amount, price.currency)}
             </p>
           </div>
           <button
-            type="submit"
+            type={sizePicked ? "submit" : "button"}
+            onClick={sizePicked ? undefined : askForSize}
             form={formId}
             tabIndex={showBar ? 0 : -1}
-            disabled={pending || !variant.available}
+            disabled={pending || (sizePicked && !variant.available)}
             className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-md bg-surface-brand px-5 text-xs font-semibold uppercase tracking-widest text-ink-on-brand transition-colors hover:bg-surface-brand-hover disabled:opacity-50"
           >
             {pending ? (
@@ -292,7 +343,7 @@ export function PurchasePanel({ product }: { product: CatalogueProduct }) {
             ) : (
               <ShoppingBag size={16} aria-hidden="true" />
             )}
-            {variant.available ? (state?.ok ? "Added" : "Add") : "Sold out"}
+            {!sizePicked ? "Select a size" : variant.available ? (state?.ok ? "Added" : "Add") : "Sold out"}
           </button>
         </div>
       </div>
@@ -324,8 +375,10 @@ function ChoiceGroup({
   name,
   options,
   onChoose,
+  aside = null,
 }: {
   legend: string;
+  aside?: React.ReactNode;
   name: string;
   options: { key: string; label: string; selected: boolean; available: boolean; missing?: boolean }[];
   onChoose: (key: string) => void;
@@ -360,6 +413,7 @@ function ChoiceGroup({
           </label>
         ))}
       </div>
+      {aside ? <div className="mt-2">{aside}</div> : null}
     </fieldset>
   );
 }

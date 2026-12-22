@@ -4,7 +4,6 @@
 const PATINA = new Set([
   "azmiq-pure-copper-water-bottle-500ml",
   "pure-copper-water-bottle",
-  "premium-handcrafted-hammered-copper-water-bottle-leak-proof-rust-resistant",
 ]);
 
 export type PatinaImages = { new: string; months: string; year: string };

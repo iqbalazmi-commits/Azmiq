@@ -168,3 +168,10 @@
     [data-fx] { opacity: 1 !important; transform: none !important; }
   }
 }
+
+/* Netlify's free plan can place a 64px badge over the bottom right corner, on
+   top of the phone "Add" button. While it is there, lift the bar's contents
+   above it; when the badge is switched off this rule matches nothing. */
+body:has(> #nl-badge-frame) .buy-bar {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}

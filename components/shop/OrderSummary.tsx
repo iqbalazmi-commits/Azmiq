@@ -8,9 +8,12 @@ import type { CartView } from "@/lib/cart";
 export function OrderSummary({
   cart,
   shippingLabel,
+  ukDeliveryFree = false,
 }: {
   cart: CartView;
   shippingLabel?: string | null;
+  /** The basket, in pounds, when UK delivery costs nothing for this order. */
+  ukDeliveryFree?: boolean;
 }) {
   const { totals, currency } = cart;
 
@@ -35,8 +38,10 @@ export function OrderSummary({
           </Row>
         ) : null}
 
-        <Row label="Delivery">
-          {shippingLabel === undefined && totals.shippingTotal === 0 ? (
+        <Row label={ukDeliveryFree ? "UK delivery" : "Delivery"}>
+          {ukDeliveryFree ? (
+            <span className="text-ink-wellness">Free</span>
+          ) : shippingLabel === undefined && totals.shippingTotal === 0 ? (
             <span className="text-ink-muted">Calculated at checkout</span>
           ) : totals.shippingTotal === 0 ? (
             <span className="text-ink-wellness">Free</span>

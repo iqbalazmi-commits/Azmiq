@@ -113,6 +113,13 @@
       "when": 1797720299105,
       "tag": "0015_free_uk_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797924000000,
+      "tag": "0016_ad_landing_fixes",
+      "breakpoints": true
     }
   ]
 }
