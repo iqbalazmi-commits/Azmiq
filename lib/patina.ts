@@ -1,10 +1,9 @@
 /* Copper products with "watch it age" images in public/images/patina/
    (built by scripts/build-patina-images.ts from a real product photo). */
 
-const PATINA = new Set([
-  "azmiq-pure-copper-water-bottle-500ml",
-  "pure-copper-water-bottle",
-]);
+// Empty since Dec 2026: every bottle and jug is lacquered outside, so the outside
+// is not meant to darken. Only add a piece whose outside is bare copper.
+const PATINA = new Set<string>([]);
 
 export type PatinaImages = { new: string; months: string; year: string };
 

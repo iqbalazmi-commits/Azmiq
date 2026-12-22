@@ -81,7 +81,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const isKitchen = product.categorySlugs.includes("kitchen-utensils");
   const model3d = product3dFor(product.slug);
   const patina = patinaFor(product.slug);
-  const lacquered = isLacqueredOutside(product.slug);
+  const lacquered = isLacqueredOutside(product);
   const isApparel = isShoes || product.categorySlugs.some((s) => s.startsWith("leather"));
   // Shoe options read "Natural · UK 8"; the spec table lists each size once.
   const sizeList = [...new Set(product.variants.map((v) => v.title.split(" · ").pop()))].join(", ");
@@ -255,7 +255,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                     ["Dimensions", product.dimensions],
                     ["Weight", product.weightGrams ? `${product.weightGrams}g` : null],
                     ["Leak-proof", product.leakProof ? "Yes, silicone-sealed cap" : "Open vessel"],
-                    ["Outside finish", lacquered ? "Protective clear lacquer" : null],
+                    ["Outside finish", lacquered ? "Protective lacquer" : null],
                     [
                       "Food grade",
                       !product.foodGrade
@@ -321,7 +321,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   {paragraph}
                 </p>
               ))}
-              {!isApparel && !isToy && !isKitchen && !lacquered ? (
+              {!isApparel && !isToy && !isKitchen ? (
                 <Link
                   href="/copper-care"
                   className="mt-6 inline-block text-sm text-ink-brand underline underline-offset-4"

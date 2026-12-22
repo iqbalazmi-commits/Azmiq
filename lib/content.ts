@@ -129,7 +129,7 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "Handmade variation",
         body: [
-          "Every piece is made by hand. Small differences in hammering, tone and finish are inherent to the process and are not defects. Copper darkens with use; that patina is normal and reversible.",
+          "Every piece is made by hand. Small differences in hammering, tone and finish are inherent to the process and are not defects. The bare copper inside darkens with use; that is normal and can be cleaned off.",
         ],
       },
       {
@@ -188,7 +188,7 @@ export const CONTENT: Record<string, ContentPage> = {
         heading: "What we cannot take back",
         body: [
           "Items that have been engraved or personalised, and items returned in a condition we could not sell on - genuinely damaged through use rather than simply used and considered.",
-          "Tarnish is not damage. Copper is meant to darken, and a tarnished piece is still fully returnable.",
+          "Tarnish is not damage. Bare copper is meant to darken, and a tarnished piece is still fully returnable.",
         ],
       },
       {
@@ -368,7 +368,7 @@ export const CONTENT: Record<string, ContentPage> = {
         heading: "What we will not claim",
         body: [
           "Copper is not a treatment for any medical condition, and we will not suggest otherwise. Do not use copper vessels for acidic drinks such as citrus juice or vinegar, which can leach copper faster than is helpful. If you have Wilson's disease or any condition affecting copper metabolism, do not use copper drinkware without speaking to your doctor.",
-          "What we can honestly say is this: the vessel is made properly, from 100% pure copper with no lining and no lacquer, so if you want to keep the practice, it works the way it is supposed to.",
+          "What we can honestly say is this: the vessel is made properly, from 100% pure copper with no lining or lacquer inside, so if you want to keep the practice, it works the way it is supposed to.",
         ],
       },
       {
@@ -426,14 +426,14 @@ export const CONTENT: Record<string, ContentPage> = {
 
   "copper-care": {
     title: "Copper care",
-    subtitle: "It will darken. That is the point.",
+    subtitle: "Lacquered outside, bare copper inside.",
     description:
-      "How to clean, polish and care for pure copper drinkware, and why tarnish is not a fault.",
+      "How to clean and care for pure copper drinkware: the lacquered outside and the bare copper inside.",
     sections: [
       {
         body: [
-          "Copper is a living metal. It reacts with air and with what it touches, and it darkens over time into a deep bronze. That patina is the clearest evidence that a piece is solid copper rather than plated steel with a lacquer over the top.",
-          "You can leave it. You can polish it back. Both are correct.",
+          "Our bottles and jugs are solid copper with a thin protective lacquer on the outside, which keeps the shine. The inside is bare copper with no lining or coating, so it reacts with air and water and darkens over time. That is normal, and it is not a fault.",
+          "The two surfaces need different care. The inside can be cleaned with lemon and salt. The outside should not be.",
         ],
       },
       {
@@ -448,10 +448,16 @@ export const CONTENT: Record<string, ContentPage> = {
         body: [],
       },
       {
-        heading: "Bringing the shine back",
+        heading: "The outside: a soft cloth only",
         body: [
-          "The traditional method takes about a minute. Cut a lemon in half, dip the cut face in table salt, and work it over the surface in small circles. The acid lifts the oxide, the salt gives it grip. Rinse thoroughly with warm water and dry immediately with a soft cloth.",
-          "For heavier tarnish, make a paste of equal parts plain flour, salt and white vinegar. Spread it on, leave it for 20 to 30 minutes, then rinse and dry. Repeat rather than scrub harder.",
+          "Wipe the outside with a soft damp cloth and dry it. Do not use lemon, salt, vinegar, metal polish or anything abrasive on it, as they can damage the lacquer.",
+        ],
+      },
+      {
+        heading: "The inside: lemon and salt",
+        body: [
+          "Squeeze half a lemon inside, add a spoonful of table salt and swirl it around, or use a soft bottle brush. The acid lifts the dark layer. Rinse thoroughly with warm water, wipe any drips off the outside, and leave it open to dry.",
+          "Our copper water balls have no lacquer, so lemon and salt is fine for them too.",
         ],
       },
       {
@@ -466,7 +472,7 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "Green marks",
         body: [
-          "A green tinge is verdigris - copper carbonate - and it forms where moisture sits for a long time. It is not dangerous in the amounts involved, but it should be cleaned off before drinking. Lemon and salt will take it off completely.",
+          "A green tinge is verdigris - copper carbonate - and it forms where moisture sits for a long time. It is not dangerous in the amounts involved, but it should be cleaned off before drinking. On the inside, lemon and salt will take it off.",
         ],
       },
     ],

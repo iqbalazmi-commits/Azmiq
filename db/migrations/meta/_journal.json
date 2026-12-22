@@ -120,6 +120,13 @@
       "when": 1797924000000,
       "tag": "0016_ad_landing_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797931500000,
+      "tag": "0017_lacquered_outside",
+      "breakpoints": true
     }
   ]
 }

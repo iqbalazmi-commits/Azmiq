@@ -27,17 +27,18 @@ const GUIDES: Record<string, SizeGuide> = {
       { label: "Length", inches: [24.5, 25, 26, 26.5, 27] },
     ],
   },
-  // No length row: the supplied chart does not give one for the trench.
+  // From the supplied long coat chart, given in cm (2.54cm to the inch).
   "womens-leather-jacket": {
-    title: "Women’s jacket size guide",
+    title: "Women’s long coat size guide",
     sizes: SIZES,
     rows: [
       { label: "Suitable for chest", inches: [[32, 33], [34, 35], [36, 37], [38, 39], [40, 41]] },
       { label: "Chest", inches: [36, 38, 40, 42, 44] },
-      { label: "Waist", inches: [28, 30, 32, 34, 36] },
+      { label: "Waist", inches: [30, 32, 34, 36, 38] },
       { label: "Hip", inches: [36, 38, 40, 42, 44] },
-      { label: "Shoulder", inches: [15, 15.5, 16, 16.5, 17] },
+      { label: "Shoulder", inches: [15.5, 16, 16.5, 17, 17.5] },
       { label: "Sleeves", inches: [23, 23.5, 24, 24.5, 25] },
+      { label: "Length", inches: [53, 54, 54, 54, 55] },
     ],
   },
 };

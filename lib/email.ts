@@ -254,9 +254,8 @@ export async function sendOrderConfirmation(order: Order, items: OrderItem[]): P
     }
     <h2 style="margin:32px 0 8px;font-size:15px;font-weight:600;">Looking after your copper</h2>
     <p style="margin:0;color:${MUTED};line-height:1.7;font-size:14px;">
-      Hand wash only, never the dishwasher. Copper darkens as it ages — that patina is a sign of
-      authenticity. Lemon and salt brings the shine back to bare copper; if your piece is lacquered,
-      wipe the outside with a soft damp cloth only.
+      Hand wash only, never the dishwasher. Wipe the lacquered outside of bottles and jugs with a
+      soft damp cloth only. The bare copper inside darkens naturally; lemon and salt cleans it.
     </p>`;
 
   const text = `Thank you - your order is confirmed.
