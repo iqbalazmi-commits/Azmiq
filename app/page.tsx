@@ -55,8 +55,10 @@ export default async function HomePage() {
   // Rendered once in GBP and cached; prices switch to the visitor's currency
   // in the browser. Reading cookies here would make this page run per visit.
   const products = await getCatalogue();
-  const featured = products.filter((p) => p.featured).slice(0, 8);
-  const carousel = featured.length >= 4 ? featured : products.slice(0, 8);
+  const featured = products.filter((p) => p.featured);
+  const carousel = featured.length >= 4 ? featured : products;
+  const copper = products.filter((p) => p.categorySlugs.some((s) => s.includes("copper")));
+  const leather = products.filter((p) => p.categorySlugs.some((s) => s.includes("leather")));
   const slides = heroSlides(products);
 
   return (
@@ -70,23 +72,22 @@ export default async function HomePage() {
             <p className="eyebrow text-ink-muted">Modern luxury &middot; Artisanal craft</p>
             <hr className="rule-accent mt-4 sm:mt-5" />
             <h1 className="mt-5 font-serif text-[2.2rem] leading-[1.1] tracking-tightest text-ink sm:mt-6 sm:text-[2.9rem] lg:text-[3.4rem]">
-              Considered goods,
+              Hand-hammered copper.
               <br />
-              made to last.
+              Lightweight lambskin.
             </h1>
             <p className="mt-5 max-w-md leading-relaxed text-ink-muted sm:mt-6">
-              Leather, pure copper drinkware and home essentials &mdash; a small, curated
-              collection, priced openly and shipped worldwide.
+              Pure copper drinkware and soft lambskin leather, made by artisans. Free UK delivery in 10–14 calendar days.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-9">
-              <ButtonLink href="/collections/all" size="lg">
-                Shop the collection
+              <ButtonLink href="/collections/copper-water-bottles" size="lg">
+                Shop copper
               </ButtonLink>
               <Link
                 href="/collections/leather-jackets"
                 className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-[color-mix(in_srgb,var(--color-accent-gold)_70%,transparent)] decoration-1 underline-offset-[6px] transition hover:decoration-2"
               >
-                New: the leather line
+                Shop leather
                 <ArrowRight
                   size={15}
                   aria-hidden="true"
@@ -196,7 +197,7 @@ export default async function HomePage() {
             <p className="eyebrow text-ink-muted">The edit</p>
             <hr className="rule-accent mt-4" />
             <h2 className="mt-5 font-serif text-3xl tracking-tightest text-ink md:text-4xl">
-              Featured this season
+              Best sellers & featured
             </h2>
           </div>
           <p className="text-sm text-ink-muted">Swipe to explore &rarr;</p>
@@ -233,8 +234,7 @@ export default async function HomePage() {
             </h2>
             <p className="mt-7 max-w-md leading-relaxed text-ink-inverse/85">
               Genuine leather outerwear in clean, modern cuts &mdash; a café-racer jacket for men,
-              and belted double-breasted trenches for women in black and deep burgundy. Full-grain
-              hide, a soft full lining, a tailored fit. Five sizes, S to XXL.
+              and belted double-breasted trenches for women in black and deep burgundy. Soft lambskin leather — very lightweight, with a soft full lining and tailored fit. Five sizes, S to XXL.
             </p>
             <ButtonLink href="/collections/leather-jackets" variant="secondary-inverse" className="mt-10">
               Shop leather jackets
@@ -255,6 +255,43 @@ export default async function HomePage() {
         </div>
       </section>
 
+
+      {/* MAGIC BOX / MAKING */}
+      <section className="container-page py-24 md:py-32">
+        <p className="eyebrow text-ink-muted">Guess what this becomes?</p>
+        <h2 className="mt-5 font-serif text-3xl tracking-tightest text-ink md:text-4xl">Components in. Finished jacket out.</h2>
+        <p className="mt-5 max-w-2xl leading-relaxed text-ink-muted">Lambskin panels, lining, zips, snap buttons, thread, collar and cuffs — every component is chosen, cut and stitched by hand before it becomes the jacket you wear.</p>
+        <div className="mt-10 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {["Lambskin","Lining","Zips","Snap buttons","Thread","Collar & cuffs"].map((x)=>(<div key={x} className="rounded-lg bg-surface-sunken p-5 text-center text-sm font-medium text-ink">{x}</div>))}
+        </div>
+        <p className="mt-8 text-sm text-ink-muted">Scroll on — copper first, then leather, then delivery answers.</p>
+      </section>
+
+      {/* COPPER COLLECTION */}
+      {copper.length ? (<section className="bg-surface-sunken py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Copper collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Hand-hammered, pure copper</h2></div><div className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8">{copper.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</div></section>) : null}
+
+      {/* LEATHER COLLECTION */}
+      {leather.length ? (<section className="py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Leather collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Lambskin, very lightweight</h2></div><div className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8">{leather.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</div></section>) : null}
+
+      {/* REVIEWS / FAQ */}
+      <section className="container-page py-24">
+        <p className="eyebrow text-ink-muted">Why AZMIQ</p>
+        <h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Made properly, delivered free in the UK</h2>
+        <div className="mt-10 grid gap-8 md:grid-cols-2">
+          <div className="rounded-lg bg-surface-sunken p-7"><p aria-label="5 star rating">★★★★★</p><p className="mt-3 leading-relaxed text-ink-muted">Beautiful quality, carefully made and packaged — the kind of piece you keep, not replace.</p></div>
+          <div className="space-y-5 text-ink-muted">
+            <p><strong className="text-ink">How long is UK delivery?</strong><br/>Free UK delivery in 10–14 calendar days, tracked.</p>
+            <p><strong className="text-ink">Is the jacket heavy?</strong><br/>No — it is lambskin leather, chosen to feel soft and very lightweight.</p>
+            <p><strong className="text-ink">Can I return it?</strong><br/>Yes, 14-day returns.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* STICKY MOBILE CTA */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 p-3 backdrop-blur md:hidden">
+        <ButtonLink href="/collections/all" size="lg" className="w-full">Shop now — free UK delivery</ButtonLink>
+      </div>
+
       {/* ======================================================= VALUE PROPS */}
       <section className="border-t border-border bg-surface">
         <div className="container-page grid gap-x-10 gap-y-12 py-20 sm:grid-cols-3 md:py-24">
@@ -267,7 +304,7 @@ export default async function HomePage() {
             {
               Icon: Sparkles,
               title: "Made properly",
-              body: "100% pure copper, full-grain leather, sustainable acacia. No shortcuts.",
+              body: "100% pure copper, lightweight lambskin leather, sustainable acacia. No shortcuts.",
             },
             {
               Icon: ShieldCheck,
