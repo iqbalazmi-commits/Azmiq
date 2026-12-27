@@ -59,7 +59,20 @@ export default async function HomePage() {
   const featured = products.filter((p) => p.featured);
   const carousel = featured.length >= 4 ? featured : products;
   const copper = products.filter((p) => p.categorySlugs.some((s) => s.includes("copper")));
-  const leather = products.filter((p) => p.categorySlugs.some((s) => s.includes("leather")));
+  // Leather carousel: jackets/coats for men and women only — never bags,
+  // wallets or other leather goods that may join the catalogue later.
+  const leather = products
+    .filter((p) => {
+      const text = `${p.slug} ${p.title}`.toLowerCase();
+      const inLeatherJackets = p.categorySlugs.includes("leather-jackets");
+      const isJacket = /(jacket|trench|coat)/.test(text);
+      const isMensOrWomens = /(^|[-\s])(mens|men|womens|women)([-\s]|$)/.test(text);
+      return inLeatherJackets && isJacket && isMensOrWomens;
+    })
+    .sort((a, b) => {
+      const rank = (p: CatalogueProduct) => (/womens|women/.test(`${p.slug} ${p.title}`.toLowerCase()) ? 1 : 0);
+      return rank(a) - rank(b);
+    });
   const hotSlides = carousel.slice(0, 8).flatMap((p) => {
     const img = p.images[0];
     return img ? [{ src: img.url, alt: p.slug.replaceAll("-", " "), width: img.width, height: img.height }] : [];
@@ -267,7 +280,7 @@ export default async function HomePage() {
       {copper.length ? (<section className="bg-surface-sunken py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Copper collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Hand-hammered, pure copper</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Copper collection">{copper.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</EdgeScrollRow></section>) : null}
 
       {/* LEATHER COLLECTION */}
-      {leather.length ? (<section className="py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Leather collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Lambskin, very lightweight</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Leather collection">{leather.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</EdgeScrollRow></section>) : null}
+      {leather.length ? (<section className="py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Men&rsquo;s &amp; women&rsquo;s leather jackets</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Lambskin jackets, very lightweight</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Men's and women's leather jackets">{leather.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</EdgeScrollRow></section>) : null}
 
       {/* REVIEWS / FAQ */}
       <section className="container-page py-24">
