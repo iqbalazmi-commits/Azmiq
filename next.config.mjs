@@ -65,6 +65,15 @@ const nextConfig = {
       { source: "/pages/shipping", destination: "/policies/shipping", permanent: true },
       { source: "/account/login", destination: "/account/sign-in", permanent: true },
       { source: "/account/register", destination: "/account/sign-in", permanent: true },
+      // Short aliases searchers and old links use for the main collections
+      // and guides. Each lands on the one canonical page for that search.
+      { source: "/collections/copper-bottles", destination: "/collections/copper-water-bottles", permanent: true },
+      { source: "/collections/copper-bottle", destination: "/collections/copper-water-bottles", permanent: true },
+      { source: "/collections/leather", destination: "/collections/leather-jackets", permanent: true },
+      { source: "/collections/acacia-wood", destination: "/collections/kitchen-utensils", permanent: true },
+      { source: "/pages/tamra-jal", destination: "/ayurveda", permanent: true },
+      { source: "/tamra-jal", destination: "/ayurveda", permanent: true },
+      { source: "/pages/copper-care", destination: "/copper-care", permanent: true },
     ];
   },
   async headers() {

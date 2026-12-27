@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Breadcrumbs } from "./Breadcrumbs";
 import type { ContentPage } from "@/lib/content";
 
@@ -50,6 +51,21 @@ export function EditorialPage({
                   {paragraph}
                 </p>
               ))}
+
+              {section.links ? (
+                <ul className="mt-4 flex flex-col gap-2.5">
+                  {section.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="text-ink-brand underline underline-offset-4"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
 
               {section.list ? (
                 <ul className="mt-4 flex list-disc flex-col gap-2.5 pl-5 leading-relaxed text-ink-muted">

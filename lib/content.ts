@@ -11,7 +11,12 @@
    should read the terms and privacy pages before launch.
    =========================================================================== */
 
-export type ContentSection = { heading?: string; body: string[]; list?: string[] };
+export type ContentSection = {
+  heading?: string;
+  body: string[];
+  list?: string[];
+  links?: { label: string; href: string }[];
+};
 
 export type ContentPage = {
   title: string;
@@ -341,10 +346,10 @@ export const CONTENT: Record<string, ContentPage> = {
   },
 
   ayurveda: {
-    title: "Ayurvedic copper",
-    subtitle: "Tamra jal, and what it does and does not mean",
+    title: "Tamra jal: storing water in a copper bottle",
+    subtitle: "The Ayurvedic tradition, explained plainly",
     description:
-      "The Ayurvedic practice of storing water in copper, what the tradition holds, and what the evidence actually supports.",
+      "What tamra jal is, how the overnight copper-vessel tradition works, how to clean a copper bottle, and what AZMIQ will and will not claim for it.",
     sections: [
       {
         body: [
@@ -354,14 +359,13 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "What the tradition holds",
         body: [
-          "Ayurvedic practitioners hold that tamra jal helps balance the three doshas - vata, pitta and kapha - supports digestion and metabolism, and aids the body's natural processes of clearing what it does not need. The practice is thousands of years old and is described in the classical texts.",
+          "In Ayurvedic tradition, tamra jal is part of a morning routine associated with balance. The practice is thousands of years old and is described in the classical texts. We describe it as a tradition and a ritual, not as a treatment, and we make no health claims for it.",
         ],
       },
       {
-        heading: "What the evidence supports",
+        heading: "What we can say plainly",
         body: [
-          "Copper is an essential trace mineral. The body needs it for iron metabolism, connective tissue and nerve function, and a small amount does leach into water stored in a copper vessel.",
-          "Copper surfaces are also oligodynamic - naturally antimicrobial - which is well established and is why copper is used on hospital touch surfaces. Several published studies have found reduced bacterial counts in water stored in copper vessels.",
+          "A copper vessel is a durable, plastic-free way to store and serve drinking water, and an unlined interior means the water touches copper, as the tradition intends. Beyond that, we leave health questions to medical professionals.",
         ],
       },
       {
@@ -381,6 +385,20 @@ export const CONTENT: Record<string, ContentPage> = {
           "Rinse the vessel and let it dry with the cap off.",
         ],
         body: [],
+      },
+      {
+        heading: "Tamra jal questions",
+        body: [
+          "How long should water stay in a copper bottle? The traditional window is six to eight hours, usually overnight at room temperature. Empty and rinse the vessel each morning rather than topping it up for days.",
+          "Which vessel should I use? A pure copper water bottle for one person, or a lidded copper jug or pitcher for the table. Choose unlined copper inside if you want to follow the tradition as described.",
+          "How do I clean it? Hand wash only. Clean the bare copper inside with lemon and salt, rinse thoroughly and dry fully; wipe any lacquered outside with a soft damp cloth only.",
+          "What should not go in it? Plain drinking water only. Avoid citrus juice, vinegar and other acidic drinks, milk that will stand for hours, and boiling or fizzy liquid in a sealed bottle.",
+        ],
+        links: [
+          { label: "Compare pure copper water bottles", href: "/collections/copper-water-bottles" },
+          { label: "Copper jugs & pitchers", href: "/collections/copper-jugs-pitchers" },
+          { label: "Copper care guide", href: "/copper-care" },
+        ],
       },
     ],
   },
@@ -425,7 +443,7 @@ export const CONTENT: Record<string, ContentPage> = {
   },
 
   "copper-care": {
-    title: "Copper care",
+    title: "How to clean a copper water bottle",
     subtitle: "Lacquered outside, bare copper inside.",
     description:
       "How to clean and care for pure copper drinkware: the lacquered outside and the bare copper inside.",
@@ -517,9 +535,10 @@ export const CONTENT: Record<string, ContentPage> = {
   },
 
   contact: {
-    title: "Contact",
+    title: "Contact AZMIQ",
     subtitle: "A person will reply",
-    description: "How to reach AZMIQ about an order, a return, or a question about copper or leather.",
+    description:
+      "Contact AZMIQ about an order, delivery, a return, sizing, or a question about copper bottles and leather jackets. Email shop@azmiq.com or phone +44 7741 856782.",
     sections: [
       {
         body: [
@@ -541,6 +560,19 @@ export const CONTENT: Record<string, ContentPage> = {
           "Worried about tarnish? Read the copper care guide first - it is almost certainly normal.",
         ],
         body: [],
+      },
+      {
+        heading: "Delivery, tracking and returns",
+        body: [
+          "UK delivery is free on every order and takes 10–14 calendar days. When your order ships, we email you the tracking ID so you can follow the parcel.",
+          "Changed your mind, or the size is wrong? You have 14 days to return an item, with free UK return postage.",
+        ],
+        links: [
+          { label: "Delivery information", href: "/policies/shipping" },
+          { label: "Start a return", href: "/returns" },
+          { label: "Pure copper water bottles", href: "/collections/copper-water-bottles" },
+          { label: "Men's & women's leather jackets", href: "/collections/leather-jackets" },
+        ],
       },
       {
         heading: "Wholesale and press",
