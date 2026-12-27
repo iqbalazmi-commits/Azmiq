@@ -88,14 +88,14 @@ export default async function HomePage() {
   return (
     <>
       {/* ============================================================= HERO */}
-      <section className="isolate grid overflow-hidden bg-black lg:min-h-[82svh] lg:grid-cols-[minmax(24rem,42%)_1fr]">
+      <section className="isolate grid overflow-hidden bg-black md:min-h-[78svh] md:grid-cols-[minmax(20rem,44%)_56%] xl:min-h-[84svh] xl:grid-cols-[42%_58%]">
         {/* Text lives entirely on the black panel — never over the product
             photo — so white wording stays readable on every slide. */}
-        <div className="relative z-10 flex items-center bg-black px-5 py-14 sm:px-8 lg:py-24 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-10">
+        <div className="relative z-10 flex items-center bg-black px-5 py-10 sm:px-8 md:py-16 md:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] md:pr-8 lg:py-20">
           <div className="max-w-xl">
             <p className="eyebrow text-ink-inverse">Hot selling &middot; Modern luxury &middot; Artisanal craft</p>
             <hr className="rule-accent mt-4 sm:mt-5" />
-            <h1 className="mt-5 font-serif text-[2.2rem] leading-[1.1] tracking-tightest text-ink-inverse sm:mt-6 sm:text-[2.9rem] lg:text-[3.4rem]">
+            <h1 className="mt-5 font-serif text-[2.15rem] leading-[1.08] tracking-tightest text-ink-inverse sm:mt-6 sm:text-[2.7rem] md:text-[2.85rem] lg:text-[3.4rem] xl:text-[3.7rem]">
               Hand-hammered copper.
               <br />
               Lightweight lambskin.
@@ -130,15 +130,15 @@ export default async function HomePage() {
         {/* Carousel occupies its own column: full product visible
             (object-contain in HeroCarousel), dark gradient only at the
             seam with the black panel. Stacked below the text on mobile. */}
-        <div className="relative min-h-[55svh] bg-surface-inverse lg:min-h-full">
+        <div className="relative min-h-[46svh] bg-[radial-gradient(circle_at_50%_42%,#3a2a1e_0%,#171310_58%,#0b0b0b_100%)] md:min-h-full">
           <HeroCarousel slides={slides} />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden w-24 bg-gradient-to-r from-black to-transparent lg:block"
+            className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden w-20 bg-gradient-to-r from-black via-black/35 to-transparent md:block"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-16 bg-gradient-to-b from-black to-transparent lg:hidden"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-12 bg-gradient-to-b from-black to-transparent md:hidden"
           />
         </div>
       </section>
