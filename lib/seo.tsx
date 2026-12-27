@@ -1,4 +1,4 @@
-import { SITE } from "./site";
+import { SITE, absoluteUrl } from "./site";
 import { minorUnitExponent } from "./money";
 import type { CatalogueProduct } from "./data";
 import type { Review } from "@/db/schema";
@@ -124,7 +124,7 @@ export function productJsonLd(
     description: product.summary || product.description.slice(0, 300),
     sku: product.variants[0]?.sku,
     url,
-    image: product.images.map((i) => `${SITE.url}${i.url}`),
+    image: product.images.map((i) => absoluteUrl(i.url)),
     brand: { "@type": "Brand", name: SITE.name },
     material: product.material,
     ...(product.capacityMl

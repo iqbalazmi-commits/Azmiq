@@ -19,6 +19,9 @@ const nextConfig = {
     // breakpoint list is tuned to the actual layout rather than left default.
     deviceSizes: [420, 640, 828, 1080, 1200, 1600, 2048],
     imageSizes: [96, 160, 256, 384],
+    // Imported Amazon jacket photography is hosted on Amazon's CDN.
+    // Without this, next/image rejects those external URLs and cards render blank.
+    remotePatterns: [{ protocol: "https", hostname: "m.media-amazon.com" }],
   },
   // A page waiting on a busy production database gets 3 minutes rather than
   // Next's default 60 seconds before the build gives up on it (the 14 Dec

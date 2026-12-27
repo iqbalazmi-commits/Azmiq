@@ -1,5 +1,5 @@
 import { getCatalogue } from "@/lib/data";
-import { SITE } from "@/lib/site";
+import { SITE, absoluteUrl } from "@/lib/site";
 
 /* ===========================================================================
    GOOGLE MERCHANT CENTER FEED
@@ -59,8 +59,8 @@ export async function GET() {
           "      <g:title>" + esc(name) + "</g:title>",
           "      <g:description>" + esc(description) + "</g:description>",
           "      <g:link>" + SITE.url + "/products/" + esc(product.slug) + "</g:link>",
-          image ? "      <g:image_link>" + SITE.url + esc(image.url) + "</g:image_link>" : "",
-          ...extra.map((i) => "      <g:additional_image_link>" + SITE.url + esc(i.url) + "</g:additional_image_link>"),
+          image ? "      <g:image_link>" + esc(absoluteUrl(image.url)) + "</g:image_link>" : "",
+          ...extra.map((i) => "      <g:additional_image_link>" + esc(absoluteUrl(i.url)) + "</g:additional_image_link>"),
           "      <g:availability>" + (variant.available ? "in_stock" : "out_of_stock") + "</g:availability>",
           priceTag,
           "      <g:brand>" + esc(SITE.name) + "</g:brand>",

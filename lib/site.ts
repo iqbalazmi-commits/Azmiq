@@ -21,6 +21,11 @@ export const SITE = {
   },
 } as const;
 
+/** Absolute URL for a site path, leaving already-absolute external URLs untouched. */
+export function absoluteUrl(pathOrUrl: string): string {
+  return /^https?:\/\//i.test(pathOrUrl) ? pathOrUrl : `${SITE.url}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`;
+}
+
 export const SOCIAL_LINKS = [
   { label: "Instagram", href: SITE.social.instagram },
   { label: "Facebook", href: SITE.social.facebook },
