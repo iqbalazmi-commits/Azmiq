@@ -5,6 +5,7 @@ import { Media } from "@/components/ui/Media";
 import { ButtonLink } from "@/components/ui/Button";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { HeroCarousel, type HeroSlide } from "@/components/shop/HeroCarousel";
+import { EdgeScrollRow } from "@/components/shop/EdgeScrollRow";
 import { getCatalogue } from "@/lib/data";
 import { SITE } from "@/lib/site";
 import type { CatalogueProduct } from "@/lib/data";
@@ -59,7 +60,13 @@ export default async function HomePage() {
   const carousel = featured.length >= 4 ? featured : products;
   const copper = products.filter((p) => p.categorySlugs.some((s) => s.includes("copper")));
   const leather = products.filter((p) => p.categorySlugs.some((s) => s.includes("leather")));
-  const slides = heroSlides(products);
+  const hotSlides = carousel.slice(0, 8).flatMap((p) => {
+    const img = p.images[0];
+    return img ? [{ src: img.url, alt: p.slug.replaceAll("-", " "), width: img.width, height: img.height }] : [];
+  });
+  const slides = [...heroSlides(products), ...hotSlides].filter(
+    (slide, i, all) => all.findIndex((x) => x.src === slide.src) === i,
+  );
 
   return (
     <>
@@ -68,15 +75,15 @@ export default async function HomePage() {
         <HeroCarousel slides={slides} />
 
         <div className="container-page relative z-10 w-full pb-10 pt-16 sm:pb-16 sm:pt-24 md:pb-24 md:pt-28">
-          <div className="max-w-xl rounded-lg bg-surface/92 p-7 shadow-lift ring-1 ring-black/[0.05] backdrop-blur-md sm:p-9 md:p-14">
-            <p className="eyebrow text-ink-muted">Modern luxury &middot; Artisanal craft</p>
+          <div className="max-w-xl [text-shadow:0_2px_18px_rgb(0_0_0/0.65)]">
+            <p className="eyebrow text-ink-inverse">Hot selling &middot; Modern luxury &middot; Artisanal craft</p>
             <hr className="rule-accent mt-4 sm:mt-5" />
-            <h1 className="mt-5 font-serif text-[2.2rem] leading-[1.1] tracking-tightest text-ink sm:mt-6 sm:text-[2.9rem] lg:text-[3.4rem]">
+            <h1 className="mt-5 font-serif text-[2.2rem] leading-[1.1] tracking-tightest text-ink-inverse sm:mt-6 sm:text-[2.9rem] lg:text-[3.4rem]">
               Hand-hammered copper.
               <br />
               Lightweight lambskin.
             </h1>
-            <p className="mt-5 max-w-md leading-relaxed text-ink-muted sm:mt-6">
+            <p className="mt-5 max-w-md leading-relaxed text-ink-inverse/90 sm:mt-6">
               Pure copper drinkware and soft lambskin leather, made by artisans. Free UK delivery in 10–14 calendar days.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-9">
@@ -85,7 +92,7 @@ export default async function HomePage() {
               </ButtonLink>
               <Link
                 href="/collections/leather-jackets"
-                className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-[color-mix(in_srgb,var(--color-accent-gold)_70%,transparent)] decoration-1 underline-offset-[6px] transition hover:decoration-2"
+                className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink-inverse underline decoration-[color-mix(in_srgb,var(--color-accent-gold)_70%,transparent)] decoration-1 underline-offset-[6px] transition hover:decoration-2"
               >
                 Shop leather
                 <ArrowRight
@@ -203,7 +210,7 @@ export default async function HomePage() {
           <p className="text-sm text-ink-muted">Swipe to explore &rarr;</p>
         </div>
 
-        <div className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8 [scroll-padding-left:2rem]">
+        <EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8 [scroll-padding-left:2rem]" label="Featured products">
           {carousel.map((product, i) => (
             <div key={product.id} className="w-[16rem] sm:w-[18.5rem]">
               <ProductCard product={product} priority={i < 3} sizes="18.5rem" />
@@ -218,7 +225,7 @@ export default async function HomePage() {
             </span>
             <span className="text-sm font-medium text-ink">Shop everything</span>
           </Link>
-        </div>
+        </EdgeScrollRow>
       </section>
 
       {/* ========================================================= EDITORIAL */}
@@ -256,22 +263,11 @@ export default async function HomePage() {
       </section>
 
 
-      {/* MAGIC BOX / MAKING */}
-      <section className="container-page py-24 md:py-32">
-        <p className="eyebrow text-ink-muted">Guess what this becomes?</p>
-        <h2 className="mt-5 font-serif text-3xl tracking-tightest text-ink md:text-4xl">Components in. Finished jacket out.</h2>
-        <p className="mt-5 max-w-2xl leading-relaxed text-ink-muted">Lambskin panels, lining, zips, snap buttons, thread, collar and cuffs — every component is chosen, cut and stitched by hand before it becomes the jacket you wear.</p>
-        <div className="mt-10 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {["Lambskin","Lining","Zips","Snap buttons","Thread","Collar & cuffs"].map((x)=>(<div key={x} className="rounded-lg bg-surface-sunken p-5 text-center text-sm font-medium text-ink">{x}</div>))}
-        </div>
-        <p className="mt-8 text-sm text-ink-muted">Scroll on — copper first, then leather, then delivery answers.</p>
-      </section>
-
       {/* COPPER COLLECTION */}
-      {copper.length ? (<section className="bg-surface-sunken py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Copper collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Hand-hammered, pure copper</h2></div><div className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8">{copper.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</div></section>) : null}
+      {copper.length ? (<section className="bg-surface-sunken py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Copper collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Hand-hammered, pure copper</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Copper collection">{copper.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</EdgeScrollRow></section>) : null}
 
       {/* LEATHER COLLECTION */}
-      {leather.length ? (<section className="py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Leather collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Lambskin, very lightweight</h2></div><div className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8">{leather.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</div></section>) : null}
+      {leather.length ? (<section className="py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Leather collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Lambskin, very lightweight</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Leather collection">{leather.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</EdgeScrollRow></section>) : null}
 
       {/* REVIEWS / FAQ */}
       <section className="container-page py-24">
