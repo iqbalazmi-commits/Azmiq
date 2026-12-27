@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Select } from "@/components/ui/Field";
 import { formatMoney, type Currency } from "@/lib/money";
 import { toMajorUnits, track, trackKlaviyo } from "@/lib/analytics";
+import { readAttribution } from "@/lib/attribution";
 
 /* ===========================================================================
    CHECKOUT
@@ -99,6 +100,15 @@ export function CheckoutForm(props: Props) {
   const [isGift, setIsGift] = useState(false);
   const [giftMessage, setGiftMessage] = useState("");
   const [marketingConsent, setMarketingConsent] = useState(false);
+  const [basketReminderConsent, setBasketReminderConsent] = useState(false);
+  // Consent-gated early capture: only when the reminder box is ticked and the
+  // email looks valid, so an abandoned basket can be reminded once.
+  function captureBasket(nextEmail = email, consent = basketReminderConsent) {
+    if (!consent || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) return;
+    fetch("/api/checkout/capture", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: nextEmail, basketReminderConsent: true, attribution: readAttribution() }),
+    }).catch(() => {});
+  }
 
   const [rateId, setRateId] = useState("");
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -169,6 +179,7 @@ export function CheckoutForm(props: Props) {
           giftMessage: isGift ? giftMessage : "",
           marketingConsent,
           paymentMethod: method,
+          attribution: readAttribution(),
         }),
       });
       const body = await response.json();
@@ -252,6 +263,7 @@ export function CheckoutForm(props: Props) {
               autoComplete="email"
               value={email}
               onChange={setEmail}
+              onBlur={() => captureBasket()}
               error={fieldErrors.email?.[0]}
               hint="For your receipt and delivery updates, and one reminder if you do not finish."
             />
@@ -449,6 +461,12 @@ export function CheckoutForm(props: Props) {
           </div>
 
           <label className="mt-6 flex items-start gap-3 text-sm">
+            <input type="checkbox" checked={basketReminderConsent}
+              onChange={(e) => { setBasketReminderConsent(e.target.checked); captureBasket(email, e.target.checked); }}
+              className="mt-1 h-4 w-4 accent-[var(--color-surface-brand)]" />
+            <span className="text-ink-muted">Email me one reminder if I don&rsquo;t finish this order.</span>
+          </label>
+          <label className="mt-4 flex items-start gap-3 text-sm">
             <input
               type="checkbox"
               checked={marketingConsent}

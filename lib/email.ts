@@ -2,6 +2,17 @@ import { formatMoney, type Currency } from "./money";
 import { SITE } from "./site";
 import { transferReference, type BankDetails } from "./bank-transfer";
 import type { Order, OrderItem } from "@/db/schema";
+import { attributionLabel, type Attribution } from "./attribution";
+
+/** UK orders: free delivery, 10-14 calendar days, with a date range. */
+export function etaText(order: Order): string {
+  const a = order.shippingAddress as Record<string, string> | null;
+  if (a?.country !== "GB") return order.shippingMethod ? `Delivery: ${order.shippingMethod}.` : "We will email tracking when it ships.";
+  const base = order.placedAt ?? order.createdAt;
+  const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  const from = new Date(base.getTime() + 10 * 864e5), to = new Date(base.getTime() + 14 * 864e5);
+  return `Estimated delivery: 10-14 calendar days (around ${fmt(from)} - ${fmt(to)}). UK delivery is free.`;
+}
 
 /* ===========================================================================
    TRANSACTIONAL EMAIL
@@ -229,8 +240,8 @@ export async function sendOrderConfirmation(order: Order, items: OrderItem[]): P
     <h1 style="margin:0 0 8px;font-size:24px;font-weight:400;">Thank you — your order is confirmed</h1>
     <div style="width:48px;height:1px;background:${COPPER};margin:16px 0 20px;"></div>
     <p style="margin:0 0 24px;color:${MUTED};line-height:1.7;">
-      Order <strong style="color:${INK};">#${order.number}</strong>. We will email you again the
-      moment it ships, with tracking.
+      Order <strong style="color:${INK};">#${order.number}</strong>. ${etaText(order)}
+      We will email you again the moment it ships, with tracking.
     </p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
       ${rows}
@@ -268,7 +279,7 @@ Subtotal: ${formatMoney(order.subtotal, currency)}
 Delivery: ${order.shippingTotal === 0 ? "Free" : formatMoney(order.shippingTotal, currency)}
 Total: ${formatMoney(order.grandTotal, currency)}
 
-We will email you again when it ships.`;
+${etaText(order)}\nWe will email you again when it ships, with tracking.`;
 
   return send({
     to: order.email,
@@ -468,6 +479,8 @@ export async function sendNewOrderAlert(order: Order, items: OrderItem[]): Promi
     <h2 style="margin:28px 0 8px;font-size:15px;font-weight:600;">Ship to</h2>
     <p style="margin:0;color:${MUTED};line-height:1.7;font-size:14px;">${addressLines}</p>
 
+    <h2 style="margin:28px 0 8px;font-size:15px;font-weight:600;">Source</h2>
+    <p style="margin:0;color:${MUTED};line-height:1.7;font-size:14px;">${escapeHtml(attributionLabel(order.attribution as Attribution | null))}</p>
     <h2 style="margin:28px 0 8px;font-size:15px;font-weight:600;">Contact</h2>
     <p style="margin:0;color:${MUTED};line-height:1.7;font-size:14px;">
       ${escapeHtml(order.email)}${a?.phone ? `<br>${escapeHtml(a.phone)}` : ""}
@@ -496,7 +509,7 @@ Total: ${formatMoney(order.grandTotal, currency)}
 Ship to:
 ${a ? [a.name, a.line1, a.line2, a.city, a.region, a.postcode, countryName ?? a.country].filter(Boolean).join("\n") : "No shipping address on the order."}
 
-Contact: ${order.email}${a?.phone ? ` / ${a.phone}` : ""}
+Source: ${attributionLabel(order.attribution as Attribution | null)}\nContact: ${order.email}${a?.phone ? ` / ${a.phone}` : ""}
 
 Open in admin: ${adminUrl}`;
 

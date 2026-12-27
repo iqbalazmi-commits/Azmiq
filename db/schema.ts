@@ -267,6 +267,8 @@ export const orders = pgTable("orders", {
   // Abandoned-basket recovery. The token is what the reminder links to; it is
   // random rather than the order id, so the id never appears in an email URL.
   // recoverySentAt doubles as the "only ever one reminder" guard.
+  /** First-touch UTM/referrer/landing at checkout (lib/attribution.ts). */
+  attribution: jsonb("attribution"),
   recoveryToken: text("recovery_token"),
   recoverySentAt: timestamp("recovery_sent_at", { withTimezone: true }),
   placedAt: timestamp("placed_at", { withTimezone: true }),

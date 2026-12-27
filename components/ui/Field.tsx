@@ -19,6 +19,7 @@ type BaseProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  onBlur?: () => void;
   required?: boolean;
   optional?: boolean;
   hint?: string;
@@ -32,7 +33,7 @@ const CONTROL =
   "transition-colors placeholder:text-ink-muted/70";
 
 export function Field({
-  id, label, value, onChange, required, optional, hint, error, className,
+  id, label, value, onChange, onBlur, required, optional, hint, error, className,
   type = "text", autoComplete, multiline = false,
 }: BaseProps & { type?: string; multiline?: boolean }) {
   const hintId = hint ? `${id}-hint` : undefined;
@@ -71,6 +72,7 @@ export function Field({
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
           onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
           className={cn(CONTROL, error ? "border-danger" : "border-border-control focus:border-ink")}
         />
       ) : (
@@ -84,6 +86,7 @@ export function Field({
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
           onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
           className={cn(CONTROL, error ? "border-danger" : "border-border-control focus:border-ink")}
         />
       )}
@@ -133,6 +136,7 @@ export function Select({
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
         onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
         className={cn(CONTROL, "cursor-pointer", error ? "border-danger" : "border-border-control focus:border-ink")}
       >
         {options.map((option) => (
