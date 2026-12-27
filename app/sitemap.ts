@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getCatalogue, getCategories } from "@/lib/data";
 import { POLICY_SLUGS } from "@/lib/content";
-import { SITE } from "@/lib/site";
+import { SITE, absoluteUrl } from "@/lib/site";
 
 // Regenerated hourly alongside the catalogue, so a new product appears in the
 // sitemap without a deploy.
@@ -57,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly" as const,
         priority: 0.9,
         // Product photos in the sitemap help them appear in Google Images.
-        images: product.images.slice(0, 8).map((i) => `${SITE.url}${i.url}`),
+        images: product.images.slice(0, 8).map((i) => absoluteUrl(i.url)),
     })),
   ];
 }
