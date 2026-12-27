@@ -5,6 +5,7 @@ import { Media } from "@/components/ui/Media";
 import { ButtonLink } from "@/components/ui/Button";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { HeroCarousel, type HeroSlide } from "@/components/shop/HeroCarousel";
+import { LeatherJacketCarousel } from "@/components/shop/LeatherJacketCarousel";
 import { EdgeScrollRow } from "@/components/shop/EdgeScrollRow";
 import { getCatalogue } from "@/lib/data";
 import { SITE } from "@/lib/site";
@@ -73,11 +74,14 @@ export default async function HomePage() {
       const rank = (p: CatalogueProduct) => (/womens|women/.test(`${p.slug} ${p.title}`.toLowerCase()) ? 1 : 0);
       return rank(a) - rank(b);
     });
-  const hotSlides = carousel.slice(0, 8).flatMap((p) => {
+  // Hero leather slides: men's and women's leather jackets only, cycling
+  // in the hero image area itself; copper hero slides stay first.
+  const leatherHeroSlides = leather.flatMap((p) => {
     const img = p.images[0];
-    return img ? [{ src: img.url, alt: p.slug.replaceAll("-", " "), width: img.width, height: img.height }] : [];
+    return img ? [{ src: img.url, alt: p.title, width: img.width, height: img.height }] : [];
   });
-  const slides = [...heroSlides(products), ...hotSlides].filter(
+  const copperHeroSlides = heroSlides(products).filter((s) => /copper/i.test(s.alt));
+  const slides = [...copperHeroSlides, ...leatherHeroSlides].filter(
     (slide, i, all) => all.findIndex((x) => x.src === slide.src) === i,
   );
 
@@ -262,14 +266,11 @@ export default async function HomePage() {
           </div>
           {/* Drifts gently as the page scrolls (ScrollEffects). */}
           <div data-parallax="0.06">
-            <Media
-              src="/images/products/mens-leather-jacket/00-hero.png"
-              alt="AZMIQ men's leather jacket, a black café-racer with a low stand collar"
-              width={1024}
-              height={1536}
-              sizes="(min-width: 1024px) 46vw, 90vw"
-              aspect="portrait"
-              className="rounded-lg bg-surface-raised"
+            <LeatherJacketCarousel
+              slides={leather.flatMap((p) => {
+                const img = p.images[0];
+                return img ? [{ src: img.url, alt: p.title, label: p.title, href: `/products/${p.slug}` }] : [];
+              })}
             />
           </div>
         </div>
