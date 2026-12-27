@@ -101,7 +101,7 @@ export function Field({
 }
 
 export function Select({
-  id, label, value, onChange, options, required, hint, error, className, autoComplete,
+  id, label, value, onChange, onBlur, options, required, hint, error, className, autoComplete,
 }: BaseProps & { options: { value: string; label: string }[] }) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -136,7 +136,7 @@ export function Select({
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
         onChange={(e) => onChange(e.target.value)}
-          onBlur={onBlur}
+        onBlur={onBlur}
         className={cn(CONTROL, "cursor-pointer", error ? "border-danger" : "border-border-control focus:border-ink")}
       >
         {options.map((option) => (
