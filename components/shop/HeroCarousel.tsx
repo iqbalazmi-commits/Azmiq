@@ -69,7 +69,7 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
             aria-hidden={!isCurrent}
             style={{ zIndex: isCurrent ? 2 : isPrev ? 1 : 0 }}
             className={
-              "object-cover object-[center_36%] transition-opacity duration-[1100ms] ease-out " +
+              "object-contain object-center transition-opacity duration-[1100ms] ease-out " +
               (isCurrent || isPrev ? "opacity-100" : "opacity-0")
             }
           />

@@ -60,7 +60,13 @@ export default async function HomePage() {
   const carousel = featured.length >= 4 ? featured : products;
   const copper = products.filter((p) => p.categorySlugs.some((s) => s.includes("copper")));
   const leather = products.filter((p) => p.categorySlugs.some((s) => s.includes("leather")));
-  const slides = heroSlides(products);
+  const hotSlides = carousel.slice(0, 8).flatMap((p) => {
+    const img = p.images[0];
+    return img ? [{ src: img.url, alt: p.slug.replaceAll("-", " "), width: img.width, height: img.height }] : [];
+  });
+  const slides = [...heroSlides(products), ...hotSlides].filter(
+    (slide, i, all) => all.findIndex((x) => x.src === slide.src) === i,
+  );
 
   return (
     <>
@@ -69,15 +75,15 @@ export default async function HomePage() {
         <HeroCarousel slides={slides} />
 
         <div className="container-page relative z-10 w-full pb-10 pt-16 sm:pb-16 sm:pt-24 md:pb-24 md:pt-28">
-          <div className="max-w-xl rounded-lg bg-surface/92 p-7 shadow-lift ring-1 ring-black/[0.05] backdrop-blur-md sm:p-9 md:p-14">
-            <p className="eyebrow text-ink-muted">Modern luxury &middot; Artisanal craft</p>
+          <div className="max-w-xl [text-shadow:0_2px_18px_rgb(0_0_0/0.65)]">
+            <p className="eyebrow text-ink-inverse">Hot selling &middot; Modern luxury &middot; Artisanal craft</p>
             <hr className="rule-accent mt-4 sm:mt-5" />
-            <h1 className="mt-5 font-serif text-[2.2rem] leading-[1.1] tracking-tightest text-ink sm:mt-6 sm:text-[2.9rem] lg:text-[3.4rem]">
+            <h1 className="mt-5 font-serif text-[2.2rem] leading-[1.1] tracking-tightest text-ink-inverse sm:mt-6 sm:text-[2.9rem] lg:text-[3.4rem]">
               Hand-hammered copper.
               <br />
               Lightweight lambskin.
             </h1>
-            <p className="mt-5 max-w-md leading-relaxed text-ink-muted sm:mt-6">
+            <p className="mt-5 max-w-md leading-relaxed text-ink-inverse/90 sm:mt-6">
               Pure copper drinkware and soft lambskin leather, made by artisans. Free UK delivery in 10–14 calendar days.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-9">
@@ -86,7 +92,7 @@ export default async function HomePage() {
               </ButtonLink>
               <Link
                 href="/collections/leather-jackets"
-                className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-[color-mix(in_srgb,var(--color-accent-gold)_70%,transparent)] decoration-1 underline-offset-[6px] transition hover:decoration-2"
+                className="group inline-flex items-center gap-1.5 text-sm font-medium text-ink-inverse underline decoration-[color-mix(in_srgb,var(--color-accent-gold)_70%,transparent)] decoration-1 underline-offset-[6px] transition hover:decoration-2"
               >
                 Shop leather
                 <ArrowRight
