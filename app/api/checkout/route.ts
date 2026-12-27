@@ -7,6 +7,7 @@ import { getCart } from "@/lib/cart";
 import { getCurrentCustomer } from "@/lib/auth";
 import { shippingRateById } from "@/lib/shipping";
 import { stripe, stripeConfigured, stripeCurrency } from "@/lib/stripe";
+import { sanitizeAttribution } from "@/lib/attribution";
 
 export const runtime = "nodejs";
 
@@ -43,6 +44,7 @@ const bodySchema = z.object({
   giftMessage: z.string().max(300).optional().or(z.literal("")),
   marketingConsent: z.boolean().optional(),
   paymentMethod: z.enum(["card", "bank_transfer"]).default("card"),
+  attribution: z.unknown().optional(),
 });
 
 export async function POST(request: Request) {
@@ -61,7 +63,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, shippingAddress, shippingRateId, customerNote, isGift, giftMessage, marketingConsent, paymentMethod } =
+  const { email, shippingAddress, shippingRateId, customerNote, isGift, giftMessage, marketingConsent, paymentMethod, attribution } =
     parsed.data;
 
   // Each method has its own prerequisite, so the guard depends on the choice -
@@ -130,6 +132,7 @@ export async function POST(request: Request) {
     // A message only counts on a gift order (the box can be unticked after typing).
     giftMessage: isGift ? giftMessage?.trim() || null : null,
     paymentMethod,
+    attribution: sanitizeAttribution(attribution),
     updatedAt: new Date(),
   };
 

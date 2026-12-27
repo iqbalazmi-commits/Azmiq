@@ -21,4 +21,4 @@ const basketRecovery = async () => {
 
 export default basketRecovery;
 
-export const config = { schedule: "0 10 * * *" };
+export const config = { schedule: "0 * * * *" };

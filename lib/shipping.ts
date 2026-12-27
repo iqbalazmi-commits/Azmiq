@@ -69,12 +69,12 @@ export async function shippingRateById(id: string) {
   return row ?? null;
 }
 
-/** Plain-language delivery estimate. "3-5 working days" beats a date the
+/** Plain-language delivery estimate. "3-5 calendar days" beats a date the
     carrier has not actually promised. */
 export function deliveryEstimate(option: ShippingOption): string | null {
   const { minDeliveryDays: min, maxDeliveryDays: max } = option;
   if (!min && !max) return null;
-  if (min && max && min !== max) return `${min}-${max} working days`;
+  if (min && max && min !== max) return `${min}-${max} calendar days`;
   const single = max ?? min;
   return `${single} working ${single === 1 ? "day" : "days"}`;
 }

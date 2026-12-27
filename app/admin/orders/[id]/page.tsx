@@ -13,6 +13,7 @@ import { ResendOrderEmailsForm } from "@/components/admin/EmailActionForms";
 import { RefundForm } from "@/components/admin/RefundForm";
 import { MarkPaidForm } from "@/components/admin/MarkPaidForm";
 import { transferReference } from "@/lib/bank-transfer";
+import { attributionLabel, type Attribution } from "@/lib/attribution";
 
 export const metadata = { title: "Order" };
 export const dynamic = "force-dynamic";
@@ -50,6 +51,10 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_20rem]">
         <div className="flex flex-col gap-8">
+          <section className="rounded-lg border border-border bg-surface-raised p-6">
+            <h2 className="font-serif text-xl text-ink">Source</h2>
+            <p className="mt-2 text-sm text-ink-muted">{attributionLabel(order.attribution as Attribution | null)}{(order.attribution as Attribution | null)?.landingPage ? ` - landed on ${(order.attribution as Attribution).landingPage}` : ""}</p>
+          </section>
           <section className="rounded-lg border border-border bg-surface-raised p-6">
             <h2 className="font-serif text-xl text-ink">Items</h2>
             <ul className="mt-4 divide-y divide-border">
