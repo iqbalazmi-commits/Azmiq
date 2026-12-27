@@ -88,11 +88,11 @@ export default async function HomePage() {
   return (
     <>
       {/* ============================================================= HERO */}
-      <section className="relative isolate flex min-h-[82svh] items-end overflow-hidden bg-surface-inverse">
-        <HeroCarousel slides={slides} />
-
-        <div className="container-page relative z-10 w-full pb-10 pt-16 sm:pb-16 sm:pt-24 md:pb-24 md:pt-28">
-          <div className="max-w-xl [text-shadow:0_2px_18px_rgb(0_0_0/0.65)]">
+      <section className="isolate grid overflow-hidden bg-black lg:min-h-[82svh] lg:grid-cols-[minmax(24rem,42%)_1fr]">
+        {/* Text lives entirely on the black panel — never over the product
+            photo — so white wording stays readable on every slide. */}
+        <div className="relative z-10 flex items-center bg-black px-5 py-14 sm:px-8 lg:py-24 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-10">
+          <div className="max-w-xl">
             <p className="eyebrow text-ink-inverse">Hot selling &middot; Modern luxury &middot; Artisanal craft</p>
             <hr className="rule-accent mt-4 sm:mt-5" />
             <h1 className="mt-5 font-serif text-[2.2rem] leading-[1.1] tracking-tightest text-ink-inverse sm:mt-6 sm:text-[2.9rem] lg:text-[3.4rem]">
@@ -104,7 +104,12 @@ export default async function HomePage() {
               Pure copper drinkware and soft lambskin leather, made by artisans. Free UK delivery in 10–14 calendar days.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-9">
-              <ButtonLink href="/collections/copper-water-bottles" size="lg">
+              <ButtonLink
+                href="/collections/copper-water-bottles"
+                size="lg"
+                variant="secondary-inverse"
+                className="bg-white text-black hover:bg-white/85"
+              >
                 Shop copper
               </ButtonLink>
               <Link
@@ -120,6 +125,21 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
+        </div>
+
+        {/* Carousel occupies its own column: full product visible
+            (object-contain in HeroCarousel), dark gradient only at the
+            seam with the black panel. Stacked below the text on mobile. */}
+        <div className="relative min-h-[55svh] bg-surface-inverse lg:min-h-full">
+          <HeroCarousel slides={slides} />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden w-24 bg-gradient-to-r from-black to-transparent lg:block"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-16 bg-gradient-to-b from-black to-transparent lg:hidden"
+          />
         </div>
       </section>
 
