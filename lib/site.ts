@@ -57,7 +57,8 @@ export const FOOTER_LINKS = {
   ],
   about: [
     { title: "Our story", href: "/about" },
-    { title: "Ayurvedic copper", href: "/ayurveda" },
+    { title: "Tamra jal guide", href: "/ayurveda" },
+    { title: "Copper care guide", href: "/copper-care" },
     { title: "Fair pricing", href: "/fair-pricing" },
     { title: "Contact", href: "/contact" },
   ],

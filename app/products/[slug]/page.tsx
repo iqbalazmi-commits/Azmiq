@@ -20,6 +20,7 @@ import { getCatalogue, getProductBySlug, getPublishedReviews, relatedProducts } 
 import { resolveRedirect } from "@/lib/redirects";
 import { getShippingZones } from "@/lib/shipping";
 import { SITE } from "@/lib/site";
+import { COPPER_BOTTLE_LINKS, LEATHER_LINKS, PRODUCT_SEO } from "@/lib/seo-content";
 
 export const revalidate = 3600;
 
@@ -40,14 +41,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const product = await getProductBySlug(slug);
   if (!product) return {};
 
+  const seo = PRODUCT_SEO[slug];
   return {
-    title: product.seoTitle ?? product.title,
-    description: product.seoDescription ?? product.summary,
+    title: seo?.title ?? product.seoTitle ?? product.title,
+    description: seo?.description ?? product.seoDescription ?? product.summary,
     alternates: { canonical: `/products/${slug}` },
     openGraph: {
       type: "website",
-      title: product.title,
-      description: product.summary,
+      title: seo?.title ?? product.title,
+      description: seo?.description ?? product.summary,
       url: `${SITE.url}/products/${slug}`,
       images: product.images[0] ? [{ url: product.images[0].url }] : undefined,
     },
@@ -361,6 +363,31 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </div>
         </div>
       </section>
+
+      {/* ------------------------------------------------- GUIDE LINKS */}
+      {product.categorySlugs.includes("copper-water-bottles") ||
+      product.categorySlugs.some((s) => s.startsWith("leather")) ? (
+        <section className="border-t border-border">
+          <div className="container-page py-16 md:py-20">
+            <h2 className="font-serif text-2xl text-ink">Before you decide</h2>
+            <ul className="mt-6 flex flex-col gap-2.5">
+              {(product.categorySlugs.includes("copper-water-bottles")
+                ? COPPER_BOTTLE_LINKS
+                : LEATHER_LINKS
+              ).map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-ink-brand underline underline-offset-4"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       {/* --------------------------------------------------- RELATED */}
       {related.length > 0 ? (
