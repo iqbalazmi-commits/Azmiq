@@ -5,6 +5,7 @@ import { Media } from "@/components/ui/Media";
 import { ButtonLink } from "@/components/ui/Button";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { HeroCarousel, type HeroSlide } from "@/components/shop/HeroCarousel";
+import { EdgeScrollRow } from "@/components/shop/EdgeScrollRow";
 import { getCatalogue } from "@/lib/data";
 import { SITE } from "@/lib/site";
 import type { CatalogueProduct } from "@/lib/data";
@@ -203,7 +204,7 @@ export default async function HomePage() {
           <p className="text-sm text-ink-muted">Swipe to explore &rarr;</p>
         </div>
 
-        <div className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8 [scroll-padding-left:2rem]">
+        <EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8 [scroll-padding-left:2rem]" label="Featured products">
           {carousel.map((product, i) => (
             <div key={product.id} className="w-[16rem] sm:w-[18.5rem]">
               <ProductCard product={product} priority={i < 3} sizes="18.5rem" />
@@ -218,7 +219,7 @@ export default async function HomePage() {
             </span>
             <span className="text-sm font-medium text-ink">Shop everything</span>
           </Link>
-        </div>
+        </EdgeScrollRow>
       </section>
 
       {/* ========================================================= EDITORIAL */}
@@ -256,22 +257,11 @@ export default async function HomePage() {
       </section>
 
 
-      {/* MAGIC BOX / MAKING */}
-      <section className="container-page py-24 md:py-32">
-        <p className="eyebrow text-ink-muted">Guess what this becomes?</p>
-        <h2 className="mt-5 font-serif text-3xl tracking-tightest text-ink md:text-4xl">Components in. Finished jacket out.</h2>
-        <p className="mt-5 max-w-2xl leading-relaxed text-ink-muted">Lambskin panels, lining, zips, snap buttons, thread, collar and cuffs — every component is chosen, cut and stitched by hand before it becomes the jacket you wear.</p>
-        <div className="mt-10 grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {["Lambskin","Lining","Zips","Snap buttons","Thread","Collar & cuffs"].map((x)=>(<div key={x} className="rounded-lg bg-surface-sunken p-5 text-center text-sm font-medium text-ink">{x}</div>))}
-        </div>
-        <p className="mt-8 text-sm text-ink-muted">Scroll on — copper first, then leather, then delivery answers.</p>
-      </section>
-
       {/* COPPER COLLECTION */}
-      {copper.length ? (<section className="bg-surface-sunken py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Copper collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Hand-hammered, pure copper</h2></div><div className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8">{copper.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</div></section>) : null}
+      {copper.length ? (<section className="bg-surface-sunken py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Copper collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Hand-hammered, pure copper</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Copper collection">{copper.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</EdgeScrollRow></section>) : null}
 
       {/* LEATHER COLLECTION */}
-      {leather.length ? (<section className="py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Leather collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Lambskin, very lightweight</h2></div><div className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8">{leather.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</div></section>) : null}
+      {leather.length ? (<section className="py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Leather collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Lambskin, very lightweight</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Leather collection">{leather.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</EdgeScrollRow></section>) : null}
 
       {/* REVIEWS / FAQ */}
       <section className="container-page py-24">
