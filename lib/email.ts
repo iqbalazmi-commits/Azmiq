@@ -759,6 +759,57 @@ function safeHttpUrl(value: string | null | undefined): string | null {
   }
 }
 
+export type DailySummary = {
+  dateLabel: string;
+  visits: number;
+  productViews: number;
+  addToCarts: number;
+  checkouts: number;
+  orders: number;
+  revenue: number; // GBP minor units
+  abandoned: number;
+  abandonedValue: number; // GBP minor units
+  remindersSent: number;
+};
+
+/** Morning summary for the owner: yesterday's visits, funnel, orders and
+    abandoned carts, sent to the shop inbox (ORDER_ALERT_EMAIL or
+    shop@azmiq.com). Visits count consenting visitors only. */
+export async function sendDailySummary(summary: DailySummary): Promise<boolean> {
+  const rows: Array<[string, string]> = [
+    ["Visits (analytics consent only)", String(summary.visits)],
+    ["Product views", String(summary.productViews)],
+    ["Added to basket", String(summary.addToCarts)],
+    ["Checkout started", String(summary.checkouts)],
+    ["Orders paid", String(summary.orders)],
+    ["Takings", formatMoney(summary.revenue, "GBP")],
+    ["Abandoned carts", String(summary.abandoned)],
+    ["Abandoned value", formatMoney(summary.abandonedValue, "GBP")],
+    ["Basket reminders sent", String(summary.remindersSent)],
+  ];
+  const text = [
+    `AZMIQ daily summary — ${summary.dateLabel}`,
+    "",
+    ...rows.map(([k, v]) => `${k}: ${v}`),
+    "",
+    `Full detail: ${SITE.url}/admin/visits`,
+  ].join("\n");
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:400;">Daily summary</h1>
+    <div style="width:48px;height:1px;background:${COPPER};margin:14px 0 18px;"></div>
+    <p style="margin:0 0 18px;color:${MUTED};line-height:1.7;">${escapeHtml(summary.dateLabel)} — visits count only visitors who accepted analytics cookies.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
+      ${rows.map(([k, v]) => `<tr><td style="padding:8px 0;border-bottom:1px solid #E3DED6;color:${MUTED};">${escapeHtml(k)}</td><td align="right" style="padding:8px 0;border-bottom:1px solid #E3DED6;font-weight:600;color:${INK};">${escapeHtml(v)}</td></tr>`).join("")}
+    </table>
+    <p style="margin:22px 0 0;"><a href="${SITE.url}/admin/visits" style="color:${TEAL};">Open Visits &amp; abandoned carts</a></p>`;
+  return send({
+    to: orderAlertEmail(),
+    subject: `AZMIQ daily summary — ${summary.dateLabel}: ${summary.orders} orders, ${summary.abandoned} abandoned carts`,
+    html: shell("Daily summary", body),
+    text,
+  });
+}
+
 /** The admin's "Send test email" button: a short message to the order-alert
     address, reporting exactly why it failed if it does. */
 export async function sendTestEmail(): Promise<SendResult & { to: string }> {

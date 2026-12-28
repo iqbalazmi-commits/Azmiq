@@ -54,7 +54,7 @@ export const CONTENT: Record<string, ContentPage> = {
           "After your order ships: we email you once when it leaves us, with tracking, and once about ten days later to ask whether you would like to review what you bought. Lawful basis: performance of a contract for the delivery update, and legitimate interests for the review request, which has a one-click way to stop it. We never offer anything in return for a review.",
           "When you pay: nothing. Card details go directly to Stripe and never reach our servers. We store only Stripe's reference for the payment, so we can issue a refund.",
           "When you subscribe to emails: your email address, and which emails you opened. Lawful basis: consent, which you can withdraw in one click from any email.",
-          "When you browse with analytics accepted: pages viewed and products looked at, through Google Analytics. Lawful basis: consent. Decline the cookie banner and none of it is collected.",
+          "When you browse with analytics accepted: pages viewed, products looked at, baskets started and checkouts begun, counted in our own shop dashboard and through Google Analytics. Our own counting stores no IP address and no identifier that can follow you from one day to the next. Lawful basis: consent. Decline the cookie banner and none of it is collected.",
           "When you browse with marketing accepted: pages viewed, products added to your basket, checkouts started and purchases made, through the Meta pixel, so we can measure our Facebook and Instagram ads. Lawful basis: consent. Decline marketing cookies and none of it is collected.",
         ],
       },
@@ -291,7 +291,7 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "Analytics cookies (optional)",
         body: [
-          "Google Analytics, so we know which pages help and which confuse. IP addresses are anonymised. Nothing is loaded unless you accept.",
+          "Google Analytics, so we know which pages help and which confuse, plus our own visit counting for the shop dashboard. IP addresses are anonymised and nothing is loaded or counted unless you accept.",
         ],
       },
       {

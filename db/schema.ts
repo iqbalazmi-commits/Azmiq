@@ -442,6 +442,35 @@ export const webhookEvents = pgTable("webhook_events", {
   processedAt: timestamp("processed_at", { withTimezone: true }),
 });
 
+
+/* ------------------------------------------------------ FIRST-PARTY ANALYTICS */
+
+/** Aggregate funnel events for the admin Visits dashboard. Written ONLY when
+    the visitor accepted analytics cookies (checked again server-side).
+    Deliberately minimal: no IP address, no user agent, no email, no click
+    IDs. `sessionHash` is a SHA-256 of a random per-tab id plus the London
+    date, so it can count visits within a day but cannot follow anyone
+    across days. Rows older than 14 months are deleted by the daily cron,
+    matching the privacy policy. */
+export const analyticsEvents = pgTable("analytics_events", {
+  id: id(),
+  // page_view | view_item | add_to_cart | begin_checkout
+  event: text("event").notNull(),
+  sessionHash: text("session_hash").notNull(),
+  /** Path only, query string stripped before storage. */
+  path: text("path").notNull(),
+  productTitle: text("product_title"),
+  /** utm_source or referring hostname, or null for direct. */
+  source: text("source"),
+  valueMinor: integer("value_minor"),
+  currency: text("currency"),
+  createdAt: created(),
+}, (t) => [
+  index("analytics_events_created_idx").on(t.createdAt),
+  index("analytics_events_event_created_idx").on(t.event, t.createdAt),
+  index("analytics_events_session_idx").on(t.sessionHash),
+]);
+
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").notNull(),

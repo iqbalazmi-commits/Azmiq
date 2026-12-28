@@ -134,6 +134,13 @@
       "when": 1798000000000,
       "tag": "0018_order_attribution",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798100000000,
+      "tag": "0019_analytics_events",
+      "breakpoints": true
     }
   ]
 }
