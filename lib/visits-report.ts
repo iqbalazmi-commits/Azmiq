@@ -12,6 +12,8 @@ import { attributionLabel, type Attribution } from "@/lib/attribution";
    for over an hour: the same definition the basket reminder uses, so the
    list and the reminder status always agree. Bank-transfer orders are
    placed orders awaiting payment, not abandonment, and are excluded.
+   Reminders run in two stages: 1 hour plain, 24 hours with a unique
+   single-use 5% code; the list shows both stages and the code's state.
    =========================================================================== */
 
 export const VISIT_PERIODS = [1, 7, 30, 90] as const;
@@ -47,7 +49,9 @@ export type Funnel = {
   revenue: number; // GBP minor units
   abandoned: number;
   abandonedValue: number; // GBP minor units
-  remindersSent: number;
+  remindersSent: number; // first (1-hour) reminders
+  secondRemindersSent: number; // 24-hour reminders with the 5% code
+  discountCodesRedeemed: number; // of those codes, how many were used
 };
 
 export async function funnel(days: VisitPeriod): Promise<Funnel> {
@@ -72,7 +76,12 @@ export async function funnel(days: VisitPeriod): Promise<Funnel> {
     select
       count(*)::int as abandoned,
       coalesce(sum(case when currency = 'GBP' then grand_total else 0 end), 0)::int as value,
-      count(*) filter (where recovery_sent_at is not null)::int as reminders
+      count(*) filter (where recovery_sent_at is not null)::int as reminders,
+      count(*) filter (where recovery_second_sent_at is not null)::int as second_reminders,
+      count(*) filter (where recovery_discount_code is not null and exists (
+        select 1 from discounts d
+        where d.code = orders.recovery_discount_code and d.used_count > 0
+      ))::int as codes_redeemed
     from orders
     where status = 'pending' and payment_method = 'card'
       and created_at >= ${since(days)}
@@ -89,6 +98,8 @@ export async function funnel(days: VisitPeriod): Promise<Funnel> {
     abandoned: Number(abandoned?.abandoned ?? 0),
     abandonedValue: Number(abandoned?.value ?? 0),
     remindersSent: Number(abandoned?.reminders ?? 0),
+    secondRemindersSent: Number(abandoned?.second_reminders ?? 0),
+    discountCodesRedeemed: Number(abandoned?.codes_redeemed ?? 0),
   };
 }
 
@@ -142,6 +153,8 @@ export async function abandonedCarts(days: VisitPeriod, limit = 50): Promise<Aba
   const data = await rows(sql`
     select o.id, o.number, o.email, o.grand_total, o.currency,
       o.created_at, o.updated_at, o.recovery_sent_at, o.attribution,
+      o.recovery_second_sent_at, o.recovery_discount_code,
+      d.ends_at as code_expires_at, coalesce(d.used_count, 0) as code_used_count,
       coalesce(string_agg(oi.product_title || ' x' || oi.quantity, ', ' order by oi.product_title), '') as items,
       exists (
         select 1 from email_suppressions s where s.email = lower(o.email)
@@ -154,22 +167,45 @@ export async function abandonedCarts(days: VisitPeriod, limit = 50): Promise<Aba
       ) as bought_since
     from orders o
     left join order_items oi on oi.order_id = o.id
+    left join discounts d on d.code = o.recovery_discount_code
     where o.status = 'pending' and o.payment_method = 'card'
       and o.created_at >= ${since(days)}
       and o.updated_at < now() - interval '1 hour'
-    group by o.id
+    group by o.id, d.ends_at, d.used_count
     order by o.updated_at desc
     limit ${limit}
   `);
+  const stamp = (d: Date) =>
+    d.toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return data.map((r) => {
     const sentAt = r.recovery_sent_at ? new Date(String(r.recovery_sent_at)) : null;
+    const secondSentAt = r.recovery_second_sent_at ? new Date(String(r.recovery_second_sent_at)) : null;
     const updatedAt = new Date(String(r.updated_at));
+    const blocked = r.bought_since
+      ? "Bought since — no reminder"
+      : r.suppressed
+        ? "Opted out — no reminder"
+        : Date.now() - updatedAt.getTime() > 7 * 864e5
+          ? "Too old — no reminder"
+          : null;
     let reminder: string;
-    if (sentAt) reminder = `Sent ${sentAt.toLocaleString("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
-    else if (r.bought_since) reminder = "Bought since — no reminder";
-    else if (r.suppressed) reminder = "Opted out — no reminder";
-    else if (Date.now() - updatedAt.getTime() > 7 * 864e5) reminder = "Too old — no reminder";
-    else reminder = "Due (hourly run)";
+    if (secondSentAt) {
+      const code = r.recovery_discount_code ? String(r.recovery_discount_code) : null;
+      const expires = r.code_expires_at ? new Date(String(r.code_expires_at)) : null;
+      const codeState = !code
+        ? ""
+        : Number(r.code_used_count ?? 0) > 0
+          ? ` · ${code} redeemed`
+          : expires && expires.getTime() < Date.now()
+            ? ` · ${code} expired`
+            : ` · ${code}${expires ? ` until ${stamp(expires)}` : ""}`;
+      reminder = `1h sent ${sentAt ? stamp(sentAt) : "—"} · 24h +5% sent ${stamp(secondSentAt)}${codeState}`;
+    } else if (sentAt) {
+      reminder = blocked
+        ? `1h sent ${stamp(sentAt)} · ${blocked.replace("no reminder", "no 24h reminder")}`
+        : `1h sent ${stamp(sentAt)} · 24h +5% due after ${stamp(new Date(Math.max(updatedAt.getTime() + 24 * 36e5, sentAt.getTime() + 12 * 36e5)))}`;
+    } else if (blocked) reminder = blocked;
+    else reminder = "1h due (hourly run)";
     return {
       id: String(r.id),
       number: Number(r.number),

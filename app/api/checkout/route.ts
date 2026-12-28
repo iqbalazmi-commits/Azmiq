@@ -101,6 +101,26 @@ export async function POST(request: Request) {
     );
   }
 
+  // A code issued to one named customer (the abandoned-basket 5% code) only
+  // works under that email address. The basket happily previews it for
+  // anyone holding the code, so this is the point that ties it to its owner.
+  if (cart.discountCode) {
+    const [discount] = await db
+      .select({ assignedEmail: t.discounts.assignedEmail })
+      .from(t.discounts)
+      .where(eq(t.discounts.code, cart.discountCode))
+      .limit(1);
+    if (discount?.assignedEmail && discount.assignedEmail !== email.trim().toLowerCase()) {
+      return NextResponse.json(
+        {
+          error:
+            "That discount code was issued for a different email address. Use the email it was sent to, or remove the code to continue.",
+        },
+        { status: 400 },
+      );
+    }
+  }
+
   const { totals, currency } = cart;
   const customer = await getCurrentCustomer();
 

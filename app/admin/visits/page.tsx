@@ -74,7 +74,11 @@ export default async function VisitsPage({
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <Stat label="Abandoned carts" value={String(f.abandoned)} note="checkout left unpaid over 1 hour" />
         <Stat label="Abandoned value" value={formatMoney(f.abandonedValue, "GBP")} note="GBP carts in this period" />
-        <Stat label="Reminders sent" value={String(f.remindersSent)} note="one per cart, automatically" />
+        <Stat
+          label="Reminders sent"
+          value={String(f.remindersSent + f.secondRemindersSent)}
+          note={`${f.remindersSent} at 1 hour · ${f.secondRemindersSent} at 24 hours with 5% code · ${f.discountCodesRedeemed} codes redeemed`}
+        />
       </div>
 
       <section className="mt-8 rounded-lg border border-border bg-surface-raised p-6">

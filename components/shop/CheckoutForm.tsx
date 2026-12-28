@@ -265,7 +265,7 @@ export function CheckoutForm(props: Props) {
               onChange={setEmail}
               onBlur={() => captureBasket()}
               error={fieldErrors.email?.[0]}
-              hint="For your receipt and delivery updates, and one reminder if you do not finish."
+              hint="For your receipt and delivery updates, and up to two reminders if you do not finish."
             />
             <Field
               id="name"
@@ -464,7 +464,7 @@ export function CheckoutForm(props: Props) {
             <input type="checkbox" checked={basketReminderConsent}
               onChange={(e) => { setBasketReminderConsent(e.target.checked); captureBasket(email, e.target.checked); }}
               className="mt-1 h-4 w-4 accent-[var(--color-surface-brand)]" />
-            <span className="text-ink-muted">Email me one reminder if I don&rsquo;t finish this order.</span>
+            <span className="text-ink-muted">Email me up to two reminders if I don&rsquo;t finish this order.</span>
           </label>
           <label className="mt-4 flex items-start gap-3 text-sm">
             <input

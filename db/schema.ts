@@ -266,11 +266,16 @@ export const orders = pgTable("orders", {
   internalNote: text("internal_note"),
   // Abandoned-basket recovery. The token is what the reminder links to; it is
   // random rather than the order id, so the id never appears in an email URL.
-  // recoverySentAt doubles as the "only ever one reminder" guard.
+  // recoverySentAt doubles as the first reminder's once-only guard.
   /** First-touch UTM/referrer/landing at checkout (lib/attribution.ts). */
   attribution: jsonb("attribution"),
   recoveryToken: text("recovery_token"),
   recoverySentAt: timestamp("recovery_sent_at", { withTimezone: true }),
+  /** Second (24-hour) reminder, carrying a unique single-use 5% code.
+      recoverySecondSentAt is its once-only guard, exactly as
+      recoverySentAt guards the first reminder. */
+  recoverySecondSentAt: timestamp("recovery_second_sent_at", { withTimezone: true }),
+  recoveryDiscountCode: text("recovery_discount_code"),
   placedAt: timestamp("placed_at", { withTimezone: true }),
   createdAt: created(),
   updatedAt: updated(),
@@ -347,6 +352,12 @@ export const discounts = pgTable("discounts", {
   usageLimit: integer("usage_limit"),
   usedCount: integer("used_count").notNull().default(0),
   oncePerCustomer: boolean("once_per_customer").notNull().default(false),
+  /** Set on codes issued to one named customer (abandoned-basket 5% codes):
+      checkout refuses the code under any other email address. */
+  assignedEmail: text("assigned_email"),
+  /** The abandoned basket this code was issued for, when it was issued
+      automatically rather than created by hand in the admin. */
+  sourceOrderId: text("source_order_id").references(() => orders.id, { onDelete: "set null" }),
   active: boolean("active").notNull().default(true),
   createdAt: created(),
 }, (t) => [uniqueIndex("discounts_code_idx").on(t.code)]);
