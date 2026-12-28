@@ -62,6 +62,13 @@ export function PurchasePanel({
   }, [product.id]);
   // The page is static and rendered in GBP; show the visitor's own currency.
   const price = useLocalPrice(variant?.price ?? { amount: 0, compareAt: null, currency: "GBP" });
+  // Full variant price range, shown when sizes/colours are priced
+  // differently so the range is clear before a choice is made.
+  const variantPrices = product.variants.map((v) => v.price);
+  const cheapest = variantPrices.reduce((a, b) => (b.amount < a.amount ? b : a), variantPrices[0]);
+  const dearest = variantPrices.reduce((a, b) => (b.amount > a.amount ? b : a), variantPrices[0]);
+  const rangeLow = useLocalPrice(cheapest ?? price);
+  const rangeHigh = useLocalPrice(dearest ?? price);
 
   // view_item fires once per product, after consent has been checked inside
   // track(). Firing it per variant change would inflate the funnel.
@@ -176,6 +183,12 @@ export function PurchasePanel({
         size="lg"
         showUnitPrice
       />
+      {rangeHigh.amount > rangeLow.amount ? (
+        <p className="mt-2 text-sm tabular-nums text-ink-muted">
+          {formatMoney(rangeLow.amount, rangeLow.currency)}–
+          {formatMoney(rangeHigh.amount, rangeHigh.currency)} depending on size
+        </p>
+      ) : null}
 
       <form id={formId} action={formAction} className="mt-8">
         <input type="hidden" name="variantId" value={variant.id} />

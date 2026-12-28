@@ -21,7 +21,10 @@ export function ProductCard({
 }) {
   const hero = product.images[0];
   const alt = product.images.find((i) => i.kind === "lifestyle") ?? product.images[1];
-  const multiple = product.variants.length > 1;
+  const dearest = product.variants.reduce(
+    (max, v) => (v.price.amount > max.price.amount ? v : max),
+    product.variants[0],
+  );
   const onSale = isOnSale(product.from.amount, product.from.compareAt);
 
   return (
@@ -89,7 +92,7 @@ export function ProductCard({
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">{product.subtitle}</p>
         ) : null}
 
-        <CardPrice price={product.from} multiple={multiple} />
+        <CardPrice price={product.from} maxPrice={dearest?.price} />
       </div>
     </article>
   );
