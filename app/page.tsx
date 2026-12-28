@@ -48,6 +48,12 @@ const BENTO: Tile[] = [
 ];
 
 function tileImage(products: CatalogueProduct[], slug: string) {
+  // Leather tile: front view of the men's café-racer hero, never a
+  // back/lifestyle shot picked from whichever product sorts first.
+  if (slug === "leather-jackets") {
+    const hero = products.find((x) => x.slug === "mens-leather-jacket");
+    if (hero?.images[0]) return hero.images[0];
+  }
   const p = products.find((x) => x.categorySlugs.includes(slug));
   const img = p?.images.find((i) => i.kind === "lifestyle") ?? p?.images[0];
   return img ?? null;
@@ -207,7 +213,11 @@ export default async function HomePage() {
                     sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
                     aspect="none"
                     className="absolute inset-0 -z-10 h-full"
-                    imgClassName="object-cover transition-transform duration-[900ms] ease-out-soft group-hover:scale-[1.04]"
+                    imgClassName={
+                      tile.slug === "leather-jackets"
+                        ? "object-contain object-center bg-[#171310] transition-transform duration-[900ms] ease-out-soft group-hover:scale-[1.02]"
+                        : "object-cover transition-transform duration-[900ms] ease-out-soft group-hover:scale-[1.04]"
+                    }
                   />
                 ) : null}
                 <div
