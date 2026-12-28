@@ -28,9 +28,12 @@ const rows = async (query: ReturnType<typeof sql>) => {
   return (Array.isArray(result) ? result : (result as unknown as { rows: Row[] }).rows) as Row[];
 };
 
-/** Start of the period: midnight London time, `days` days ago inclusive. */
+/** Start of the period: midnight London time, `days` days ago inclusive.
+    The ::int cast matters: without it Postgres reads `date - $1` as
+    date-minus-date (an integer day count), and casting that integer to
+    timestamp throws, which took the whole admin page down. */
 const since = (days: number) =>
-  sql`(((now() at time zone 'Europe/London')::date - ${days - 1})::timestamp at time zone 'Europe/London')`;
+  sql`(((now() at time zone 'Europe/London')::date - ${days - 1}::int)::timestamp at time zone 'Europe/London')`;
 
 const SOLD = sql.raw(`('paid', 'fulfilled', 'partially_refunded')`);
 
