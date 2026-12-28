@@ -28,6 +28,7 @@ const KIND_LABEL: Record<string, string> = {
   macro: "Texture close-up",
   lifestyle: "In use",
   scale: "Shown for scale",
+  "size-guide": "Size chart",
 };
 
 /* The first image is always rendered by the server as the LCP element. Only
@@ -99,7 +100,8 @@ export function Gallery({
             height={current.height}
             sizes="(min-width: 1024px) 46vw, 100vw"
             priority={index === 0}
-            aspect={current.kind === "macro" ? "square" : "portrait"}
+            aspect={current.kind === "macro" ? "square" : current.kind === "size-guide" ? "wide" : "portrait"}
+            imgClassName={current.kind === "size-guide" ? "object-contain bg-black" : undefined}
             className="rounded-lg border border-border"
           />
           <span
@@ -333,6 +335,7 @@ function FullScreenViewer({
           fill
           sizes="100vw"
           priority
+          unoptimized={current.url.endsWith(".svg")}
           className="pointer-events-none object-contain p-3 sm:p-8"
         />
 
@@ -364,6 +367,7 @@ function FullScreenViewer({
                 width={112}
                 height={112}
                 sizes="56px"
+                unoptimized={image.url.endsWith(".svg")}
                 className="h-full w-full object-cover"
               />
             </button>

@@ -94,6 +94,39 @@ export function SizeGuide({ guide }: { guide: Guide }) {
           <p className="mt-5 text-sm leading-relaxed text-ink-muted">
             Measure around the fullest part of your chest, then match the “Suitable for chest” row.
           </p>
+
+          {/* The supplied AZMIQ chart artwork, and how to measure. Plain
+              img: these are SVG-wrapped artwork, already sized. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={guide.chartImage.url}
+            alt={guide.chartImage.alt}
+            width={guide.chartImage.width}
+            height={guide.chartImage.height}
+            loading="lazy"
+            className="mt-6 w-full rounded-md border border-border"
+          />
+          {guide.measureImage ? (
+            <>
+              <h3 className="mt-7 font-serif text-xl text-ink">How to measure</h3>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={guide.measureImage.url}
+                alt={guide.measureImage.alt}
+                width={guide.measureImage.width}
+                height={guide.measureImage.height}
+                loading="lazy"
+                className="mt-3 w-full max-w-md rounded-md border border-border bg-white"
+              />
+              <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-muted">
+                <li>Chest: relax your arms at your sides and pull the tape around the fullest part of the bust.</li>
+                <li>Waist: measure the natural waist, usually about 1 inch above the belly button, keeping the tape slightly loose.</li>
+                <li>Hips: measure around the end of the jacket area, keeping the tape slightly loose.</li>
+                <li>Sleeves: from the top of the shoulder to the wrist.</li>
+                <li>Shoulder: from shoulder tip to shoulder tip.</li>
+              </ul>
+            </>
+          ) : null}
         </div>
       </dialog>
     </>

@@ -103,6 +103,22 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
     ),
   ].join(", ");
 
+  const sizeGuide = sizeGuideFor(product);
+  // The size chart (and how to measure, for women's) close the gallery, so
+  // they are there before the size choice as well as in the size-guide dialog.
+  const galleryImages = sizeGuide
+    ? [
+        ...product.images,
+        { ...sizeGuide.chartImage, kind: "size-guide", colour: null },
+        ...(sizeGuide.measureImage
+          ? [{ ...sizeGuide.measureImage, kind: "size-guide", colour: null }]
+          : []),
+      ]
+    : product.images;
+  const apparelSizes = [
+    ...new Set(product.variants.map((v) => sizeOf(v.title))),
+  ].join(", ");
+
   const primaryCategory = product.categorySlugs[0];
   const categoryTitle = primaryCategory
     ? primaryCategory.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
@@ -126,7 +142,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       {/* ------------------------------------------------- BUY BOX */}
       <div className="container-page grid grid-cols-1 gap-10 pb-24 pt-6 md:gap-12 md:pt-8 lg:grid-cols-2 lg:gap-20">
         <div>
-          <Gallery images={product.images} title={product.title} initialColour={openingColour(product)} />
+          <Gallery images={galleryImages} title={product.title} initialColour={openingColour(product)} />
           {model3d ? <View3D model={model3d} title={product.title} /> : null}
         </div>
 
@@ -149,7 +165,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
           <p className="mb-6 leading-relaxed text-ink-muted">{product.summary}</p>
 
-          <PurchasePanel product={product} sizeGuide={sizeGuideFor(product.slug)} />
+          <PurchasePanel product={product} sizeGuide={sizeGuide} />
 
           {/* Reassurance, stated plainly and only once. */}
           <ul className="mt-8 grid gap-3 border-t border-border pt-7 text-sm sm:grid-cols-2">
@@ -244,7 +260,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 ? [
                     ["Material", product.material],
                     ["Finish", product.finish],
-                    ["Sizes", product.variants.map((v) => v.title).join(", ")],
+                    ["Colours", colourList || null],
+                    ["Sizes", apparelSizes],
                     ["Weight", product.weightGrams ? `${product.weightGrams}g` : null],
                     ["Fit", "Tailored modern fit"],
                     ["Lining", "Fully lined"],
