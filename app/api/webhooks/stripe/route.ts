@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type Stripe from "stripe";
 import { db } from "@/db";
 import * as t from "@/db/schema";
@@ -148,15 +148,27 @@ async function handleSucceeded(intent: Stripe.PaymentIntent) {
         .where(eq(t.discounts.code, order.discountCode))
         .limit(1);
       if (discount) {
-        await tx
+        // Count the redemption only while the code is under its usage
+        // limit, in the same statement that checks it: a single-use code
+        // (usageLimit 1, e.g. the abandoned-basket 5% code) can never be
+        // counted twice, even if two payments race.
+        const counted = await tx
           .update(t.discounts)
           .set({ usedCount: sql`${t.discounts.usedCount} + 1` })
-          .where(eq(t.discounts.id, discount.id));
-        await tx.insert(t.discountRedemptions).values({
-          discountId: discount.id,
-          orderId: order.id,
-          email: order.email,
-        });
+          .where(
+            and(
+              eq(t.discounts.id, discount.id),
+              sql`(${t.discounts.usageLimit} is null or ${t.discounts.usedCount} < ${t.discounts.usageLimit})`,
+            ),
+          )
+          .returning({ id: t.discounts.id });
+        if (counted.length > 0) {
+          await tx.insert(t.discountRedemptions).values({
+            discountId: discount.id,
+            orderId: order.id,
+            email: order.email,
+          });
+        }
       }
     }
 

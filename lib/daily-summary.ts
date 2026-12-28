@@ -56,7 +56,8 @@ export async function sendYesterdaySummary(now = new Date()) {
   const [abandoned] = await rows(sql`
     select count(*)::int as abandoned,
       coalesce(sum(case when currency = 'GBP' then grand_total else 0 end), 0)::int as value,
-      count(*) filter (where recovery_sent_at >= ${day} and recovery_sent_at < ${nextDay})::int as reminders
+      (count(*) filter (where recovery_sent_at >= ${day} and recovery_sent_at < ${nextDay})
+        + count(*) filter (where recovery_second_sent_at >= ${day} and recovery_second_sent_at < ${nextDay}))::int as reminders
     from orders
     where status = 'pending' and payment_method = 'card'
       and created_at >= ${day} and created_at < ${nextDay}

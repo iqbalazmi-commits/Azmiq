@@ -15,10 +15,17 @@ import type { Currency } from "@/lib/money";
    checkout has already written a pending order for them, so everything needed
    to bring them back exists: who they are, and exactly what they chose.
 
-   Once a day a cron finds those orders and sends ONE reminder with a link that
-   rebuilds the basket on any device. That matters more than it sounds: the
-   reminder is usually opened on a phone, while the basket cookie lives on the
-   laptop they walked away from.
+   An hourly cron finds those orders and sends up to TWO reminders, each with
+   a link that rebuilds the basket on any device. That matters more than it
+   sounds: the reminder is usually opened on a phone, while the basket cookie
+   lives on the laptop they walked away from.
+
+     1. After 1 hour: a plain "your basket is saved" nudge.
+     2. After 24 hours: a final reminder carrying that customer's own
+        single-use 5% discount code, valid for 7 days and tied to their
+        email address. The restore link applies the code automatically.
+
+   There is deliberately no third reminder.
 
    Deliberately excluded:
      - bank-transfer orders. Those customers placed their order; they are not
@@ -35,6 +42,16 @@ const DAY = 24 * HOUR;
 
 /** Give people a real chance to come back on their own first. */
 export const REMIND_AFTER = HOUR;
+/** The 5%-off reminder: a day after the basket was left. */
+export const SECOND_REMIND_AFTER = 24 * HOUR;
+/** ...but never hard on the heels of the first reminder. If the first went
+    late (cron down, basket captured late), the second waits at least this
+    long after it, so the two never land in the same hour. */
+export const SECOND_MIN_GAP_AFTER_FIRST = 12 * HOUR;
+/** How long the 5% code stays usable once issued. */
+export const RECOVERY_CODE_TTL = 7 * DAY;
+/** Discounts store percentage as percent x 100, so 5% is 500. */
+export const RECOVERY_CODE_PERCENT_X100 = 500;
 /** Past this a reminder irritates more than it helps. */
 export const STOP_REMINDING_AFTER = 7 * DAY;
 /** Matches the 30-day basket retention stated in the privacy policy. */
@@ -56,42 +73,64 @@ export const oneClickUnsubscribeUrl = (token: string) =>
 
 /* ------------------------------------------------------------------ SEND */
 
-export async function sendDueReminders(now = new Date()) {
+/** Orders that may be reminded at all, whichever stage they are at:
+    pending card checkouts, not bought since, not opted out, not stale.
+    Excluded in SQL rather than skipped in the loop, so ineligible orders
+    never occupy a batch slot and starve the eligible ones behind them.
+    Built with notExists() rather than raw SQL: an aliased table dropped
+    into a raw sql template renders as the bare alias, which Postgres
+    then reads as a table that does not exist. */
+function remindable(now: Date) {
   const bought = alias(t.orders, "bought");
+  return and(
+    eq(t.orders.status, "pending"),
+    eq(t.orders.paymentMethod, "card"),
+    gt(t.orders.updatedAt, new Date(now.getTime() - STOP_REMINDING_AFTER)),
+    notExists(
+      db
+        .select({ one: sql`1` })
+        .from(t.emailSuppressions)
+        .where(sql`${t.emailSuppressions.email} = lower(${t.orders.email})`),
+    ),
+    notExists(
+      db
+        .select({ one: sql`1` })
+        .from(bought)
+        .where(
+          and(
+            sql`lower(${bought.email}) = lower(${t.orders.email})`,
+            inArray(bought.status, PURCHASED),
+            gte(bought.createdAt, t.orders.createdAt),
+          ),
+        ),
+    ),
+  );
+}
 
+const linksFor = (token: string) => ({
+  restore: restoreUrl(token),
+  unsubscribe: unsubscribeUrl(token),
+  oneClickUnsubscribe: oneClickUnsubscribeUrl(token),
+});
+
+/** A code a person can read off a phone screen and type: no 0/O, 1/I/L. */
+function recoveryCode(): string {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(6);
+  const suffix = [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
+  return `COMEBACK5-${suffix}`;
+}
+
+export async function sendDueReminders(now = new Date()) {
+  /* ---------------------------------------------------------- FIRST (1h) */
   const due = await db
     .select({ id: t.orders.id })
     .from(t.orders)
     .where(
       and(
-        eq(t.orders.status, "pending"),
-        eq(t.orders.paymentMethod, "card"),
+        remindable(now),
         isNull(t.orders.recoverySentAt),
         lt(t.orders.updatedAt, new Date(now.getTime() - REMIND_AFTER)),
-        gt(t.orders.updatedAt, new Date(now.getTime() - STOP_REMINDING_AFTER)),
-        // Excluded in SQL rather than skipped in the loop, so ineligible orders
-        // never occupy a batch slot and starve the eligible ones behind them.
-        // Built with notExists() rather than raw SQL: an aliased table dropped
-        // into a raw sql template renders as the bare alias, which Postgres
-        // then reads as a table that does not exist.
-        notExists(
-          db
-            .select({ one: sql`1` })
-            .from(t.emailSuppressions)
-            .where(sql`${t.emailSuppressions.email} = lower(${t.orders.email})`),
-        ),
-        notExists(
-          db
-            .select({ one: sql`1` })
-            .from(bought)
-            .where(
-              and(
-                sql`lower(${bought.email}) = lower(${t.orders.email})`,
-                inArray(bought.status, PURCHASED),
-                gte(bought.createdAt, t.orders.createdAt),
-              ),
-            ),
-        ),
       ),
     )
     .orderBy(t.orders.updatedAt)
@@ -116,11 +155,7 @@ export async function sendDueReminders(now = new Date()) {
     // Nothing to bring back. The claim stays, so this order is never retried.
     if (items.length === 0) continue;
 
-    const ok = await sendBasketReminder(order, items, {
-      restore: restoreUrl(token),
-      unsubscribe: unsubscribeUrl(token),
-      oneClickUnsubscribe: oneClickUnsubscribeUrl(token),
-    });
+    const ok = await sendBasketReminder(order, items, linksFor(token));
     if (ok) {
       sent++;
       continue;
@@ -134,7 +169,116 @@ export async function sendDueReminders(now = new Date()) {
       .where(eq(t.orders.id, id));
   }
 
-  return { due: due.length, sent, failed };
+  /* ------------------------------------------------- SECOND (24h, 5% off) */
+  const secondDue = await db
+    .select({ id: t.orders.id })
+    .from(t.orders)
+    .where(
+      and(
+        remindable(now),
+        // First reminder already sent, second not yet.
+        sql`${t.orders.recoverySentAt} is not null`,
+        isNull(t.orders.recoverySecondSentAt),
+        lt(t.orders.updatedAt, new Date(now.getTime() - SECOND_REMIND_AFTER)),
+        lt(t.orders.recoverySentAt, new Date(now.getTime() - SECOND_MIN_GAP_AFTER_FIRST)),
+      ),
+    )
+    .orderBy(t.orders.updatedAt)
+    .limit(BATCH_SIZE);
+
+  let secondSent = 0;
+  let secondFailed = 0;
+
+  for (const { id } of secondDue) {
+    const items = await db.select().from(t.orderItems).where(eq(t.orderItems.orderId, id));
+    if (items.length === 0) {
+      // Nothing to bring back: claim the stage so it is never retried.
+      await db
+        .update(t.orders)
+        .set({ recoverySecondSentAt: now })
+        .where(and(eq(t.orders.id, id), isNull(t.orders.recoverySecondSentAt)));
+      continue;
+    }
+
+    const expiresAt = new Date(now.getTime() + RECOVERY_CODE_TTL);
+
+    // Claim the stage and issue the code in one transaction, so a code can
+    // never exist without its basket (or the other way round), and two
+    // overlapping runs cannot issue two codes for one basket. The partial
+    // unique index on discounts.source_order_id is the belt to this brace.
+    let claimed: { order: typeof t.orders.$inferSelect; code: string } | null = null;
+    for (let attempt = 0; attempt < 5 && !claimed; attempt++) {
+      const code = recoveryCode();
+      try {
+        claimed = await db.transaction(async (tx) => {
+          const [order] = await tx
+            .update(t.orders)
+            .set({ recoverySecondSentAt: now, recoveryDiscountCode: code })
+            .where(and(eq(t.orders.id, id), isNull(t.orders.recoverySecondSentAt)))
+            .returning();
+          if (!order) return null;
+          await tx.insert(t.discounts).values({
+            code,
+            type: "percentage",
+            value: RECOVERY_CODE_PERCENT_X100,
+            currency: order.currency,
+            startsAt: now,
+            endsAt: expiresAt,
+            // Single-use, enforced by the cart check on usedCount and the
+            // Stripe webhook counting the redemption exactly once.
+            usageLimit: 1,
+            oncePerCustomer: true,
+            assignedEmail: order.email.toLowerCase(),
+            sourceOrderId: order.id,
+          });
+          return { order, code };
+        });
+      } catch {
+        // Code collision (unique index on discounts.code): roll back and
+        // try a fresh code. Anything else also lands here and is retried a
+        // bounded number of times before the next hourly run takes over.
+        claimed = null;
+      }
+    }
+    if (!claimed) continue;
+
+    const { order, code } = claimed;
+    // Same restore token as the first reminder, so the earlier email's link
+    // keeps working and now applies the code too. A token is always set by
+    // the first stage; mint one defensively if it is somehow missing.
+    let token = order.recoveryToken;
+    if (!token) {
+      token = randomBytes(24).toString("base64url");
+      await db.update(t.orders).set({ recoveryToken: token }).where(eq(t.orders.id, id));
+    }
+
+    const ok = await sendBasketReminder(order, items, linksFor(token), { code, expiresAt });
+    if (ok) {
+      secondSent++;
+      continue;
+    }
+
+    // The mail did not go. Release the claim and withdraw the code, so the
+    // next run issues a fresh one rather than emailing a code whose expiry
+    // has been quietly ticking since a send that never happened.
+    secondFailed++;
+    await db.transaction(async (tx) => {
+      await tx.delete(t.discounts).where(eq(t.discounts.code, code));
+      await tx
+        .update(t.orders)
+        .set({ recoverySecondSentAt: null, recoveryDiscountCode: null })
+        .where(eq(t.orders.id, id));
+    });
+  }
+
+  return {
+    due: due.length,
+    sent,
+    failed,
+    secondDue: secondDue.length,
+    secondSent,
+    secondFailed,
+  };
 }
 
 /* --------------------------------------------------------------- RESTORE */
@@ -205,9 +349,18 @@ export async function restoreBasketFromToken(token: string): Promise<RestoreResu
     added++;
   }
 
-  // Bring their code back too, but never overwrite one already on the basket.
-  // It is revalidated on every basket read, so an expired code simply drops.
-  if (order.discountCode) {
+  // Bring their code back too. The 24-hour 5% code wins over anything
+  // already on the basket: the email promised the link applies it. Any
+  // other code from the original checkout is restored only into an empty
+  // slot, never over one the customer has since chosen. Either way the
+  // code is revalidated on every basket read, so an expired or already
+  // redeemed code simply drops.
+  if (order.recoveryDiscountCode) {
+    await db
+      .update(t.carts)
+      .set({ discountCode: order.recoveryDiscountCode })
+      .where(eq(t.carts.id, cart.id));
+  } else if (order.discountCode) {
     await db
       .update(t.carts)
       .set({ discountCode: order.discountCode })

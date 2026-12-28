@@ -534,6 +534,9 @@ export async function sendBasketReminder(
   order: Order,
   items: OrderItem[],
   links: { restore: string; unsubscribe: string; oneClickUnsubscribe: string },
+  /** Present only on the 24-hour reminder: the customer's own single-use
+      5% code and when it stops working. */
+  offer?: { code: string; expiresAt: Date },
 ): Promise<boolean> {
   const currency = order.currency as Currency;
   const name = (order.shippingAddress as Record<string, string> | null)?.name?.trim();
@@ -553,48 +556,68 @@ export async function sendBasketReminder(
     )
     .join("");
 
+  const expiryLabel = offer
+    ? offer.expiresAt.toLocaleDateString("en-GB", {
+        timeZone: "Europe/London", day: "numeric", month: "long", year: "numeric",
+      })
+    : null;
+  const offerHtml = offer
+    ? `<div style="margin:24px 0 0;padding:18px 20px;border:1px dashed ${COPPER};border-radius:4px;text-align:center;">
+        <div style="font-size:13px;color:${MUTED};">Here is 5% off, just for you</div>
+        <div style="margin:8px 0 4px;font-size:24px;letter-spacing:2px;color:${INK};">${escapeHtml(offer.code)}</div>
+        <div style="font-size:13px;color:${MUTED};line-height:1.6;">
+          The button below applies it for you, or enter the code in your basket.
+          It can be used once, with this email address, until ${expiryLabel}.
+        </div>
+      </div>`
+    : "";
+
   const body = `
-    <h1 style="margin:0 0 8px;font-size:24px;font-weight:400;">Your basket is saved</h1>
+    <h1 style="margin:0 0 8px;font-size:24px;font-weight:400;">${offer ? "5% off your basket" : "Your basket is saved"}</h1>
     <div style="width:48px;height:1px;background:${COPPER};margin:16px 0 20px;"></div>
     <p style="margin:0 0 22px;color:${MUTED};line-height:1.7;">
       ${firstName ? `${escapeHtml(firstName)}, you` : "You"} were nearly there. Everything you chose is still
-      waiting, and one click brings it back &mdash; on this device or any other.
+      waiting, and one click brings it back &mdash; on this device or any other.${offer ? " As a thank-you for coming back, take 5% off." : ""}
     </p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
       ${rows}
       <tr><td style="padding:12px 0;font-size:15px;">Basket total</td>
           <td align="right" style="padding:12px 0;font-size:15px;">${formatMoney(order.subtotal, currency)}</td></tr>
     </table>
+    ${offerHtml}
     <p style="margin:26px 0 0;">
-      <a href="${links.restore}" style="display:inline-block;background:${TEAL};color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:4px;">Return to your basket</a>
+      <a href="${links.restore}" style="display:inline-block;background:${TEAL};color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:4px;">${offer ? "Return and apply 5% off" : "Return to your basket"}</a>
     </p>
     <p style="margin:22px 0 0;font-size:13px;color:${MUTED};line-height:1.7;">
       Prices and stock are checked again when you return, so what you see then is what you pay.
     </p>
     <p style="margin:18px 0 0;font-size:12px;color:${MUTED};line-height:1.7;">
-      This is the only reminder we will send about this basket.
+      ${offer ? "This is the last reminder we will send about this basket." : "We may send one final reminder about this basket."}
       <a href="${links.unsubscribe}" style="color:${MUTED};">Stop basket reminders</a>.
     </p>`;
 
-  const text = `Your basket is saved.
+  const text = `${offer ? "5% off your basket." : "Your basket is saved."}
 
 ${firstName ? `${firstName}, you` : "You"} were nearly there. Everything you chose is still waiting:
 
 ${items.map((i) => `${i.productTitle} (${i.variantTitle}) x${i.quantity}  ${formatMoney(i.lineTotal, currency)}`).join("\n")}
 
 Basket total: ${formatMoney(order.subtotal, currency)}
-
+${offer ? `
+Your 5% off code: ${offer.code}
+The link below applies it for you, or enter the code in your basket. It can be used once, with this email address, until ${expiryLabel}.
+` : ""}
 Return to your basket: ${links.restore}
 
 Prices and stock are checked again when you return.
 
-This is the only reminder we will send about this basket.
+${offer ? "This is the last reminder we will send about this basket." : "We may send one final reminder about this basket."}
 Stop basket reminders: ${links.unsubscribe}`;
 
   return send({
     to: order.email,
-    subject: "Your AZMIQ basket is saved",
-    html: shell("Your basket is saved", body),
+    subject: offer ? "5% off your AZMIQ basket" : "Your AZMIQ basket is saved",
+    html: shell(offer ? "5% off your basket" : "Your basket is saved", body),
     text,
     headers: {
       "List-Unsubscribe": `<${links.oneClickUnsubscribe}>`,
