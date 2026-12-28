@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight, BadgePercent, Boxes, ChartColumn, CreditCard, LayoutDashboard, LayoutList,
-  MessageSquareQuote, Package, RotateCcw, Users, Warehouse,
+  MessageSquareQuote, MousePointerClick, Package, RotateCcw, Users, Warehouse,
 } from "lucide-react";
 
 /* The admin menu, grouped the way the work is: selling, the catalogue, and
@@ -17,6 +17,7 @@ const GROUPS = [
       { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
       { href: "/admin/orders", label: "Orders", Icon: Package },
       { href: "/admin/sales", label: "Sales", Icon: ChartColumn },
+      { href: "/admin/visits", label: "Visits & carts", Icon: MousePointerClick },
       { href: "/admin/customers", label: "Customers", Icon: Users },
       { href: "/admin/returns", label: "Returns", Icon: RotateCcw },
     ],

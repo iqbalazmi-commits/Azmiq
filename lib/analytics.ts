@@ -80,7 +80,69 @@ export function toMajorUnits(minor: number, exponent = 2): number {
   return Number((minor / 10 ** exponent).toFixed(exponent));
 }
 
+/* First-party copy of the funnel for the admin Visits dashboard, so the
+   owner can see visits without depending on GA4 being configured. Same
+   analytics consent gate as GA; the server checks the consent cookie again
+   and stores no IP, user agent or email. The session id is random per tab
+   (sessionStorage, gone when the tab closes) and hashed server-side with
+   the date, so visits can be counted but nobody can be followed. */
+const SESSION_KEY = "azmiq_visit_session";
+
+function sessionId(): string {
+  try {
+    let id = sessionStorage.getItem(SESSION_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      sessionStorage.setItem(SESSION_KEY, id);
+    }
+    return id;
+  } catch {
+    return "no-storage";
+  }
+}
+
+function sourceLabel(): string | undefined {
+  try {
+    const utm = new URLSearchParams(location.search).get("utm_source");
+    if (utm) return utm.slice(0, 100);
+    if (document.referrer) {
+      const host = new URL(document.referrer).hostname;
+      if (host && host !== location.hostname) return host;
+    }
+  } catch { /* best effort */ }
+  return undefined;
+}
+
+export function trackFirstParty(
+  event: "page_view" | "view_item" | "add_to_cart" | "begin_checkout",
+  extra: { productTitle?: string; valueMinor?: number; currency?: string } = {},
+) {
+  if (!canTrack()) return;
+  if (location.pathname.startsWith("/admin")) return;
+  try {
+    void fetch("/api/analytics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        event,
+        session: sessionId(),
+        path: location.pathname,
+        source: sourceLabel(),
+        ...extra,
+      }),
+    }).catch(() => { /* analytics must never break the shop */ });
+  } catch { /* ignore */ }
+}
+
 export function track(event: "view_item" | "add_to_cart" | "begin_checkout" | "view_cart" | "select_item", payload: Payload) {
+  if (event === "view_item" || event === "add_to_cart" || event === "begin_checkout") {
+    trackFirstParty(event, {
+      productTitle: payload.items[0]?.item_name,
+      valueMinor: Math.round(payload.value * 100),
+      currency: payload.currency,
+    });
+  }
   if (canTrack()) whenReady("gtag", (gtag) => gtag("event", event, payload));
 
   const metaEvent = META_EVENT[event];
