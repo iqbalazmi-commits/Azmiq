@@ -48,7 +48,7 @@ export function Media({
         priority={priority}
         // Above-the-fold imagery must not be lazy - it is usually the LCP.
         loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
+        fetchPriority={priority ? "high" : "low"}
         unoptimized={isVector}
         className={cn("h-full w-full object-cover", imgClassName)}
       />

@@ -22,6 +22,10 @@ const nextConfig = {
     // Imported Amazon jacket photography is hosted on Amazon's CDN.
     // Without this, next/image rejects those external URLs and cards render blank.
     remotePatterns: [{ protocol: "https", hostname: "m.media-amazon.com" }],
+    // Optimised images were revalidated after Next's 60-second default.
+    // A week keeps repeat visits fast; a replaced photo at the same URL can
+    // take up to that long to refresh in the optimiser cache.
+    minimumCacheTTL: 604800,
   },
   // A page waiting on a busy production database gets 3 minutes rather than
   // Next's default 60 seconds before the build gives up on it (the 14 Dec
@@ -93,6 +97,11 @@ const nextConfig = {
       {
         // Generated artwork and fonts are immutable and content-addressed.
         source: "/images/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        // Hashed build assets (JS/CSS/fonts) never change at the same URL.
+        source: "/_next/static/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {

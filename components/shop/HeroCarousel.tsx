@@ -58,14 +58,23 @@ export function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       {slides.map((s, i) => {
         const isCurrent = i === index;
         const isPrev = i === prev && prev !== index;
+        const isNext = i === (index + 1) % slides.length;
+        // Only the outgoing, current and next slides are in the DOM. Stacked
+        // opacity-0 slides are still in the viewport, so lazy loading alone
+        // does not stop the browser downloading every slide up front.
+        if (!isCurrent && !isPrev && !isNext) return null;
         return (
           <Image
             key={s.src}
             src={s.src}
             alt={isCurrent ? s.alt : ""}
             fill
-            sizes="100vw"
+            // The carousel is the right-hand column (56-58% of the width) on
+            // desktop and full width stacked on mobile — not 100vw always.
+            sizes="(min-width: 1280px) 58vw, (min-width: 768px) 56vw, 100vw"
             priority={i === 0}
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : "low"}
             aria-hidden={!isCurrent}
             style={{ zIndex: isCurrent ? 2 : isPrev ? 1 : 0 }}
             className={

@@ -13,14 +13,18 @@ import { CardPrice } from "./CardPrice";
 export function ProductCard({
   product,
   priority = false,
+  hoverImage = true,
   sizes = "(min-width: 1280px) 24vw, (min-width: 768px) 32vw, 46vw",
 }: {
   product: CatalogueProduct;
   priority?: boolean;
+  // The hover cross-fade costs a second <img> per card. Homepage rows turn
+  // it off (touch shoppers never hover); collection grids keep it.
+  hoverImage?: boolean;
   sizes?: string;
 }) {
   const hero = product.images[0];
-  const alt = product.images.find((i) => i.kind === "lifestyle") ?? product.images[1];
+  const alt = hoverImage ? (product.images.find((i) => i.kind === "lifestyle") ?? product.images[1]) : undefined;
   const dearest = product.variants.reduce(
     (max, v) => (v.price.amount > max.price.amount ? v : max),
     product.variants[0],
