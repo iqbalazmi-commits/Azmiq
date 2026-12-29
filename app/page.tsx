@@ -1,15 +1,21 @@
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import { Globe, Sparkles, ShieldCheck, ArrowRight, PackageCheck, RotateCcw } from "lucide-react";
 import { Media } from "@/components/ui/Media";
 import { ButtonLink } from "@/components/ui/Button";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { HeroCarousel, type HeroSlide } from "@/components/shop/HeroCarousel";
-import { LeatherJacketCarousel } from "@/components/shop/LeatherJacketCarousel";
 import { EdgeScrollRow } from "@/components/shop/EdgeScrollRow";
 import { getCatalogue } from "@/lib/data";
 import { SITE } from "@/lib/site";
 import type { CatalogueProduct } from "@/lib/data";
+
+// Below the fold: split its JS out of the homepage bundle. SSR stays on, so
+// the first slide is still in the HTML and there is no layout shift.
+const LeatherJacketCarousel = dynamic(() =>
+  import("@/components/shop/LeatherJacketCarousel").then((m) => m.LeatherJacketCarousel),
+);
 
 export const metadata: Metadata = {
   // "absolute" skips the "| AZMIQ" template, which would repeat the brand.
@@ -63,9 +69,16 @@ export default async function HomePage() {
   // Rendered once in GBP and cached; prices switch to the visitor's currency
   // in the browser. Reading cookies here would make this page run per visit.
   const products = await getCatalogue();
+  // Homepage rows are teasers, not the catalogue: cap each one so the HTML
+  // and image count stay bounded as the catalogue grows (88 <img> tags and a
+  // 367 KB document before this cap). Full ranges live on collection pages,
+  // linked from each row.
+  const ROW_LIMIT = 8;
   const featured = products.filter((p) => p.featured);
-  const carousel = featured.length >= 4 ? featured : products;
-  const copper = products.filter((p) => p.categorySlugs.some((s) => s.includes("copper")));
+  const carousel = (featured.length >= 4 ? featured : products).slice(0, ROW_LIMIT);
+  const copper = products
+    .filter((p) => p.categorySlugs.some((s) => s.includes("copper")))
+    .slice(0, ROW_LIMIT);
   // Leather carousel: jackets/coats for men and women only — never bags,
   // wallets or other leather goods that may join the catalogue later.
   const leather = products
@@ -82,7 +95,15 @@ export default async function HomePage() {
     });
   // Hero leather slides: men's and women's leather jackets only, cycling
   // in the hero image area itself; copper hero slides stay first.
-  const leatherHeroSlides = leather.flatMap((p) => {
+  // Hero rotation only: two men's and two women's jackets. Every jacket in
+  // the catalogue used to be a hero slide, and stacked hero images all sit
+  // in the viewport, so the browser downloaded all of them up front.
+  const isWomens = (p: CatalogueProduct) => /womens|women/.test(`${p.slug} ${p.title}`.toLowerCase());
+  const heroLeather = [
+    ...leather.filter((p) => !isWomens(p)).slice(0, 2),
+    ...leather.filter(isWomens).slice(0, 2),
+  ];
+  const leatherHeroSlides = heroLeather.flatMap((p) => {
     const img = p.images[0];
     return img ? [{ src: img.url, alt: p.title, width: img.width, height: img.height }] : [];
   });
@@ -210,7 +231,13 @@ export default async function HomePage() {
                     alt=""
                     width={img.width}
                     height={img.height}
-                    sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
+                    sizes={
+                      i === 0
+                        ? "(min-width: 1280px) 52rem, (min-width: 768px) 64vw, 100vw"
+                        : i === 3
+                          ? "(min-width: 1280px) 80rem, (min-width: 768px) 96vw, 100vw"
+                          : "(min-width: 1280px) 26rem, (min-width: 768px) 32vw, 100vw"
+                    }
                     aspect="none"
                     className="absolute inset-0 -z-10 h-full"
                     imgClassName={
@@ -258,9 +285,9 @@ export default async function HomePage() {
         </div>
 
         <EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8 [scroll-padding-left:2rem]" label="Featured products">
-          {carousel.map((product, i) => (
+          {carousel.map((product) => (
             <div key={product.id} className="w-[16rem] sm:w-[18.5rem]">
-              <ProductCard product={product} priority={i < 3} sizes="18.5rem" />
+              <ProductCard product={product} hoverImage={false} sizes="(min-width: 640px) 18.5rem, 16rem" />
             </div>
           ))}
           <Link
@@ -297,7 +324,7 @@ export default async function HomePage() {
           {/* Drifts gently as the page scrolls (ScrollEffects). */}
           <div data-parallax="0.06">
             <LeatherJacketCarousel
-              slides={leather.flatMap((p) => {
+              slides={leather.slice(0, 6).flatMap((p) => {
                 const img = p.images[0];
                 return img ? [{ src: img.url, alt: p.title, label: p.title, href: `/products/${p.slug}` }] : [];
               })}
@@ -308,10 +335,10 @@ export default async function HomePage() {
 
 
       {/* COPPER COLLECTION */}
-      {copper.length ? (<section className="bg-surface-sunken py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Copper collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Hand-hammered, pure copper</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Copper collection">{copper.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</EdgeScrollRow></section>) : null}
+      {copper.length ? (<section className="bg-surface-sunken py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Copper collection</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Hand-hammered, pure copper</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Copper collection">{copper.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} hoverImage={false} sizes="(min-width: 640px) 18.5rem, 16rem" /></div>))}<Link href="/collections/copper-water-bottles" className="group flex w-[16rem] shrink-0 flex-col items-center justify-center gap-4 rounded-lg border border-border bg-surface text-center transition-colors hover:border-border-strong sm:w-[18.5rem]"><span className="flex h-12 w-12 items-center justify-center rounded-pill bg-accent text-ink-on-brand transition-transform duration-300 group-hover:scale-105"><ArrowRight size={20} aria-hidden="true" /></span><span className="text-sm font-medium text-ink">Shop all copper</span></Link></EdgeScrollRow></section>) : null}
 
       {/* LEATHER COLLECTION */}
-      {leather.length ? (<section className="py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Men&rsquo;s &amp; women&rsquo;s leather jackets</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Lambskin jackets, very lightweight</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Men's and women's leather jackets">{leather.map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} sizes="18.5rem" /></div>))}</EdgeScrollRow></section>) : null}
+      {leather.length ? (<section className="py-24"><div className="container-page"><p className="eyebrow text-ink-muted">Men&rsquo;s &amp; women&rsquo;s leather jackets</p><h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">Lambskin jackets, very lightweight</h2></div><EdgeScrollRow className="scroll-x mt-12 gap-7 px-5 pb-3 md:px-8" label="Men's and women's leather jackets">{leather.slice(0, ROW_LIMIT).map((product)=>(<div key={product.id} className="w-[16rem] sm:w-[18.5rem]"><ProductCard product={product} hoverImage={false} sizes="(min-width: 640px) 18.5rem, 16rem" /></div>))}<Link href="/collections/leather-jackets" className="group flex w-[16rem] shrink-0 flex-col items-center justify-center gap-4 rounded-lg border border-border bg-surface text-center transition-colors hover:border-border-strong sm:w-[18.5rem]"><span className="flex h-12 w-12 items-center justify-center rounded-pill bg-accent text-ink-on-brand transition-transform duration-300 group-hover:scale-105"><ArrowRight size={20} aria-hidden="true" /></span><span className="text-sm font-medium text-ink">Shop all leather jackets</span></Link></EdgeScrollRow></section>) : null}
 
       {/* REVIEWS / FAQ */}
       <section className="container-page py-24">

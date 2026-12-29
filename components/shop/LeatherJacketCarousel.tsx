@@ -14,7 +14,9 @@ export function LeatherJacketCarousel({slides}:{slides:LeatherSlide[]}){
  const go=(d:number)=>setIndex(i=>(i+d+slides.length)%slides.length);
  const s=slides[index];
  return <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface-raised" aria-roledescription="carousel" aria-label="Men's and women's leather jackets" onMouseEnter={()=>setHovering(true)} onMouseLeave={()=>setHovering(false)}>
-  {slides.map((slide,i)=><Image key={slide.src} src={slide.src} alt={i===index?slide.alt:""} fill sizes="(min-width:1024px) 46vw, 90vw" aria-hidden={i!==index} className={"object-contain object-center transition-opacity duration-700 "+(i===index?"opacity-100":"opacity-0")} />)}
+  {/* Only current + next in the DOM: stacked hidden slides would otherwise
+      all download when this section scrolls into view. */}
+  {slides.map((slide,i)=> i===index || i===(index+1)%slides.length ? <Image key={slide.src} src={slide.src} alt={i===index?slide.alt:""} fill sizes="(min-width:1024px) 46vw, 90vw" loading="lazy" fetchPriority="low" aria-hidden={i!==index} className={"object-contain object-center transition-opacity duration-700 "+(i===index?"opacity-100":"opacity-0")} /> : null)}
   <Link href={s.href} className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/70 to-transparent p-5 pt-14 text-sm font-medium text-white">{s.label}</Link>
   <button type="button" onClick={()=>go(-1)} aria-label="Previous leather jacket" className="absolute left-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow"><ChevronLeft size={18}/></button>
   <button type="button" onClick={()=>go(1)} aria-label="Next leather jacket" className="absolute right-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow"><ChevronRight size={18}/></button>
