@@ -56,9 +56,11 @@ export const metadata: Metadata = {
   // Search Console asks for this tag to prove the domain is yours. Set
   // NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION and it appears; leave it blank and
   // nothing is rendered.
-  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-    : undefined,
+  verification: {
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      "wi-1tEgkm-7WEkwayN4EV3oZWhSiit0vSl9r68l9AnY",
+  },
   // Meta Business Settings > Brand safety > Domains gives a meta-tag code to
   // prove azmiq.com is yours. Set NEXT_PUBLIC_FACEBOOK_DOMAIN_VERIFICATION to
   // its content= value; blank renders nothing.
