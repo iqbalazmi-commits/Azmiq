@@ -170,6 +170,11 @@ export function productJsonLd(
             lowPrice: decimal(Math.min(...product.variants.map((v) => v.price.amount)), currency),
             highPrice: decimal(Math.max(...product.variants.map((v) => v.price.amount)), currency),
             offerCount: offers.length,
+            // Aggregate availability so AI shopping/search surfaces can tell
+            // at a glance whether any variant can be bought.
+            availability: product.variants.some((v) => v.available)
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
             offers,
           },
     ...(average !== null

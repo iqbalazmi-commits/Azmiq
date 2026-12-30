@@ -1,0 +1,27 @@
+# AZMIQ
+
+> AZMIQ is a UK online store for lightweight lambskin leather jackets and hand-hammered pure copper products (bottles, jugs, cups and accessories), plus kitchen, shoes and gift sets. Prices are in GBP. UK delivery is free and takes 10-14 calendar days.
+
+## Key collections
+
+- [All products](https://azmiq.com/collections/all): the full AZMIQ catalogue
+- [Leather jackets](https://azmiq.com/collections/leather-jackets): men's and women's lambskin leather jackets
+- [Copper water bottles](https://azmiq.com/collections/copper-water-bottles): pure copper bottles
+- [Copper jugs & pitchers](https://azmiq.com/collections/copper-jugs-pitchers)
+- [Copper accessories](https://azmiq.com/collections/copper-accessories)
+- [Kitchen utensils](https://azmiq.com/collections/kitchen-utensils)
+- [Shoes](https://azmiq.com/collections/shoes)
+- [Wellness gift sets](https://azmiq.com/collections/wellness-gift-sets)
+
+## Shopping facts
+
+- Website: https://azmiq.com
+- Currency: GBP
+- UK delivery: free, 10-14 calendar days
+- Contact: shop@azmiq.com
+- Product pages show the current price, availability and delivery estimate, with Product/Offer structured data.
+
+## Machine-readable catalogue
+
+- [Product feed](https://azmiq.com/feed.xml): product feed with prices, availability and UK shipping
+- [Sitemap](https://azmiq.com/sitemap.xml): all collections and product pages
