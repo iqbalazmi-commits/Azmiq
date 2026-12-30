@@ -26,7 +26,7 @@ export type ContentPage = {
   sections: ContentSection[];
 };
 
-export const LAST_UPDATED = "19 December 2026";
+export const LAST_UPDATED = "30 December 2026";
 
 export const POLICY_SLUGS = ["privacy", "terms", "refunds", "shipping", "cookies"] as const;
 export type PolicySlug = (typeof POLICY_SLUGS)[number];
@@ -55,7 +55,7 @@ export const CONTENT: Record<string, ContentPage> = {
           "When you pay: nothing. Card details go directly to Stripe and never reach our servers. We store only Stripe's reference for the payment, so we can issue a refund.",
           "When you subscribe to emails: your email address, and which emails you opened. Lawful basis: consent, which you can withdraw in one click from any email.",
           "When you browse with analytics accepted: pages viewed, products looked at, baskets started and checkouts begun, counted in our own shop dashboard and through Google Analytics. Our own counting stores no IP address and no identifier that can follow you from one day to the next. Lawful basis: consent. Decline the cookie banner and none of it is collected.",
-          "When you browse with marketing accepted: pages viewed, products added to your basket, checkouts started and purchases made, through the Meta pixel, so we can measure our Facebook and Instagram ads. Lawful basis: consent. Decline marketing cookies and none of it is collected.",
+          "When you browse with marketing accepted: pages viewed, products added to your basket, checkouts started and purchases made, through the Meta pixel, so we can measure our Facebook and Instagram ads. When you buy, our server also tells Meta about the purchase directly, so it still counts if the page is closed: your email, name, phone number and postcode in scrambled (hashed) form, your IP address and browser type, and Meta's own cookies. Lawful basis: consent. Decline marketing cookies and none of it is collected.",
         ],
       },
       {
@@ -297,7 +297,7 @@ export const CONTENT: Record<string, ContentPage> = {
       {
         heading: "Marketing cookies (optional)",
         body: [
-          "The Meta (Facebook and Instagram) pixel, to measure our ads, and Klaviyo, to measure email campaigns and tailor what we send. Nothing is loaded unless you accept.",
+          "The Meta (Facebook and Instagram) pixel, to measure our ads, and Klaviyo, to measure email campaigns and tailor what we send. If you arrived from one of our ads, we also keep Meta's _fbc cookie (the ad click, 90 days) and which campaign you came from (30 days), so a purchase on a later visit is still credited to that ad. Nothing is loaded or stored unless you accept.",
         ],
       },
       {

@@ -148,6 +148,13 @@
       "when": 1798200000000,
       "tag": "0020_abandoned_cart_24h_discount",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798300000000,
+      "tag": "0021_tracking_consent",
+      "breakpoints": true
     }
   ]
 }

@@ -269,6 +269,13 @@ export const orders = pgTable("orders", {
   // recoverySentAt doubles as the first reminder's once-only guard.
   /** First-touch UTM/referrer/landing at checkout (lib/attribution.ts). */
   attribution: jsonb("attribution"),
+  /** The buyer had accepted marketing cookies when they checked out. The
+      server Purchase sent to Meta (Conversions API) goes only when true.
+      False on orders placed before this was recorded. */
+  trackingConsent: boolean("tracking_consent").notNull().default(false),
+  /** Matching data for that Purchase - Meta's _fbc/_fbp cookies, IP address
+      and browser - stored only with marketing consent. */
+  metaMatch: jsonb("meta_match").$type<{ fbc?: string; fbp?: string; ip?: string; userAgent?: string }>(),
   recoveryToken: text("recovery_token"),
   recoverySentAt: timestamp("recovery_sent_at", { withTimezone: true }),
   /** Second (24-hour) reminder, carrying a unique single-use 5% code.
