@@ -54,6 +54,11 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           <section className="rounded-lg border border-border bg-surface-raised p-6">
             <h2 className="font-serif text-xl text-ink">Source</h2>
             <p className="mt-2 text-sm text-ink-muted">{attributionLabel(order.attribution as Attribution | null)}{(order.attribution as Attribution | null)?.landingPage ? ` - landed on ${(order.attribution as Attribution).landingPage}` : ""}</p>
+            <p className="mt-2 text-xs text-ink-muted">
+              {order.trackingConsent
+                ? "Accepted marketing cookies, so Meta can be told about this sale."
+                : "No marketing-cookie consent recorded for this order, so Meta is not told about this sale."}
+            </p>
           </section>
           <section className="rounded-lg border border-border bg-surface-raised p-6">
             <h2 className="font-serif text-xl text-ink">Items</h2>
