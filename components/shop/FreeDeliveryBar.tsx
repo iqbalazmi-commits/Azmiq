@@ -1,5 +1,6 @@
 import { Truck } from "lucide-react";
 import { formatMoney, type Currency } from "@/lib/money";
+import { UK_DELIVERY } from "@/lib/site";
 
 /* "£12 away from free delivery", shown in the basket. The threshold comes from
    the shipping rate in the database (admin-editable), so this never promises a
@@ -26,7 +27,7 @@ export function FreeDeliveryBar({
         <Truck size={17} className="shrink-0 text-ink-wellness" aria-hidden="true" />
         {qualifies ? (
           <span>
-            <strong className="font-medium text-ink-wellness">You&rsquo;ve got free UK delivery.</strong>
+            <strong className="font-medium text-ink-wellness">You&rsquo;ve got {UK_DELIVERY.label.toLowerCase()}.</strong>
           </span>
         ) : (
           <span>

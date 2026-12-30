@@ -185,7 +185,7 @@ export default async function CartPage({
 
           <p className="mt-6 text-center text-xs leading-relaxed text-ink-muted">
             {ukDeliveryFree
-              ? "Delivery outside the UK is added at checkout."
+              ? "Free UK delivery · 10–14 calendar days. Delivery outside the UK is added at checkout."
               : "Delivery is calculated at checkout."}
             <br />
             Secure payment by Stripe. Apple Pay and Google Pay accepted.

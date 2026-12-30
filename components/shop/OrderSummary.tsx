@@ -1,4 +1,5 @@
 import { formatMoney } from "@/lib/money";
+import { UK_DELIVERY } from "@/lib/site";
 import type { CartView } from "@/lib/cart";
 
 /* The totals block: subtotal, savings, discount, delivery and the total the
@@ -49,6 +50,10 @@ export function OrderSummary({
             formatMoney(totals.shippingTotal, currency)
           )}
         </Row>
+
+        {ukDeliveryFree ? (
+          <p className="text-xs text-ink-wellness">{UK_DELIVERY.label}</p>
+        ) : null}
 
         <div className="mt-2 flex items-baseline justify-between border-t border-border pt-4">
           <dt className="font-serif text-lg text-ink">Total</dt>

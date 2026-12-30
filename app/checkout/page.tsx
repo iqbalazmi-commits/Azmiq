@@ -155,7 +155,7 @@ export default async function CheckoutPage() {
             ))}
           </ul>
 
-          <OrderSummary cart={cart} />
+          <OrderSummary cart={cart} ukDeliveryFree={cart.country === "GB"} />
 
           <Link
             href="/cart"
