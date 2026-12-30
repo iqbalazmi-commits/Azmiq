@@ -1,5 +1,5 @@
 import { getCatalogue } from "@/lib/data";
-import { SITE, absoluteUrl } from "@/lib/site";
+import { SITE, UK_DELIVERY, absoluteUrl } from "@/lib/site";
 
 /* ===========================================================================
    GOOGLE MERCHANT CENTER FEED
@@ -26,22 +26,34 @@ function esc(value: string): string {
 
 const money = (minor: number, currency: string) => (minor / 100).toFixed(2) + " " + currency;
 
+/* Imported catalogue copy can still name the original brand (e.g. Helloween
+   jackets). The feed brands every item AZMIQ, so strip that obvious
+   other-brand name from feed title/description rather than sending Google
+   a brand mismatch. This only cleans the feed; the underlying product copy
+   in the database still needs correcting. */
+const cleanFeedText = (value: string) =>
+  value.replace(/\bHelloween\b/gi, SITE.name).replace(/\s+/g, " ").trim();
+
 export async function GET() {
   const products = await getCatalogue("GBP");
   const entries: string[] = [];
 
   for (const product of products) {
-    const image = product.images[0];
-    const extra = product.images.slice(1, 11);
-    const description = (product.seoDescription || product.summary || product.description)
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 4900);
+    // Dedupe by absolute URL: imported variants repeat the same image many
+    // times, and Google treats duplicate additional images as low quality.
+    const imageUrls = [...new Set(product.images.map((i) => absoluteUrl(i.url)))];
+    const image = imageUrls[0];
+    const extra = imageUrls.slice(1, 11);
+    const description = cleanFeedText(
+      product.seoDescription || product.summary || product.description,
+    ).slice(0, 4900);
 
     for (const variant of product.variants) {
-      const name = variant.title && variant.title.toLowerCase() !== "standard"
-        ? product.title + " - " + variant.title
-        : product.title;
+      const name = cleanFeedText(
+        variant.title && variant.title.toLowerCase() !== "standard"
+          ? product.title + " - " + variant.title
+          : product.title,
+      );
 
       // A compare-at above the price means the price IS the sale price, and
       // Google wants the original in price with the discount in sale_price.
@@ -59,8 +71,8 @@ export async function GET() {
           "      <g:title>" + esc(name) + "</g:title>",
           "      <g:description>" + esc(description) + "</g:description>",
           "      <g:link>" + SITE.url + "/products/" + esc(product.slug) + "</g:link>",
-          image ? "      <g:image_link>" + esc(absoluteUrl(image.url)) + "</g:image_link>" : "",
-          ...extra.map((i) => "      <g:additional_image_link>" + esc(absoluteUrl(i.url)) + "</g:additional_image_link>"),
+          image ? "      <g:image_link>" + esc(image) + "</g:image_link>" : "",
+          ...extra.map((url) => "      <g:additional_image_link>" + esc(url) + "</g:additional_image_link>"),
           "      <g:availability>" + (variant.available ? "in_stock" : "out_of_stock") + "</g:availability>",
           priceTag,
           "      <g:brand>" + esc(SITE.name) + "</g:brand>",
@@ -68,10 +80,15 @@ export async function GET() {
           "      <g:mpn>" + esc(variant.sku) + "</g:mpn>",
           "      <g:identifier_exists>no</g:identifier_exists>",
           product.material ? "      <g:material>" + esc(product.material) + "</g:material>" : "",
+          // Free UK delivery, 10-14 calendar days: must match the product
+          // page, basket, checkout and structured data, or Merchant Center
+          // flags a shipping mismatch.
           "      <g:shipping>",
           "        <g:country>GB</g:country>",
-          "        <g:service>Tracked</g:service>",
-          "        <g:price>5.00 GBP</g:price>",
+          "        <g:service>Free UK delivery</g:service>",
+          "        <g:price>0.00 GBP</g:price>",
+          "        <g:min_transit_time>" + UK_DELIVERY.minDays + "</g:min_transit_time>",
+          "        <g:max_transit_time>" + UK_DELIVERY.maxDays + "</g:max_transit_time>",
           "      </g:shipping>",
           "    </item>",
         ].filter(Boolean).join("\n"),

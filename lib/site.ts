@@ -21,6 +21,15 @@ export const SITE = {
   },
 } as const;
 
+/** Azmi-confirmed UK delivery promise, used in the Merchant feed,
+    structured data and visible product/basket/checkout wording so they
+    cannot drift apart. */
+export const UK_DELIVERY = {
+  label: "Free UK delivery · 10–14 calendar days",
+  minDays: 10,
+  maxDays: 14,
+} as const;
+
 /** Absolute URL for a site path, leaving already-absolute external URLs untouched. */
 export function absoluteUrl(pathOrUrl: string): string {
   return /^https?:\/\//i.test(pathOrUrl) ? pathOrUrl : `${SITE.url}${pathOrUrl.startsWith("/") ? "" : "/"}${pathOrUrl}`;

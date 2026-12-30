@@ -1,4 +1,4 @@
-import { SITE, absoluteUrl } from "./site";
+import { SITE, UK_DELIVERY, absoluteUrl } from "./site";
 import { minorUnitExponent } from "./money";
 import type { CatalogueProduct } from "./data";
 import type { Review } from "@/db/schema";
@@ -32,23 +32,46 @@ export type ShippingZoneForSeo = {
   }[];
 };
 
-/* Google wants delivery time split into handling (packing) and transit. The
-   shop publishes one range, 7-11 working days door to door, so the first one
-   to three of those days are counted as handling and the rest as transit. The
-   two always add up to the published range. */
+/* Google wants delivery time split into handling (packing) and transit.
+   For GB the published promise is free delivery in 10-14 calendar days
+   (UK_DELIVERY), so handling is 0 and transit is the full 10-14, matching
+   the Merchant feed and the visible page. Other zones keep the database
+   range, with the first one to three days counted as handling. */
 const HANDLING_MIN = 1;
 const HANDLING_MAX = 3;
 
+function gbShippingDetails(currency: string) {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: "0.00", currency },
+    shippingDestination: [{ "@type": "DefinedRegion", addressCountry: "GB" }],
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+      transitTime: {
+        "@type": "QuantitativeValue",
+        minValue: UK_DELIVERY.minDays,
+        maxValue: UK_DELIVERY.maxDays,
+        unitCode: "DAY",
+      },
+    },
+  };
+}
+
 function shippingDetails(zones: ShippingZoneForSeo[], price: number, currency: string) {
-  return zones.flatMap((zone) => {
+  const details = zones.flatMap((zone) => {
     // The rest-of-world zone has no country list Google could use.
-    const countries = zone.countries.filter((c) => /^[A-Z]{2}$/.test(c));
+    let countries = zone.countries.filter((c) => /^[A-Z]{2}$/.test(c));
     const rate = zone.rates.find((r) => r.currency === currency);
     if (countries.length === 0 || !rate) return [];
+    const gbDetail = countries.includes("GB") ? [gbShippingDetails(currency)] : [];
+    countries = countries.filter((c) => c !== "GB");
+    if (countries.length === 0) return gbDetail;
     const free = rate.freeOver !== null && price >= rate.freeOver;
     const min = rate.minDeliveryDays ?? 7;
     const max = rate.maxDeliveryDays ?? 11;
     return [
+      ...gbDetail,
       {
         "@type": "OfferShippingDetails",
         shippingRate: {
@@ -73,6 +96,14 @@ function shippingDetails(zones: ShippingZoneForSeo[], price: number, currency: s
       },
     ];
   });
+  // Always state the GB offer, even if the shipping tables have no GB row,
+  // so structured data never contradicts the free-UK-delivery promise.
+  const hasGb = details.some((d) =>
+    (Array.isArray(d.shippingDestination) ? d.shippingDestination : [d.shippingDestination]).some(
+      (dest) => dest.addressCountry === "GB",
+    ),
+  );
+  return hasGb ? details : [gbShippingDetails(currency), ...details];
 }
 
 export function productJsonLd(

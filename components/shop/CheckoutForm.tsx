@@ -11,6 +11,7 @@ import { Field, Select } from "@/components/ui/Field";
 import { formatMoney, type Currency } from "@/lib/money";
 import { toMajorUnits, track, trackKlaviyo } from "@/lib/analytics";
 import { readAttribution } from "@/lib/attribution";
+import { UK_DELIVERY } from "@/lib/site";
 
 /* ===========================================================================
    CHECKOUT
@@ -339,6 +340,7 @@ export function CheckoutForm(props: Props) {
           {/* ----------------------------------------------- DELIVERY --- */}
           <fieldset className="mt-10">
             <legend className="font-serif text-2xl text-ink">2. Delivery</legend>
+            <p className="mt-2 text-sm font-medium text-ink-wellness">{UK_DELIVERY.label}</p>
 
             {zone?.rates.length ? (
               <div className="mt-6 flex flex-col gap-3">
@@ -346,7 +348,7 @@ export function CheckoutForm(props: Props) {
                   const selected = rate.id === rateId;
                   const days =
                     rate.minDeliveryDays && rate.maxDeliveryDays
-                      ? `${rate.minDeliveryDays}-${rate.maxDeliveryDays} working days`
+                      ? `${rate.minDeliveryDays}-${rate.maxDeliveryDays} calendar days`
                       : null;
                   return (
                     <label

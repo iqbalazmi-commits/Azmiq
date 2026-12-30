@@ -11,6 +11,7 @@ import { CONSENT_EVENT, readConsentFromDocument } from "@/lib/consent";
 import type { CatalogueProduct } from "@/lib/catalogue";
 import { notifyCookieChange, useLocalPrice } from "@/lib/browser-state";
 import { formatMoney } from "@/lib/money";
+import { UK_DELIVERY } from "@/lib/site";
 import { COLOUR_EVENT } from "./Gallery";
 import { SizeGuide } from "./SizeGuide";
 import type { SizeGuide as SizeGuideData } from "@/lib/size-guides";
@@ -189,6 +190,7 @@ export function PurchasePanel({
           {formatMoney(rangeHigh.amount, rangeHigh.currency)} depending on size
         </p>
       ) : null}
+      <p className="mt-2 text-sm font-medium text-ink-wellness">{UK_DELIVERY.label}</p>
 
       <form id={formId} action={formAction} className="mt-8">
         <input type="hidden" name="variantId" value={variant.id} />
