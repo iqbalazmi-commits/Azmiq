@@ -4,6 +4,8 @@ import { db } from "@/db";
 import * as t from "@/db/schema";
 import { BASE_CURRENCY, SUPPORTED_CURRENCIES, type Currency } from "./money";
 import type { CatalogueProduct, CataloguePrice, CatalogueVariant, PriceAmount } from "./catalogue";
+import { deliveredAmount, deliveredCompareAt } from "./delivered-pricing";
+import { PRESENTMENT_MULTIPLIERS, presentmentPrice } from "./presentment";
 
 export * from "./catalogue";
 
@@ -36,6 +38,7 @@ function pickPrice(
   base: { amount: number; compareAt: number | null },
   rows: { variantId: string; currency: string; amount: number; compareAt: number | null }[],
   currency: Currency,
+  categorySlugs: readonly string[] = [],
 ): CataloguePrice {
   if (currency === BASE_CURRENCY) {
     // Static pages are rendered once, in GBP, for every visitor. Carry the
@@ -45,15 +48,36 @@ function pickPrice(
     for (const c of SUPPORTED_CURRENCIES) {
       if (c === BASE_CURRENCY) continue;
       const r = rows.find((x) => x.variantId === variantId && x.currency === c);
-      if (r) byCurrency[c] = { amount: r.amount, compareAt: r.compareAt };
+      // Shopper price: copper base presentment as-is; other products add
+      // the delivered free-delivery amount (lib/delivered-pricing.ts).
+      // A variant with no stored row (some imported jackets) gets the same
+      // presentment derivation admin would write, so every product shows a
+      // real delivered price in every currency instead of a GBP figure.
+      const amount = r ? r.amount : presentmentPrice(base.amount, PRESENTMENT_MULTIPLIERS[c]);
+      const compareAt = r
+        ? r.compareAt
+        : base.compareAt
+          ? presentmentPrice(base.compareAt, PRESENTMENT_MULTIPLIERS[c])
+          : null;
+      byCurrency[c] = {
+        amount: deliveredAmount(amount, c, categorySlugs),
+        compareAt: deliveredCompareAt(compareAt, c, categorySlugs),
+      };
     }
     return { ...base, currency, byCurrency };
   }
   const row = rows.find((r) => r.variantId === variantId && r.currency === currency);
-  // Falling back to the GBP figure is wrong-looking but never wrong-charging:
-  // Stripe is always given the same integer the customer was shown.
-  if (!row) return { ...base, currency: BASE_CURRENCY };
-  return { amount: row.amount, compareAt: row.compareAt, currency };
+  const amount = row ? row.amount : presentmentPrice(base.amount, PRESENTMENT_MULTIPLIERS[currency]);
+  const compareAt = row
+    ? row.compareAt
+    : base.compareAt
+      ? presentmentPrice(base.compareAt, PRESENTMENT_MULTIPLIERS[currency])
+      : null;
+  return {
+    amount: deliveredAmount(amount, currency, categorySlugs),
+    compareAt: deliveredCompareAt(compareAt, currency, categorySlugs),
+    currency,
+  };
 }
 
 /** One query set per request. `cache` dedupes across a single render pass. */
@@ -90,6 +114,7 @@ export const getCatalogue = cache(async (currency: Currency = BASE_CURRENCY): Pr
         { amount: v.priceGbp, compareAt: v.compareAtGbp ?? null },
         priceRows,
         currency,
+        p.categories.map((pc) => pc.category.slug),
       );
       return {
         id: v.id,

@@ -1,4 +1,5 @@
 import { clampToZero, type Currency } from "./money";
+import { bundleSaving, bundleSavingForUnits } from "./delivered-pricing";
 
 /* ===========================================================================
    PRICING ENGINE
@@ -10,8 +11,11 @@ import { clampToZero, type Currency } from "./money";
    tamper with.
 
    AZMIQ is not VAT-registered, so no VAT is calculated, added, removed or
-   shown anywhere. Every customer pays the listed price, plus delivery, less
-   any discount, wherever they are.
+   shown anywhere. Delivery rules live in lib/delivered-pricing.ts:
+   copper price as-is converted by currency with freight at checkout,
+   leather threshold/freight, other non-GBP products delivered-price free
+   with items after the first in one parcel getting the included shipping
+   deducted again.
    =========================================================================== */
 
 export type PricingLine = {
@@ -24,7 +28,14 @@ export type PricingLine = {
 };
 
 export type PricingInput = {
-  items: { variantId: string; quantity: number; unitAmount: number; compareAtAmount: number | null }[];
+  items: {
+    variantId: string;
+    quantity: number;
+    unitAmount: number;
+    compareAtAmount: number | null;
+    /** Shipping component included in this unit's delivered price. */
+    includedShippingAmount?: number;
+  }[];
   currency: Currency;
   shipping?: { amount: number; freeOver: number | null } | null;
   discount?:
@@ -39,6 +50,8 @@ export type PricingResult = {
   itemCount: number;
   subtotal: number;
   discountTotal: number;
+  /** Included shipping deducted for items after the first in one parcel. */
+  bundleSavingTotal: number;
   shippingTotal: number;
   grandTotal: number;
   savingsTotal: number;
@@ -75,7 +88,16 @@ export function computeTotals(input: PricingInput): PricingResult {
     }
   }
 
-  const discountedSubtotal = clampToZero(subtotal - discountTotal);
+  const includedUnits = input.items.flatMap((item) =>
+    Array.from({ length: item.quantity }, () => item.includedShippingAmount),
+  );
+  const bundleSavingTotal = Math.min(
+    includedUnits.every((n) => n !== undefined)
+      ? bundleSavingForUnits(includedUnits as number[])
+      : bundleSaving(itemCount, input.currency),
+    clampToZero(subtotal - discountTotal),
+  );
+  const discountedSubtotal = clampToZero(subtotal - discountTotal - bundleSavingTotal);
 
   let shippingTotal = 0;
   if (input.shipping) {
@@ -92,6 +114,7 @@ export function computeTotals(input: PricingInput): PricingResult {
     itemCount,
     subtotal,
     discountTotal,
+    bundleSavingTotal,
     shippingTotal,
     grandTotal,
     savingsTotal,

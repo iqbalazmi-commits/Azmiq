@@ -1,4 +1,5 @@
 import type { CatalogueProduct } from "./catalogue";
+import { COPPER_FREIGHT_USD, isCopper } from "./delivered-pricing";
 import { SITE, absoluteUrl } from "./site";
 
 /* ===========================================================================
@@ -13,8 +14,9 @@ import { SITE, absoluteUrl } from "./site";
      sends as content_id (lib/analytics.ts), so events match catalogue items;
    - prices come from getCatalogue("USD") — the hand-set presentment prices
      the storefront already charges US shoppers, never a converted guess;
-   - shipping is the site's own US (rest-of-world) rate, passed in by the
-     route from lib/shipping.ts, in USD as checkout charges it;
+   - shipping: copper items carry the US$20 copper freight checkout
+     charges once per order; other items carry the site's US rate passed
+     in by the route (free delivered pricing / leather rule), in USD;
    - custom_label_0 carries the category slugs so a Commerce Manager product
      set can filter e.g. custom_label_0 contains "copper-water-bottles".
 
@@ -138,7 +140,12 @@ export function buildMetaFeedXml(
                 "        <g:country>" + esc(shipping.country) + "</g:country>",
                 "        <g:service>" + esc(shipping.service) + "</g:service>",
                 "        <g:price>" +
-                  money(shipping.amount, shipping.currency) +
+                  money(
+                    isCopper(product.categorySlugs)
+                      ? COPPER_FREIGHT_USD * 100
+                      : shipping.amount,
+                    shipping.currency,
+                  ) +
                   "</g:price>",
                 "      </g:shipping>",
               ]

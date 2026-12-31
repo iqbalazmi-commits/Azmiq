@@ -5,6 +5,11 @@
    a live FX feed. Shared by the seed script and the admin panel, so a product
    added or repriced in the admin gets the same EUR/USD/CAD/AUD prices a
    seeded one would.
+
+   These rows are BASE prices. Copper shoppers see exactly this price in
+   their currency (freight at checkout); other products add the delivered
+   amount in lib/delivered-pricing.ts on read, so a reprice here can
+   neither lose nor double-apply it.
    =========================================================================== */
 
 export const PRESENTMENT_MULTIPLIERS: Record<string, number> = {

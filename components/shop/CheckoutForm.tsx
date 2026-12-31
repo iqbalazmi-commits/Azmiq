@@ -11,7 +11,8 @@ import { Field, Select } from "@/components/ui/Field";
 import { formatMoney, type Currency } from "@/lib/money";
 import { toMajorUnits, track, trackKlaviyo } from "@/lib/analytics";
 import { readAttribution } from "@/lib/attribution";
-import { UK_DELIVERY } from "@/lib/site";
+import { countryName } from "@/lib/currency";
+import { DUTY_NOTICE, standardDeliveryCharge } from "@/lib/delivered-pricing";
 
 /* ===========================================================================
    CHECKOUT
@@ -56,6 +57,16 @@ type Props = {
   /** The basket total after any discount: what the free-delivery threshold
       is measured against, exactly as the server does it (lib/pricing.ts). */
   itemsTotal: number;
+  /** Flat leather freight (converted US$15) when leather subtotal is below
+      the free threshold; charged only for non-UK destinations. Server
+      recalculates - this is display only, matching lib/cart.ts. */
+  leatherFreight: number;
+  leatherThreshold: number | null;
+  /** Copper in basket: converted US$20 freight once per order at checkout
+      (non-UK, non-GBP); leather freight is then not added. Display only,
+      server recalculates in lib/cart.ts. */
+  hasCopper: boolean;
+  copperFreight: number;
   /** Which ways of paying this shop currently accepts. At least one is true,
       or the checkout page would not have rendered the form at all. */
   cardAvailable: boolean;
@@ -340,12 +351,33 @@ export function CheckoutForm(props: Props) {
           {/* ----------------------------------------------- DELIVERY --- */}
           <fieldset className="mt-10">
             <legend className="font-serif text-2xl text-ink">2. Delivery</legend>
-            <p className="mt-2 text-sm font-medium text-ink-wellness">{UK_DELIVERY.label}</p>
+            <p className="mt-2 text-sm font-medium text-ink-wellness">
+              {country === "GB"
+                ? "Free UK delivery · 10–14 calendar days"
+                : props.hasCopper
+                  ? `Delivery calculated at checkout · 7–10 days — one freight charge per order to ${countryName(country)}.`
+                  : props.leatherFreight > 0 && props.leatherThreshold
+                    ? `Tracked delivery to ${countryName(country)} · 7–10 days — leather delivery is free over ${formatMoney(props.leatherThreshold, props.currency)}; below that, one flat freight charge per order.`
+                    : `Free tracked delivery to ${countryName(country)} · 7–10 days.`}
+            </p>
 
             {zone?.rates.length ? (
               <div className="mt-6 flex flex-col gap-3">
                 {zone.rates.map((rate) => {
                   const selected = rate.id === rateId;
+                  // Display exactly what the server charges
+                  // (orderFreightCharge in lib/cart.ts): UK free; GBP basket
+                  // abroad pays the included portion; copper pays converted
+                  // US$20 freight once; otherwise leather freight if below
+                  // threshold. One parcel, one freight charge.
+                  const displayAmount =
+                    country === "GB"
+                      ? 0
+                      : props.currency === "GBP"
+                        ? standardDeliveryCharge(props.currency, country)
+                        : props.hasCopper
+                          ? props.copperFreight
+                          : props.leatherFreight;
                   const days =
                     rate.minDeliveryDays && rate.maxDeliveryDays
                       ? `${rate.minDeliveryDays}-${rate.maxDeliveryDays} calendar days`
@@ -372,25 +404,15 @@ export function CheckoutForm(props: Props) {
                         <span className="flex flex-wrap items-baseline justify-between gap-2">
                           <span className="font-medium text-ink">{rate.name}</span>
                           <span className="tabular-nums text-ink">
-                            {rate.amount === 0 ? (
-                              "Free"
-                            ) : rate.freeOver !== null && props.itemsTotal >= rate.freeOver ? (
-                              // Over the threshold: say so here, not only in the
-                              // final total, or the shopper thinks they pay it.
-                              <>
-                                <s className="mr-2 text-ink-muted">{formatMoney(rate.amount, props.currency)}</s>
-                                <span className="font-medium text-ink-wellness">Free</span>
-                              </>
+                            {displayAmount === 0 ? (
+                              <span className="font-medium text-ink-wellness">Free</span>
                             ) : (
-                              formatMoney(rate.amount, props.currency)
+                              formatMoney(displayAmount, props.currency)
                             )}
                           </span>
                         </span>
                         <span className="mt-0.5 block text-sm text-ink-muted">
                           {[rate.description, days].filter(Boolean).join(" · ")}
-                          {rate.freeOver
-                            ? ` · Free over ${formatMoney(rate.freeOver, props.currency)}`
-                            : ""}
                         </span>
                       </span>
                     </label>
@@ -407,6 +429,11 @@ export function CheckoutForm(props: Props) {
               </p>
             )}
 
+            {country !== "GB" ? (
+              <p className="mt-4 rounded-md bg-surface-sunken p-3 text-sm leading-relaxed text-ink-muted">
+                {DUTY_NOTICE}
+              </p>
+            ) : null}
             {zone?.dutiesNotice ? (
               <p className="mt-4 rounded-md bg-surface-sunken p-3 text-sm leading-relaxed text-ink-muted">
                 {zone.dutiesNotice}

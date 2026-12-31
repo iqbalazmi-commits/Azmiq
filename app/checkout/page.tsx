@@ -114,7 +114,16 @@ export default async function CheckoutPage() {
             publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? null}
             cardAvailable={cardAvailable}
             bankTransferAvailable={bankTransferAvailable}
-            itemsTotal={cart.totals.subtotal - cart.totals.discountTotal}
+            itemsTotal={cart.totals.subtotal - cart.totals.discountTotal - cart.totals.bundleSavingTotal}
+            leatherFreight={
+              !cart.hasCopper &&
+              cart.leatherDelivery && cart.leatherDelivery.leatherSubtotal < cart.leatherDelivery.threshold
+                ? cart.leatherDelivery.freight
+                : 0
+            }
+            hasCopper={cart.hasCopper}
+            copperFreight={cart.copperFreight}
+            leatherThreshold={cart.leatherDelivery?.threshold ?? null}
             cartLines={cart.lines.map((l) => ({
               sku: l.sku,
               title: l.productTitle,

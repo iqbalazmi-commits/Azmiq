@@ -207,17 +207,15 @@ async function main() {
   }).returning();
 
   await db.insert(t.shippingRates).values([
-    // 7-11 working days everywhere: stock ships from a single place, so a
-    // next-day option would have been a promise we could not keep.
-    //
-    // The amount is used AS-IS in whatever currency the customer is shopping
-    // in - it is never converted - so 2000 reads as 20 pounds, 20 euros or
-    // 20 dollars depending on the switcher.
-    // UK delivery is free on every order (since 19 Dec 2026).
-    { zoneId: uk.id, name: "Standard", description: "Tracked", amount: 0, freeOver: null, minDeliveryDays: 7, maxDeliveryDays: 11, position: 0 },
-    { zoneId: eu.id, name: "Europe tracked", description: "DHL, fully tracked", amount: 2000, freeOver: 12000, minDeliveryDays: 7, maxDeliveryDays: 11, position: 0 },
-    { zoneId: anz.id, name: "Tracked", description: "DHL Express, fully tracked", amount: 3000, freeOver: null, minDeliveryDays: 7, maxDeliveryDays: 11, position: 0 },
-    { zoneId: row.id, name: "International tracked", description: "DHL Express, fully tracked", amount: 2000, freeOver: null, minDeliveryDays: 7, maxDeliveryDays: 11, position: 0 },
+    // Tracked delivery 7-10 calendar days outside the UK, UK 10-14.
+    // Amounts are decided by lib/delivered-pricing.ts basket rules
+    // (copper freight at checkout, leather threshold/freight, other
+    // products delivered-price free); lib/shipping.ts synthesises the
+    // tracked option from these base zone rates, so amounts stay 0.
+    { zoneId: uk.id, name: "Free", description: "Tracked", amount: 0, freeOver: null, minDeliveryDays: 10, maxDeliveryDays: 14, position: 0 },
+    { zoneId: eu.id, name: "Free", description: "Tracked", amount: 0, freeOver: null, minDeliveryDays: 7, maxDeliveryDays: 10, position: 0 },
+    { zoneId: anz.id, name: "Free", description: "Fully tracked", amount: 0, freeOver: null, minDeliveryDays: 7, maxDeliveryDays: 10, position: 0 },
+    { zoneId: row.id, name: "Free", description: "Fully tracked", amount: 0, freeOver: null, minDeliveryDays: 7, maxDeliveryDays: 10, position: 0 },
   ]);
   console.log("  4 shipping zones, 4 rates");
 

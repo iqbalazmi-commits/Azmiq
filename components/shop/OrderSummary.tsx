@@ -1,5 +1,6 @@
 import { formatMoney } from "@/lib/money";
 import { UK_DELIVERY } from "@/lib/site";
+import { DUTY_NOTICE } from "@/lib/delivered-pricing";
 import type { CartView } from "@/lib/cart";
 
 /* The totals block: subtotal, savings, discount, delivery and the total the
@@ -33,6 +34,12 @@ export function OrderSummary({
           </Row>
         ) : null}
 
+        {totals.bundleSavingTotal > 0 ? (
+          <Row label="Together in one parcel" tone="wellness">
+            &minus;{formatMoney(totals.bundleSavingTotal, currency)}
+          </Row>
+        ) : null}
+
         {totals.discountTotal > 0 ? (
           <Row label={`Discount${cart.discountCode ? ` (${cart.discountCode})` : ""}`} tone="wellness">
             &minus;{formatMoney(totals.discountTotal, currency)}
@@ -42,8 +49,6 @@ export function OrderSummary({
         <Row label={ukDeliveryFree ? "UK delivery" : "Delivery"}>
           {ukDeliveryFree ? (
             <span className="text-ink-wellness">Free</span>
-          ) : shippingLabel === undefined && totals.shippingTotal === 0 ? (
-            <span className="text-ink-muted">Calculated at checkout</span>
           ) : totals.shippingTotal === 0 ? (
             <span className="text-ink-wellness">Free</span>
           ) : (
@@ -53,7 +58,18 @@ export function OrderSummary({
 
         {ukDeliveryFree ? (
           <p className="text-xs text-ink-wellness">{UK_DELIVERY.label}</p>
-        ) : null}
+        ) : (
+          <>
+            <p className="text-xs text-ink-wellness">
+              {cart.hasCopper && totals.shippingTotal > 0
+                ? "Delivery calculated at checkout · 7–10 days — one freight charge per order."
+                : cart.leatherDelivery && cart.leatherDelivery.charge > 0
+                  ? `Leather delivery is free over ${formatMoney(cart.leatherDelivery.threshold, currency)} — add ${formatMoney(cart.leatherDelivery.amountToFree, currency)} more leather for free delivery.`
+                  : "Free tracked delivery · 7–10 days."}
+            </p>
+            <p className="text-xs text-ink-muted">{DUTY_NOTICE}</p>
+          </>
+        )}
 
         <div className="mt-2 flex items-baseline justify-between border-t border-border pt-4">
           <dt className="font-serif text-lg text-ink">Total</dt>

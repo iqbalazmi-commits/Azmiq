@@ -218,37 +218,37 @@ export const CONTENT: Record<string, ContentPage> = {
     sections: [
       {
         body: [
-          "UK delivery is free on every order. Outside the UK, delivery is a flat charge in whatever currency you are shopping in. Everything is sent tracked, everything is packed plastic-free, and it takes 7 to 11 working days from order to doorstep wherever you are.",
+          "UK delivery is free on every order, 10 to 14 calendar days. Outside the UK, copper prices stay as listed in your currency and delivery is calculated at checkout: one flat freight charge of US$20 (converted to your currency at current exchange rates) per order. Leather delivery outside the UK is free on leather orders over US$120 (converted to your currency at current exchange rates); below that, one flat freight charge of US$15 (converted) per order. Delivery arrives in 7 to 10 calendar days, sent tracked and packed plastic-free. Import duty/taxes, if charged by your country, are payable by you.",
         ],
       },
       {
         heading: "United Kingdom",
         list: [
-          "Tracked - free on every order, 7 to 11 working days.",
+          "Tracked - free on every order, 10 to 14 calendar days.",
         ],
         body: [],
       },
       {
         heading: "Europe",
         list: [
-          "Tracked with DHL - 20 in the currency you are shopping in (£20, €20 or $20), 7 to 11 working days. Free on orders over £120.",
-          "Import duties and local taxes may be payable to the carrier on delivery.",
+          "Copper: flat US$20 equivalent freight per order, calculated at checkout. Leather: free over US$120 equivalent, otherwise flat US$15 equivalent freight per order. Tracked, 7 to 10 calendar days.",
+          "Import duty/taxes, if charged by your country, are payable by you.",
         ],
         body: [],
       },
       {
         heading: "Australia and New Zealand",
         list: [
-          "DHL Express, fully tracked - 30 in the currency you are shopping in (A$30, £30 or $30), 7 to 11 working days.",
-          "Shipped duties unpaid. Import duties and local taxes may be payable to the carrier on delivery.",
+          "Copper: flat US$20 equivalent freight per order, calculated at checkout. Leather: free over US$120 equivalent, otherwise flat US$15 equivalent freight per order. Tracked, 7 to 10 calendar days.",
+          "Import duty/taxes, if charged by your country, are payable by you.",
         ],
         body: [],
       },
       {
         heading: "Rest of world",
         list: [
-          "DHL Express, fully tracked - 20 in the currency you are shopping in (£20, €20 or $20), 7 to 11 working days.",
-          "Shipped duties unpaid. Import duties and local taxes may be payable to the carrier on delivery.",
+          "Copper: flat US$20 equivalent freight per order, calculated at checkout. Leather: free over US$120 equivalent, otherwise flat US$15 equivalent freight per order. Tracked, 7 to 10 calendar days.",
+          "Import duty/taxes, if charged by your country, are payable by you.",
         ],
         body: [],
       },

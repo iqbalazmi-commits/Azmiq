@@ -32,13 +32,37 @@ export function toCountryList(value: unknown): string[] {
   return [];
 }
 
+/* One delivery option in every zone: tracked, 7-10 calendar days outside
+   the UK. The amount is decided by the basket rules in
+   lib/delivered-pricing.ts (copper freight at checkout, leather
+   threshold/freight, other products delivered-price free), not by this
+   stored rate; UK keeps its existing rate and 10-14 day promise unchanged.
+   The stored zone rate supplies the base id. */
+function freeRate<T extends { id: string; minDeliveryDays: number | null; maxDeliveryDays: number | null }>(rate: T, isUk: boolean) {
+  // UK is doing perfect and must not change: original stored rate as-is,
+  // no renamed wording, same id/days/amount.
+  if (isUk) return [{ ...rate }];
+  return [
+    {
+      ...rate,
+      id: `${rate.id}:free`,
+      name: "Tracked delivery",
+      description: "Delivery calculated at checkout",
+      amount: 0,
+      freeOver: null,
+      minDeliveryDays: 7,
+      maxDeliveryDays: 10,
+    },
+  ];
+}
+
 export const getShippingZones = cache(async () => {
   const zones = await db.select().from(t.shippingZones).orderBy(asc(t.shippingZones.position));
   const rates = await db.select().from(t.shippingRates).orderBy(asc(t.shippingRates.position));
   return zones.map((z) => ({
     ...z,
     countries: toCountryList(z.countries),
-    rates: rates.filter((r) => r.zoneId === z.id),
+    rates: rates.filter((r) => r.zoneId === z.id).flatMap((r) => freeRate(r, toCountryList(z.countries).includes("GB"))),
   }));
 });
 
@@ -65,8 +89,17 @@ export async function shippingOptionsFor(country: string): Promise<ShippingOptio
 }
 
 export async function shippingRateById(id: string) {
-  const [row] = await db.select().from(t.shippingRates).where(eq(t.shippingRates.id, id)).limit(1);
-  return row ?? null;
+  const baseId = id.replace(/:free$/, "");
+  const [row] = await db.select().from(t.shippingRates).where(eq(t.shippingRates.id, baseId)).limit(1);
+  if (!row) return null;
+  return {
+    ...row,
+    id,
+    name: id.endsWith(":free") ? "Tracked delivery" : row.name,
+    description: id.endsWith(":free") ? "Delivery calculated at checkout" : row.description,
+    amount: 0,
+    freeOver: null,
+  };
 }
 
 /** Plain-language delivery estimate. "3-5 calendar days" beats a date the
