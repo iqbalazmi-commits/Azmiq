@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (cart.lines.length === 0) return NextResponse.json({ ok: true, captured: false });
   const { totals, currency } = cart;
   const values = {
-    email, currency, subtotal: totals.subtotal, discountTotal: totals.discountTotal,
+    email, currency, subtotal: totals.subtotal, discountTotal: totals.discountTotal + totals.bundleSavingTotal,
     shippingTotal: totals.shippingTotal, grandTotal: totals.grandTotal,
     discountCode: cart.discountCode, paymentMethod: "card",
     attribution: sanitizeAttribution(parsed.data.attribution), updatedAt: new Date(),

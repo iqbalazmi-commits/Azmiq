@@ -39,7 +39,7 @@ const addressSchema = z.object({
 const bodySchema = z.object({
   email: z.string().email().max(200),
   shippingAddress: addressSchema,
-  shippingRateId: z.string().uuid(),
+  shippingRateId: z.string().min(1).max(80),
   customerNote: z.string().max(500).optional().or(z.literal("")),
   isGift: z.boolean().optional(),
   giftMessage: z.string().max(300).optional().or(z.literal("")),
@@ -121,7 +121,7 @@ export async function POST(request: Request) {
 
   // Totals recomputed on the server with the chosen delivery rate, so the
   // amount Stripe charges is exactly what the customer was shown.
-  const cart = await getCart({ shippingRateId });
+  const cart = await getCart({ shippingRateId, destinationCountry: shippingAddress.country });
   if (cart.lines.length === 0) {
     return NextResponse.json({ error: "Your basket is empty." }, { status: 400 });
   }
@@ -173,7 +173,7 @@ export async function POST(request: Request) {
     customerId: customer?.id ?? null,
     currency,
     subtotal: totals.subtotal,
-    discountTotal: totals.discountTotal,
+    discountTotal: totals.discountTotal + totals.bundleSavingTotal,
     shippingTotal: totals.shippingTotal,
     grandTotal: totals.grandTotal,
     discountCode: cart.discountCode,

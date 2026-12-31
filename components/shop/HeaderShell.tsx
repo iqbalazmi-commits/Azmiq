@@ -8,6 +8,7 @@ import { SITE } from "@/lib/site";
 import type { MenuItem } from "@/lib/navigation";
 import { useCartCount, useSignedIn } from "@/lib/browser-state";
 import { MobileNav } from "./MobileNav";
+import { DeliveryPromise, useVisitorCountry } from "./DeliveryPromise";
 import { LiveSearch } from "./LiveSearch";
 import { Logo } from "./Logo";
 
@@ -34,10 +35,23 @@ export function HeaderShell({ nav, currencySwitcher }: { nav: MenuItem[]; curren
       <div className="border-b border-[color-mix(in_srgb,var(--color-accent-gold)_30%,transparent)] bg-surface-inverse text-ink-inverse">
         <p className="container-page py-2.5 text-center text-2xs uppercase tracking-widest text-ink-inverse/80">
           {/* One line on a phone: the long version wrapped onto two. */}
-          <span className="sm:hidden">Free UK delivery</span>
-          <span className="hidden sm:inline">
-            Free UK delivery &nbsp;·&nbsp; Worldwide shipping &nbsp;·&nbsp; 14-day returns
-          </span>
+          {useVisitorCountry() === "GB" ? (
+            <>
+              <span className="sm:hidden">Free UK delivery</span>
+              <span className="hidden sm:inline">
+                Free UK delivery &nbsp;·&nbsp; Worldwide shipping &nbsp;·&nbsp; 14-day returns
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="sm:hidden">
+                <DeliveryPromise compact />
+              </span>
+              <span className="hidden sm:inline">
+                <DeliveryPromise /> &nbsp;·&nbsp; 14-day returns
+              </span>
+            </>
+          )}
         </p>
       </div>
 

@@ -5,6 +5,19 @@ import * as t from "@/db/schema";
 import { BASE_CURRENCY, type Currency } from "./money";
 import { computeTotals, type PricingResult } from "./pricing";
 import { resolveCurrency } from "./currency";
+import {
+  deliveredAmount,
+  deliveredCompareAt,
+  includedShippingFor,
+  isCopper,
+  isLeather,
+  leatherDelivery,
+  orderFreightCharge,
+  type LeatherDelivery,
+} from "./delivered-pricing";
+import { getDeliveryRates } from "./fx-rates";
+import { PRESENTMENT_MULTIPLIERS, presentmentPrice } from "./presentment";
+import { shippingRateById } from "./shipping";
 
 import { CART_COOKIE, CART_COUNT_COOKIE, COUNTRY_COOKIE, CURRENCY_COOKIE } from "./cookie-names";
 export { CART_COOKIE, CART_COUNT_COOKIE, COUNTRY_COOKIE, CURRENCY_COOKIE };
@@ -27,6 +40,12 @@ export type CartLine = {
   imageAlt: string;
   unitAmount: number;
   compareAtAmount: number | null;
+  /** Shipping component included in the delivered unit price (0 for leather). */
+  includedShippingAmount: number;
+  /** Leather lines follow the US$120 free / US$15 freight rule. */
+  isLeather: boolean;
+  /** Copper lines: price as-is converted by currency, freight at checkout. */
+  isCopper: boolean;
   lineTotal: number;
   available: boolean;
   /** Stock actually on hand, so the cart can say "only 2 left" honestly. */
@@ -40,6 +59,12 @@ export type CartView = {
   country: string;
   lines: CartLine[];
   totals: PricingResult;
+  /** Leather threshold/freight state for this basket and destination. */
+  leatherDelivery: LeatherDelivery | null;
+  /** Any copper in the basket (freight at checkout, once per order). */
+  hasCopper: boolean;
+  /** Converted US$20 copper freight for this currency (0 for GBP/UK). */
+  copperFreight: number;
   discountCode: string | null;
   discountInvalidReason: string | null;
 };
@@ -106,7 +131,7 @@ async function loadDiscount(code: string | null, subtotal: number) {
  * price change between adding to the basket and paying is reflected honestly
  * rather than being honoured from a stale snapshot the client held.
  */
-export async function getCart(options?: { shippingRateId?: string | null }): Promise<CartView> {
+export async function getCart(options?: { shippingRateId?: string | null; destinationCountry?: string | null }): Promise<CartView> {
   const token = await readCartToken();
   const currency = await readCurrency();
   const country = await readCountry();
@@ -118,6 +143,9 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
     country,
     lines: [],
     totals: computeTotals({ items: [], currency }),
+    leatherDelivery: null,
+    hasCopper: false,
+    copperFreight: 0,
     discountCode: null,
     discountInvalidReason: null,
   };
@@ -138,6 +166,7 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
       compareAtGbp: t.variants.compareAtGbp,
       inventory: t.variants.inventory,
       allowBackorder: t.variants.allowBackorder,
+      productId: t.products.id,
       productSlug: t.products.slug,
       productTitle: t.products.title,
       productStatus: t.products.status,
@@ -157,13 +186,27 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
       )
     : [];
 
+  const productIds = [...new Set(rows.map((r) => r.productId))];
+  const categoryRows = productIds.length
+    ? await db
+        .select({ productId: t.productCategories.productId, slug: t.categories.slug })
+        .from(t.productCategories)
+        .innerJoin(t.categories, eq(t.productCategories.categoryId, t.categories.id))
+        .where(inArray(t.productCategories.productId, productIds))
+    : [];
+  const slugsByProduct = new Map<string, string[]>();
+  for (const row of categoryRows) {
+    slugsByProduct.set(row.productId, [...(slugsByProduct.get(row.productId) ?? []), row.slug]);
+  }
+
   // Not "position 0": choosing a main photo or deleting one in the admin leaves
   // products with no photo at 0, and those lines had an empty picture.
   const slugs = rows.map((r) => r.productSlug);
   const images = slugs.length
     ? await db
         .select({
-          productSlug: t.products.slug,
+          productId: t.products.id,
+      productSlug: t.products.slug,
           url: t.productImages.url,
           alt: t.productImages.alt,
           colour: t.productImages.colour,
@@ -179,9 +222,22 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
     .filter((r) => r.productStatus === "active")
     .map((r) => {
       const priceRow = prices.find((p) => p.variantId === r.variantId);
-      const unitAmount = currency === BASE_CURRENCY ? r.priceGbp : (priceRow?.amount ?? r.priceGbp);
-      const compareAtAmount =
-        currency === BASE_CURRENCY ? r.compareAtGbp : (priceRow?.compareAt ?? r.compareAtGbp);
+      // Shopper price, matching the product page exactly: stored base
+      // presentment (or the same derivation admin would write); copper
+      // as-is converted by currency, other products plus their delivered
+      // amount (lib/delivered-pricing.ts). GBP is unchanged.
+      const baseAmount =
+        currency === BASE_CURRENCY
+          ? r.priceGbp
+          : (priceRow?.amount ?? presentmentPrice(r.priceGbp, PRESENTMENT_MULTIPLIERS[currency]));
+      const baseCompareAt =
+        currency === BASE_CURRENCY
+          ? r.compareAtGbp
+          : (priceRow?.compareAt ??
+            (r.compareAtGbp ? presentmentPrice(r.compareAtGbp, PRESENTMENT_MULTIPLIERS[currency]) : null));
+      const categorySlugs = slugsByProduct.get(r.productId) ?? [];
+      const unitAmount = deliveredAmount(baseAmount, currency, categorySlugs);
+      const compareAtAmount = deliveredCompareAt(baseCompareAt, currency, categorySlugs);
       // The chosen colour's own photo, else one for every colour, else the first.
       const own = images.filter((i) => i.productSlug === r.productSlug);
       const colour = r.variantTitle.includes(" / ") ? r.variantTitle.split(" / ")[0].toLowerCase() : null;
@@ -202,6 +258,9 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
         imageAlt: image?.alt ?? r.productTitle,
         unitAmount,
         compareAtAmount: compareAtAmount ?? null,
+        includedShippingAmount: includedShippingFor(currency, categorySlugs),
+        isLeather: isLeather(categorySlugs),
+        isCopper: isCopper(categorySlugs),
         lineTotal: unitAmount * r.quantity,
         available: r.inventory > 0 || r.allowBackorder,
         inventory: r.inventory,
@@ -211,14 +270,46 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
   const rawSubtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
   const { discount, reason } = await loadDiscount(cart.discountCode, rawSubtotal);
 
-  let shipping: { amount: number; freeOver: number | null } | null = null;
+  // Delivery charge, decided server-side for the destination, one parcel
+  // one freight charge (orderFreightCharge): copper present abroad pays
+  // converted US$20 freight once per order (leather free-over-threshold
+  // does not waive it, leather freight never added on top); no copper,
+  // leather below the converted US$120 threshold pays flat converted
+  // US$15; other products are delivered-price free; a GBP basket shipped
+  // outside the UK pays the existing included portion. Shown in the
+  // basket too, never a checkout surprise. UK delivery stays 0.
+  const destination = options?.destinationCountry ?? country;
+  const leatherSubtotal = lines
+    .filter((l) => l.isLeather)
+    .reduce((sum, l) => sum + l.lineTotal, 0);
+  const hasCopper = lines.some((l) => l.isCopper);
+  const deliveryRates =
+    (leatherSubtotal > 0 || hasCopper) && currency !== "GBP"
+      ? await getDeliveryRates()
+      : null;
+  const leather =
+    leatherSubtotal > 0 && currency !== "GBP" && deliveryRates
+      ? leatherDelivery(leatherSubtotal, currency, destination, deliveryRates.leatherAmounts)
+      : null;
+  const copperFreight =
+    hasCopper && currency !== "GBP" && deliveryRates
+      ? deliveryRates.copperFreight[currency]
+      : 0;
+  let shipping: { amount: number; freeOver: number | null } | null = {
+    amount: orderFreightCharge({
+      hasCopper,
+      currency,
+      country: destination,
+      copperFreight: deliveryRates?.copperFreight ?? {
+        GBP: 0, EUR: 0, USD: 0, CAD: 0, AUD: 0,
+      },
+      leatherCharge: leather?.charge ?? 0,
+    }),
+    freeOver: null,
+  };
   if (options?.shippingRateId) {
-    const [rate] = await db
-      .select()
-      .from(t.shippingRates)
-      .where(eq(t.shippingRates.id, options.shippingRateId))
-      .limit(1);
-    if (rate) shipping = { amount: rate.amount, freeOver: rate.freeOver };
+    const rate = await shippingRateById(options.shippingRateId);
+    if (!rate) shipping = null;
   }
 
   const totals = computeTotals({
@@ -227,6 +318,7 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
       quantity: l.quantity,
       unitAmount: l.unitAmount,
       compareAtAmount: l.compareAtAmount,
+      includedShippingAmount: l.includedShippingAmount,
     })),
     currency,
     shipping,
@@ -240,6 +332,9 @@ export async function getCart(options?: { shippingRateId?: string | null }): Pro
     country,
     lines,
     totals,
+    leatherDelivery: leather,
+    hasCopper,
+    copperFreight,
     discountCode: discount ? cart.discountCode : null,
     discountInvalidReason: reason,
   };

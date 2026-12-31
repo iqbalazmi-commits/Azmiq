@@ -19,6 +19,7 @@ import { JsonLd, breadcrumbJsonLd, productJsonLd } from "@/lib/seo";
 import { getCatalogue, getProductBySlug, getPublishedReviews, relatedProducts } from "@/lib/data";
 import { resolveRedirect } from "@/lib/redirects";
 import { getShippingZones } from "@/lib/shipping";
+import { DeliveryPromise } from "@/components/shop/DeliveryPromise";
 import { SITE } from "@/lib/site";
 import { COPPER_BOTTLE_LINKS, LEATHER_LINKS, PRODUCT_SEO } from "@/lib/seo-content";
 
@@ -171,35 +172,43 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <ul className="mt-8 grid gap-3 border-t border-border pt-7 text-sm sm:grid-cols-2">
             {(isToy
               ? [
-                  { Icon: Truck, text: "Free UK delivery · 10–14 calendar days" },
+                  { Icon: Truck, text: null },
                   { Icon: RotateCcw, text: "14-day returns, free" },
                   { Icon: PackageCheck, text: "In stock, posted from the UK" },
                   { Icon: Leaf, text: "Small enough for a pocket" },
                 ]
               : isKitchen
               ? [
-                  { Icon: Truck, text: "Free UK delivery · 10–14 calendar days" },
+                  { Icon: Truck, text: null },
                   { Icon: RotateCcw, text: "14-day returns, free" },
                   { Icon: PackageCheck, text: "Safe on non-stick pans" },
                   { Icon: Leaf, text: "Plastic-free packaging" },
                 ]
               : isApparel
               ? [
-                  { Icon: Truck, text: "Free UK delivery · 10–14 calendar days" },
+                  { Icon: Truck, text: null },
                   { Icon: RotateCcw, text: "14-day returns, free" },
                   { Icon: PackageCheck, text: "Genuine leather" },
                   { Icon: Leaf, text: isShoes ? "Stitched by hand" : "Ships in a protective bag" },
                 ]
               : [
-                  { Icon: Truck, text: "Free UK delivery · 10–14 calendar days" },
+                  { Icon: Truck, text: null },
                   { Icon: RotateCcw, text: "14-day returns, free" },
                   { Icon: PackageCheck, text: "Leak-proof, bag-tested" },
                   { Icon: Leaf, text: "Plastic-free packaging" },
                 ]
-            ).map(({ Icon, text }) => (
-              <li key={text} className="flex items-center gap-2.5 text-ink-muted">
+).map(({ Icon, text }) => (
+              <li key={text ?? "delivery"} className="flex items-center gap-2.5 text-ink-muted">
                 <Icon size={17} className="shrink-0 text-ink-wellness" aria-hidden="true" />
-                {text}
+                {text ?? (
+                  <DeliveryPromise
+                    copper={product.categorySlugs.some((slug) => slug.startsWith("copper"))}
+                    leather={
+                      (isShoes || product.categorySlugs.some((slug) => slug.startsWith("leather"))) &&
+                      !product.categorySlugs.some((slug) => slug.includes("jacket"))
+                    }
+                  />
+                )}
               </li>
             ))}
           </ul>

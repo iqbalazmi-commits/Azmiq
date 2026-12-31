@@ -10,8 +10,6 @@ import { CartCountSync } from "@/components/shop/CookieSync";
 import { removeCartItem, updateCartItem } from "@/lib/actions/cart";
 import { formatMoney } from "@/lib/money";
 import { MAX_LINE_QUANTITY } from "@/lib/cart";
-import { FreeDeliveryBar } from "@/components/shop/FreeDeliveryBar";
-import { shippingOptionsFor } from "@/lib/shipping";
 
 export const metadata: Metadata = {
   title: "Your basket",
@@ -29,15 +27,7 @@ export default async function CartPage({
   const [cart, params] = await Promise.all([getCart(), searchParams]);
   // The free-delivery nudge only makes a like-for-like promise for a UK basket
   // in pounds: the threshold lives on the UK rate, in GBP.
-  const ukOptions =
-    cart.currency === "GBP" && cart.lines.length > 0 ? await shippingOptionsFor("GB") : [];
-  const ukFreeOver =
-    cart.country === "GB" ? (ukOptions.find((o) => o.freeOver !== null)?.freeOver ?? null) : null;
-  // Read from the UK rate itself, so if a charge returns this line stops saying free.
-  const goodsTotal = cart.totals.subtotal - cart.totals.discountTotal;
-  const ukDeliveryFree = ukOptions.some(
-    (o) => o.amount === 0 || (o.freeOver !== null && goodsTotal >= o.freeOver),
-  );
+  const ukDeliveryFree = cart.country === "GB";
   const notice = restoreNotice(params);
 
   if (cart.lines.length === 0) {
@@ -70,13 +60,13 @@ export default async function CartPage({
 
       <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
         <section aria-label="Basket contents">
-          {ukFreeOver ? (
-            <div className="mb-8">
-              <FreeDeliveryBar
-                subtotal={cart.totals.subtotal - cart.totals.discountTotal}
-                freeOver={ukFreeOver}
-                currency={cart.currency}
-              />
+          {cart.country !== "GB" ? (
+            <div className="mb-8 rounded-lg border border-border bg-surface-sunken p-4 text-sm text-ink-wellness">
+              Copper delivery is calculated at checkout · 7–10 days, one
+              freight charge per order. Leather delivery is free over the
+              threshold shown in the summary; below it, one flat freight charge
+              per order. Import duty/taxes, if charged by your country, are
+              payable by you.
             </div>
           ) : null}
           <ul className="divide-y divide-border border-y border-border">
