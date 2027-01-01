@@ -76,6 +76,21 @@ function metaMatchFrom(request: Request, cookies: Map<string, string>) {
 }
 
 export async function POST(request: Request) {
+  try {
+    return await checkout(request);
+  } catch (error) {
+    // Never let a database/Stripe throw become an HTML 500: the checkout
+    // form parses JSON, and a non-JSON reply showed shoppers the misleading
+    // "could not reach the payment service" even when the server was reached.
+    console.error("[checkout] failed", error);
+    return NextResponse.json(
+      { error: "Payment could not be started. Please try again in a moment." },
+      { status: 502 },
+    );
+  }
+}
+
+async function checkout(request: Request) {
   let body: unknown;
   try {
     body = await request.json();
@@ -230,6 +245,19 @@ export async function POST(request: Request) {
 
   let intent;
   if (paymentIntentId) {
+    // A reused pending order can point at an intent that is no longer
+    // updatable (cancelled, or already paid while the order stayed pending).
+    // Updating it throws, which used to fail every retry for that email.
+    const existingIntent = await client.paymentIntents.retrieve(paymentIntentId).catch(() => null);
+    if (existingIntent && (existingIntent.status === "succeeded" || existingIntent.status === "processing")) {
+      return NextResponse.json(
+        { error: "A payment for this order is already being processed. Please check your email before paying again." },
+        { status: 409 },
+      );
+    }
+    if (!existingIntent || existingIntent.status === "canceled") paymentIntentId = null;
+  }
+  if (paymentIntentId) {
     // Updating rather than creating keeps a single intent per checkout, so a
     // customer who changes their address does not leave orphaned intents.
     intent = await client.paymentIntents.update(paymentIntentId, {
@@ -263,9 +291,11 @@ export async function POST(request: Request) {
           },
         },
       },
-      // Same cart, same amount, same currency -> same intent, even if the
-      // request is retried by the browser or a flaky connection.
-      { idempotencyKey: `order-${orderId}-${totals.grandTotal}-${currency}` },
+      // Unique per attempt: a deterministic key with changed address
+      // details makes Stripe reject every retry (idempotency conflict).
+      // Only the latest intent's secret is ever shown, so an orphaned
+      // unpaid intent cannot be charged.
+      { idempotencyKey: `order-${orderId}-${totals.grandTotal}-${currency}-${crypto.randomUUID()}` },
     );
     paymentIntentId = intent.id;
     await db.update(t.orders).set({ stripePaymentIntentId: intent.id }).where(eq(t.orders.id, orderId!));
