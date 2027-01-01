@@ -14,6 +14,7 @@ import { formatMoney } from "@/lib/money";
 import { UK_DELIVERY } from "@/lib/site";
 import { COLOUR_EVENT } from "./Gallery";
 import { SizeGuide } from "./SizeGuide";
+import { PendingHint } from "./PendingHint";
 import type { SizeGuide as SizeGuideData } from "@/lib/size-guides";
 
 /* The interactive half of the product page. Variant choice changes the price,
@@ -318,8 +319,9 @@ export function PurchasePanel({
             <span className="flex items-center gap-2 text-ink-wellness">
               <Check size={16} aria-hidden="true" />
               {state.message}{" "}
-              <Link href="/cart" className="underline underline-offset-4">
+              <Link href="/cart" className="inline-flex items-center gap-1.5 underline underline-offset-4">
                 View basket
+                <PendingHint />
               </Link>
             </span>
           ) : state && !state.ok ? (
