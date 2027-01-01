@@ -1,6 +1,6 @@
 import { formatMoney } from "@/lib/money";
 import { UK_DELIVERY } from "@/lib/site";
-import { DUTY_NOTICE } from "@/lib/delivered-pricing";
+import { dutyNotice } from "@/lib/delivered-pricing";
 import type { CartView } from "@/lib/cart";
 
 /* The totals block: subtotal, savings, discount, delivery and the total the
@@ -67,7 +67,9 @@ export function OrderSummary({
                   ? `Leather delivery is free over ${formatMoney(cart.leatherDelivery.threshold, currency)} — add ${formatMoney(cart.leatherDelivery.amountToFree, currency)} more leather for free delivery.`
                   : "Free tracked delivery · 7–10 days."}
             </p>
-            <p className="text-xs text-ink-muted">{DUTY_NOTICE}</p>
+            <p className="text-xs text-ink-muted">
+              {dutyNotice(cart.country, cart.lines.some((l) => l.isLeather), cart.lines.some((l) => !l.isLeather))}
+            </p>
           </>
         )}
 

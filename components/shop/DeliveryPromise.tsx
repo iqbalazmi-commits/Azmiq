@@ -22,6 +22,16 @@ export function DeliveryPromise({ compact = false, leather = false, copper = fal
       </>
     );
   }
+  if (leather && country === "US") {
+    // USA only (Azmi, 1 Jan 2027): leather price includes import duty.
+    return (
+      <>
+        Free delivery to USA · 7–10 days on leather over US$120. Import
+        duty included — no duty surprise. 14-day returns; check the size
+        guide before ordering
+      </>
+    );
+  }
   if (leather) {
     // Small leather: free over the converted US$120 threshold, flat
     // converted US$15 freight below - exact amount in basket/checkout.

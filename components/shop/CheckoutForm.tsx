@@ -12,7 +12,7 @@ import { formatMoney, type Currency } from "@/lib/money";
 import { toMajorUnits, track, trackKlaviyo } from "@/lib/analytics";
 import { readAttribution } from "@/lib/attribution";
 import { countryName } from "@/lib/currency";
-import { DUTY_NOTICE, standardDeliveryCharge } from "@/lib/delivered-pricing";
+import { dutyNotice, standardDeliveryCharge } from "@/lib/delivered-pricing";
 
 /* ===========================================================================
    CHECKOUT
@@ -66,6 +66,9 @@ type Props = {
       (non-UK, non-GBP); leather freight is then not added. Display only,
       server recalculates in lib/cart.ts. */
   hasCopper: boolean;
+  /** USA leather duty is included in the price (Azmi, 1 Jan 2027). */
+  hasLeather: boolean;
+  hasOtherItems: boolean;
   copperFreight: number;
   /** Which ways of paying this shop currently accepts. At least one is true,
       or the checkout page would not have rendered the form at all. */
@@ -505,7 +508,7 @@ export function CheckoutForm(props: Props) {
 
             {country !== "GB" ? (
               <p className="mt-4 rounded-md bg-surface-sunken p-3 text-sm leading-relaxed text-ink-muted">
-                {DUTY_NOTICE}
+                {dutyNotice(country, props.hasLeather, props.hasOtherItems)}
               </p>
             ) : null}
             {zone?.dutiesNotice ? (

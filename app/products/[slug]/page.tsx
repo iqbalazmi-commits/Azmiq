@@ -204,8 +204,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   <DeliveryPromise
                     copper={product.categorySlugs.some((slug) => slug.startsWith("copper"))}
                     leather={
-                      (isShoes || product.categorySlugs.some((slug) => slug.startsWith("leather"))) &&
-                      !product.categorySlugs.some((slug) => slug.includes("jacket"))
+                      isShoes || product.categorySlugs.some((slug) => slug.startsWith("leather"))
                     }
                   />
                 )}

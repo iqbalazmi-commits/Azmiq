@@ -188,6 +188,22 @@ export const LEATHER_FREIGHT_USD = 15;
 export const DUTY_NOTICE =
   "Import duty/taxes, if charged by your country, are payable by you.";
 
+/** Azmi, 1 Jan 2027: leather price includes import duty for USA only.
+    Every other country (and copper everywhere) is unchanged. */
+export const USA_LEATHER_DUTY_INCLUDED =
+  "Import duty included for USA leather — no duty surprise.";
+
+/** Duty wording for a basket: USA leather duty is included; anything
+    else in the basket keeps the payable-by-you notice. */
+export function dutyNotice(country: string, hasLeather: boolean, hasOther: boolean): string {
+  if (country.toUpperCase() === "US" && hasLeather) {
+    return hasOther
+      ? `${USA_LEATHER_DUTY_INCLUDED} Duty/taxes on non-leather items, if charged, are payable by you.`
+      : USA_LEATHER_DUTY_INCLUDED;
+  }
+  return DUTY_NOTICE;
+}
+
 /* --------------------------------------------------------- COPPER RULE --- */
 
 /** Flat copper freight per order, in US dollars, paid at checkout. */
