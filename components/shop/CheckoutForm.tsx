@@ -236,7 +236,10 @@ export function CheckoutForm(props: Props) {
     setPending(true);
 
     try {
-      const response = await fetch("/api/checkout", {
+      // One automatic retry: on a weak mobile connection the first request
+      // can drop before any reply, and the server reuses the pending order,
+      // so retrying cannot create a second charge.
+      const postCheckout = () => fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -251,12 +254,21 @@ export function CheckoutForm(props: Props) {
           attribution: readAttribution(),
         }),
       });
-      const body = await response.json();
+      let response: Response;
+      try {
+        response = await postCheckout();
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        response = await postCheckout();
+      }
+      // A non-JSON reply (hosting error page) must not throw here and be
+      // reported as "could not reach the payment service".
+      const body = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        setError(body.error ?? "Something went wrong.");
-        setFieldErrors(body.issues ?? {});
-        showFirstError(body.issues ?? {});
+      if (!response.ok || !body) {
+        setError(body?.error ?? "Payment could not be started. Please try again in a moment.");
+        setFieldErrors(body?.issues ?? {});
+        showFirstError(body?.issues ?? {});
         return;
       }
 
