@@ -86,6 +86,13 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const patina = patinaFor(product.slug);
   const lacquered = isLacqueredOutside(product);
   const isApparel = isShoes || product.categorySlugs.some((s) => s.startsWith("leather"));
+  const isCopper =
+    !isApparel &&
+    !isToy &&
+    !isKitchen &&
+    (product.categorySlugs.some((s) => s.startsWith("copper")) ||
+      /copper/i.test(product.material ?? "") ||
+      /copper/i.test(product.title));
   // Shoe options read "Natural · UK 8"; the spec table lists each size once.
   const sizeList = [...new Set(product.variants.map((v) => v.title.split(" · ").pop()))].join(", ");
   // A leather piece whose only "size" is Standard (a card holder, a wallet) is
@@ -225,6 +232,43 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 {paragraph}
               </p>
             ))}
+            {isCopper ? (
+              <div className="mt-8 border border-border bg-surface p-5">
+                <h3 className="font-serif text-xl text-ink">
+                  IMPORTANT: COPPER USE &amp; SAFETY INFORMATION
+                </h3>
+                <p className="mt-4 leading-relaxed text-ink-muted">
+                  Copper is an essential trace mineral required by the human body in small
+                  amounts. However, excessive copper intake can be harmful.
+                </p>
+                <p className="mt-4 font-medium text-ink">
+                  For responsible use of your AZMIQ Pure Copper Water Bottle:
+                </p>
+                <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-ink-muted">
+                  <li>Intended for plain drinking water only.</li>
+                  <li>
+                    Avoid storing acidic beverages, fruit juices, lemon water or carbonated
+                    drinks.
+                  </li>
+                  <li>Do not use for hot beverages.</li>
+                  <li>
+                    Avoid prolonged water storage unless the recommended storage conditions have
+                    been validated for this product.
+                  </li>
+                  <li>
+                    Do not use if you have Wilson&apos;s disease or a condition affecting copper
+                    metabolism unless your healthcare professional confirms it is suitable.
+                  </li>
+                </ul>
+                <p className="mt-4 leading-relaxed text-ink-muted">
+                  Please use responsibly and consult your healthcare professional if you have
+                  concerns about copper exposure.
+                </p>
+                <p className="mt-4 font-medium text-ink">
+                  AZMIQ – Quality, Craftsmanship &amp; Responsible Use.
+                </p>
+              </div>
+            ) : null}
           </div>
 
           <div>
