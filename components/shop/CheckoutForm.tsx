@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
@@ -128,6 +128,44 @@ export function CheckoutForm(props: Props) {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [pending, setPending] = useState(false);
+  const paymentRef = useRef<HTMLElement>(null);
+
+  // Editing a field clears its error (and the stale summary) straight away,
+  // so a fixed field never still looks broken on a phone.
+  function clearError(id: string) {
+    setError(null);
+    setFieldErrors((prev) => {
+      if (!prev[id]) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  }
+  const edit = (id: string, set: (v: string) => void) => (v: string) => {
+    set(v);
+    clearError(id);
+  };
+
+  // Bring the first problem to the shopper: on mobile the error summary sits
+  // far below the field that needs fixing, so scroll and focus it.
+  function showFirstError(errors: Record<string, string[]>) {
+    const order = ["email", "name", "line1", "city", "postcode", "country"];
+    const first = order.find((id) => errors[id]?.length);
+    if (!first) return;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(first);
+      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      el?.focus({ preventScroll: true });
+    });
+  }
+
+  // When the payment step appears it is below the (now disabled) address
+  // form; take the shopper to it instead of leaving them at the button.
+  useEffect(() => {
+    if (clientSecret) {
+      paymentRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+  }, [clientSecret]);
   // Held true across the navigation to the instructions page, so the order
   // cannot be submitted a second time while the router is still working.
   const [redirecting, setRedirecting] = useState(false);
@@ -174,6 +212,25 @@ export function CheckoutForm(props: Props) {
 
   async function submitDetails(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    // Check required fields here first, so every missing field is
+    // highlighted with its own message. The server only reports the nested
+    // address as one lump, which left shoppers guessing what to fix.
+    const errors: Record<string, string[]> = {};
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      errors.email = ["Enter a valid email address."];
+    if (!name.trim()) errors.name = ["Enter your full name."];
+    if (!line1.trim()) errors.line1 = ["Enter your address."];
+    if (!city.trim()) errors.city = ["Enter your city."];
+    if (!postcode.trim()) errors.postcode = ["Enter your postcode."];
+    if (!country) errors.country = ["Choose your country."];
+    if (Object.keys(errors).length) {
+      setFieldErrors(errors);
+      setError("Please check the highlighted fields.");
+      showFirstError(errors);
+      return;
+    }
+
     setError(null);
     setFieldErrors({});
     setPending(true);
@@ -199,6 +256,7 @@ export function CheckoutForm(props: Props) {
       if (!response.ok) {
         setError(body.error ?? "Something went wrong.");
         setFieldErrors(body.issues ?? {});
+        showFirstError(body.issues ?? {});
         return;
       }
 
@@ -274,7 +332,7 @@ export function CheckoutForm(props: Props) {
               required
               autoComplete="email"
               value={email}
-              onChange={setEmail}
+              onChange={edit("email", setEmail)}
               onBlur={() => captureBasket()}
               error={fieldErrors.email?.[0]}
               hint="For your receipt and delivery updates, and up to two reminders if you do not finish."
@@ -285,7 +343,8 @@ export function CheckoutForm(props: Props) {
               required
               autoComplete="name"
               value={name}
-              onChange={setName}
+              onChange={edit("name", setName)}
+              error={fieldErrors.name?.[0]}
             />
             <Field
               id="line1"
@@ -293,7 +352,8 @@ export function CheckoutForm(props: Props) {
               required
               autoComplete="address-line1"
               value={line1}
-              onChange={setLine1}
+              onChange={edit("line1", setLine1)}
+              error={fieldErrors.line1?.[0]}
             />
             <Field
               id="line2"
@@ -305,7 +365,7 @@ export function CheckoutForm(props: Props) {
             />
 
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field id="city" label="City" required autoComplete="address-level2" value={city} onChange={setCity} />
+              <Field id="city" label="City" required autoComplete="address-level2" value={city} onChange={edit("city", setCity)} error={fieldErrors.city?.[0]} />
               <Field
                 id="region"
                 label="County or state"
@@ -323,7 +383,8 @@ export function CheckoutForm(props: Props) {
                 required
                 autoComplete="postal-code"
                 value={postcode}
-                onChange={setPostcode}
+                onChange={edit("postcode", setPostcode)}
+                error={fieldErrors.postcode?.[0]}
               />
               <Select
                 id="country"
@@ -331,7 +392,8 @@ export function CheckoutForm(props: Props) {
                 required
                 autoComplete="country"
                 value={country}
-                onChange={setCountry}
+                onChange={edit("country", setCountry)}
+                error={fieldErrors.country?.[0]}
                 options={props.countries.map((c) => ({ value: c.code, label: c.name }))}
               />
             </div>
@@ -538,10 +600,11 @@ export function CheckoutForm(props: Props) {
           ) : null}
 
           {!clientSecret ? (
+            <div className="sticky bottom-0 z-40 -mx-5 mt-8 border-t border-border bg-surface/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
             <Button
               type="submit"
               size="lg"
-              className="mt-8 w-full"
+              className="w-full"
               disabled={pending || redirecting || !rateId}
             >
               {pending || redirecting ? (
@@ -555,6 +618,7 @@ export function CheckoutForm(props: Props) {
                 "Continue to payment"
               )}
             </Button>
+            </div>
           ) : null}
 
           {!clientSecret && method === "bank_transfer" ? (
@@ -568,7 +632,7 @@ export function CheckoutForm(props: Props) {
 
       {/* -------------------------------------------------- STEP 3 ------ */}
       {clientSecret && props.publishableKey ? (
-        <section>
+        <section ref={paymentRef} className="scroll-mt-28">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="font-serif text-2xl text-ink">3. Payment</h2>
             <button
@@ -583,6 +647,8 @@ export function CheckoutForm(props: Props) {
           <p className="mt-2 flex items-center gap-2 text-sm text-ink-muted">
             <Lock size={14} aria-hidden="true" />
             Card details are entered directly with Stripe and never reach our servers.
+            Your postcode is filled in from your delivery address — check it matches
+            your card. The &ldquo;save my information&rdquo; part is optional.
           </p>
 
           <div className="mt-6">
@@ -590,7 +656,11 @@ export function CheckoutForm(props: Props) {
               stripe={getStripe(props.publishableKey)}
               options={{ clientSecret, appearance }}
             >
-              <PaymentStep amount={amount} currency={props.currency} />
+              <PaymentStep
+                amount={amount}
+                currency={props.currency}
+                billing={{ name, email, line1, line2, city, region, postcode, country }}
+              />
             </Elements>
           </div>
         </section>
@@ -637,7 +707,16 @@ function MethodChoice({
   );
 }
 
-function PaymentStep({ amount, currency }: { amount: number | null; currency: Currency }) {
+function PaymentStep({
+  amount, currency, billing,
+}: {
+  amount: number | null;
+  currency: Currency;
+  billing: {
+    name: string; email: string; line1: string; line2: string;
+    city: string; region: string; postcode: string; country: string;
+  };
+}) {
   const stripe = useStripe();
   const elements = useElements();
   const [pending, setPending] = useState(false);
@@ -670,7 +749,27 @@ function PaymentStep({ amount, currency }: { amount: number | null; currency: Cu
       {/* Apple Pay and Google Pay appear here automatically once the domain is
           verified in Stripe - they are wallets inside Payment Element, not a
           separate integration. */}
-      <PaymentElement options={{ layout: "tabs" }} />
+      <PaymentElement
+        options={{
+          layout: "tabs",
+          // Prefill from the delivery address so the postcode box is not an
+          // empty field wearing a placeholder that looks already filled in.
+          defaultValues: {
+            billingDetails: {
+              name: billing.name,
+              email: billing.email,
+              address: {
+                line1: billing.line1,
+                line2: billing.line2,
+                city: billing.city,
+                state: billing.region,
+                postal_code: billing.postcode,
+                country: billing.country,
+              },
+            },
+          },
+        }}
+      />
 
       {error ? (
         <p role="alert" className="mt-5 rounded-md bg-danger-wash p-3 text-sm text-danger">
@@ -678,7 +777,8 @@ function PaymentStep({ amount, currency }: { amount: number | null; currency: Cu
         </p>
       ) : null}
 
-      <Button type="submit" size="lg" className="mt-7 w-full" disabled={!stripe || pending}>
+      <div className="sticky bottom-0 z-40 -mx-5 mt-7 border-t border-border bg-surface/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+      <Button type="submit" size="lg" className="w-full" disabled={!stripe || pending}>
         {pending ? (
           <>
             <Loader2 size={18} className="animate-spin" aria-hidden="true" />
@@ -690,6 +790,7 @@ function PaymentStep({ amount, currency }: { amount: number | null; currency: Cu
           "Pay now"
         )}
       </Button>
+      </div>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-ink-muted">
         By paying you agree to our{" "}

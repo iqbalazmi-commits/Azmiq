@@ -10,6 +10,7 @@ import { CartCountSync } from "@/components/shop/CookieSync";
 import { removeCartItem, updateCartItem } from "@/lib/actions/cart";
 import { formatMoney } from "@/lib/money";
 import { MAX_LINE_QUANTITY } from "@/lib/cart";
+import { PendingHint } from "@/components/shop/PendingHint";
 
 export const metadata: Metadata = {
   title: "Your basket",
@@ -167,6 +168,7 @@ export default async function CartPage({
 
           <ButtonLink href="/checkout" size="lg" className="mt-6 w-full">
             Checkout
+            <PendingHint />
           </ButtonLink>
 
           <p className="mt-3 text-center text-sm text-ink-muted">

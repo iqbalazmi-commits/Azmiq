@@ -10,6 +10,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* Anchors and programmatic scrolls land below the sticky header
+       (4.75rem) instead of underneath it. */
+    scroll-padding-top: 5.5rem;
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
