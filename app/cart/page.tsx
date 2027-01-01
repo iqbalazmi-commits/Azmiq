@@ -66,8 +66,10 @@ export default async function CartPage({
               Copper delivery is calculated at checkout · 7–10 days, one
               freight charge per order. Leather delivery is free over the
               threshold shown in the summary; below it, one flat freight charge
-              per order. Import duty/taxes, if charged by your country, are
-              payable by you.
+              per order.{" "}
+              {cart.country === "US" && cart.lines.some((l) => l.isLeather)
+                ? "Import duty included for USA leather — no duty surprise."
+                : "Import duty/taxes, if charged by your country, are payable by you."}
             </div>
           ) : null}
           <ul className="divide-y divide-border border-y border-border">

@@ -122,6 +122,8 @@ export default async function CheckoutPage() {
                 : 0
             }
             hasCopper={cart.hasCopper}
+            hasLeather={cart.lines.some((l) => l.isLeather)}
+            hasOtherItems={cart.lines.some((l) => !l.isLeather)}
             copperFreight={cart.copperFreight}
             leatherThreshold={cart.leatherDelivery?.threshold ?? null}
             cartLines={cart.lines.map((l) => ({
